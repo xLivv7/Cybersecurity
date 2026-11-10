@@ -1,5 +1,7 @@
 """HTTPS deployment settings; configuration must be provided by the environment."""
 
+import os
+
 from django.core.exceptions import ImproperlyConfigured
 
 from ._env import hosts_from_environment, secret_key_from_environment
@@ -7,6 +9,12 @@ from ._turnstile import configuration
 from .base import *  # noqa: F403
 
 SECRET_KEY = secret_key_from_environment()
+CANARY_HTTP_TOKEN_URL = os.getenv("CANARY_HTTP_TOKEN_URL", "")
+CANARY_ALLOWED_HOSTS = [
+    host.strip().lower()
+    for host in os.getenv("CANARY_ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
 ALLOWED_HOSTS = hosts_from_environment()
 if not ALLOWED_HOSTS or any("*" in host for host in ALLOWED_HOSTS):
     raise ImproperlyConfigured(

@@ -1,8 +1,8 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E9 ukończone; 7/20 wykonanych, w tym 7/18 obowiązkowych i 0/2 dodatkowych
-Wersja: 0.8
-Data: 2026-10-29
+Status: E10 w realizacji; 8/20 wykonanych, w tym 8/18 obowiązkowych i 0/2 dodatkowych
+Wersja: 0.9
+Data: 2026-11-10
 Podstawa: [specyfikacja 0.2](spec.md), [plan 0.2](plan.md), [źródło wymagań](source.md).
 
 Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, nie samo utworzenie planu. Po zadaniu zapisujemy dowód w `docs/verification.md` i logiczny commit. Nie zaznaczamy odbioru zewnętrznego po samym teście mocka. Jeżeli zmienia się zachowanie, najpierw aktualizujemy specyfikację. Ścieżki poniżej są docelowe.
@@ -103,7 +103,7 @@ Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, n
 
 ### T043 Rejestr pułapek i trwałe dostarczanie sygnałów
 
-- [ ] Dodać rejestr loginu-pułapki, kolejkę i komendę dostarczania.
+- [x] Dodać rejestr loginu-pułapki, kolejkę i komendę dostarczania.
 
 **Zakres:** oddzielna tożsamość bez praw użytkownika, ochrona przed kolizją/rejestracją zwykłego konta pod tą nazwą, stany pending/sent/error, ograniczone retry. URL pochodzi wyłącznie z konfiguracji operatora, host i schemat są walidowane, wywołanie sieciowe nie trzyma transakcji bazy. Komenda udostępnia stan bez wypisywania tokenu.
 

@@ -3,7 +3,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.models import UserManager as DjangoUserManager
 from django.core.exceptions import ValidationError
-from django.db import models, router
+from django.db import models, router, transaction
 from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 
@@ -45,17 +45,19 @@ class UserQuerySet(models.QuerySet):
         if {"username", "login_key"}.intersection(update_fields or ()):
             raise ValidationError("Login po utworzeniu konta jest niezmienny.")
         objs = list(objs)
-        for obj in objs:
-            obj._prepare_identity()
-            obj.full_clean(validate_unique=False, validate_constraints=False)
-        return super().bulk_create(
-            objs,
-            batch_size=batch_size,
-            ignore_conflicts=ignore_conflicts,
-            update_conflicts=update_conflicts,
-            update_fields=update_fields,
-            unique_fields=unique_fields,
-        )
+        with transaction.atomic(using=self.db):
+            for obj in objs:
+                obj._prepare_identity()
+                obj._check_canary_reservation(self.db)
+                obj.full_clean(validate_unique=False, validate_constraints=False)
+            return super().bulk_create(
+                objs,
+                batch_size=batch_size,
+                ignore_conflicts=ignore_conflicts,
+                update_conflicts=update_conflicts,
+                update_fields=update_fields,
+                unique_fields=unique_fields,
+            )
 
     def delete(self):
         protected = list(self.filter(login_key="admin"))
@@ -214,8 +216,26 @@ class User(AbstractUser):
         if errors:
             raise ValidationError(errors)
 
+    def _check_canary_reservation(self, using):
+        from apps.security.models import CanaryIdentity
+
+        if (
+            CanaryIdentity.objects.using(using)
+            .filter(login_key=self.login_key)
+            .exists()
+        ):
+            raise ValidationError({"username": "Ten login jest zarezerwowany."})
+
     def save(self, *args, **kwargs):
         self._prepare_identity()
+        if self._state.adding:
+            using = kwargs.get("using") or router.db_for_write(
+                type(self), instance=self
+            )
+            with transaction.atomic(using=using):
+                self._check_canary_reservation(using)
+                self.full_clean()
+                return super().save(*args, **kwargs)
         self.full_clean()
         return super().save(*args, **kwargs)
 

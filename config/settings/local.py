@@ -1,5 +1,7 @@
 """Local development settings; only this environment loads .env."""
 
+import os
+
 from dotenv import load_dotenv
 
 from ._env import hosts_from_environment, secret_key_from_environment
@@ -8,6 +10,12 @@ from .base import *  # noqa: F403
 from .base import BASE_DIR
 
 load_dotenv(BASE_DIR / ".env", override=False)
+CANARY_HTTP_TOKEN_URL = os.getenv("CANARY_HTTP_TOKEN_URL", "")
+CANARY_ALLOWED_HOSTS = [
+    host.strip().lower()
+    for host in os.getenv("CANARY_ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
 
 SECRET_KEY = secret_key_from_environment()
 DEBUG = True

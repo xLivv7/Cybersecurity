@@ -7,6 +7,8 @@ from apps.security.constants import MIN_PASSWORD_LENGTH
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 DEBUG = False
+CANARY_HTTP_TOKEN_URL = ""
+CANARY_ALLOWED_HOSTS = []
 TURNSTILE_SITE_KEY = ""
 TURNSTILE_SECRET_KEY = ""
 TURNSTILE_ALLOWED_HOSTNAMES = []

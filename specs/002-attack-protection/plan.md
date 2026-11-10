@@ -45,7 +45,7 @@ Próba po końcu blokady najpierw zeruje licznik i termin. Próba w czasie bloka
 
 `SecurityEvent` zapisuje kategorię (`credential_failure`, `account_locked`, `captcha_rejected`, `honeypot`, `canary_used` i ewentualnie `ip_locked`), czas, niejawny klucz korelacji oraz bezpieczny wynik. Wartości wprowadzone w honeypot, hasła, sesje i tokeny nie trafiają do eventu. Okres retencji i komenda czyszczenia mają być jawne w instrukcji; domyślnie zdarzenia testowe przechowujemy 7 dni.
 
-`CanaryIdentity` jest oddzielnym rejestrem zarezerwowanej nazwy, bez FK nadającego prawa użytkownika. Walidacja uniemożliwia kolizję z ADMIN i istniejącymi kontami, a tworzenie zwykłego użytkownika respektuje rezerwację. Pułapki są konfigurowane przez lokalnego operatora; nie rozbudowujemy panelu o ogólny edytor URL-i.
+`CanaryIdentity` jest oddzielnym rejestrem zarezerwowanej nazwy, bez FK nadającego prawa użytkownika. Walidacja uniemożliwia kolizję z ADMIN i istniejącymi kontami, a tworzenie zwykłego użytkownika respektuje rezerwację. Pułapki rejestruje komenda operatora `register_canary LOGIN`; nie rozbudowujemy panelu o ogólny edytor URL-i.
 
 `CanarySignal` wiąże incydent ze statusem dostarczenia, liczbą prób i terminem ponowienia. Aktywny adres tokenu pochodzi z konfiguracji serwera, nie z danych logowania. Unikalne powiązanie z incydentem zapobiega duplikatom z ponownego zapisu. Dostarczanie zewnętrzne może być co najmniej jednokrotne; po timeoutach możliwy jest powtórny alert, co dokumentujemy zamiast deklarować gwarancję exactly-once.
 
@@ -67,7 +67,7 @@ Jeden adapter otrzymuje token i oczekiwaną akcję. Ogranicza wielkość wejści
 
 Dostawca egzekwuje termin 300 sekund i jednorazowość. Dodatkowo `CaptchaRedemption` zapisuje wyłącznie SHA-256 zaakceptowanego tokenu i jego termin, z unikalnością wymuszoną przez bazę. Atomowy zapis dopuszcza tylko jedną operację nawet przy równoległych odpowiedziach sukcesu. Wygasłe wpisy są czyszczone przy kolejnej udanej walidacji; surowych tokenów ani odpowiedzi sukcesu nie buforujemy do ponownego użycia. Adapter sprawdza też serwerowy `challenge_ts` i dokładną granicę 300 sekund. Równoległe ponowienie tego samego tokenu nie może dać dwóch autoryzacji. Timeout oznacza odmowę i nowy token; nie wykonujemy bezwarunkowego retry zużytego tokenu. Testy kontraktu obejmują brak/powtórzenie tokenu, niepoprawne typy JSON, HTTP 5xx i utratę sieci.
 
-Planowane zmienne środowiskowe: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_ALLOWED_HOSTNAMES`, `CANARY_LOGIN_NAME`, `CANARY_HTTP_TOKEN_URL`, `CANARY_ALLOWED_HOSTS`. W `.env.example` umieszczamy puste wartości i opis. URL tokenu traktujemy jak sekret; walidujemy schemat i jawnie dozwolony host operatora, bez przekierowań do innych hostów. Odbiorcę e-mail konfiguruje operator po stronie Canarytokens; aplikacja nie wysyła własnej poczty.
+Planowane zmienne środowiskowe: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_ALLOWED_HOSTNAMES`, `CANARY_HTTP_TOKEN_URL`, `CANARY_ALLOWED_HOSTS`. W `.env.example` umieszczamy puste wartości i opis. URL tokenu traktujemy jak sekret; walidujemy schemat i jawnie dozwolony host operatora, bez przekierowań do innych hostów. Odbiorcę e-mail konfiguruje operator po stronie Canarytokens; aplikacja nie wysyła własnej poczty.
 
 Trzy tryby weryfikacji:
 

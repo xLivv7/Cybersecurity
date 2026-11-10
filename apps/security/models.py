@@ -149,6 +149,24 @@ class SecurityEvent(models.Model):
         return super().save(*args, **kwargs)
 
 
+class CanaryIdentity(models.Model):
+    login_key = models.CharField(max_length=450, unique=True)
+
+
+class CanarySignal(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending"
+        SENT = "sent"
+        ERROR = "error"
+
+    event = models.OneToOneField(SecurityEvent, on_delete=models.CASCADE)
+    status = models.CharField(
+        max_length=7, choices=Status.choices, default=Status.PENDING
+    )
+    attempts = models.PositiveSmallIntegerField(default=0)
+    retry_at = models.DateTimeField(default=current_time, db_index=True)
+
+
 class PasswordHistory(models.Model):
     """Retired permanent passwords; reset credentials never enter this table."""
 

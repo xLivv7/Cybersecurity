@@ -477,3 +477,9 @@ Weryfikacja: **374 testy pytest PASS w 91,20 s** oraz **8 testów JavaScript PAS
 Zastosowano lokalnie migrację 0005 po kopii SQLite `.tools/backups/before-e9-*.sqlite3`; wszystkie dotychczasowe dane zachowano, dodano wyłącznie tabelę rejestru zużycia oraz wpisy typów/uprawnień Django. Prywatny .env pozostaje niezmieniony, klucze nie są skonfigurowane. Nie wykonywano połączeń Siteverify ani rzeczywistych wyzwań. M2-AC-05–07 mają wynik automatyczny, a realny odbiór i zrzuty pozostają w T053; instrukcja dla operatora to `docs/module-2/turnstile.md`.
 
 T039–T042 zamykają E9. Następne jest T043 w E10; nie rozpoczynano go w ramach tego polecenia.
+
+## T043 Rejestr pułapek i dostarczanie sygnałów
+
+2026-11-10. Migracja 0006 dodaje rejestr tożsamości oraz sygnał powiązany unikalnie z incydentem. Komenda register_canary rezerwuje znormalizowany login, a ścieżki zapisu kont sprawdzają kolizje w transakcji. Operator podaje endpoint HTTPS i dokładny dozwolony host w konfiguracji. Komenda dostarczania atomowo przejmuje wpis, wykonuje żądanie poza transakcją i podejmuje do trzech prób w odstępach co najmniej minuty. Po niejednoznacznym timeout może wystąpić powtórne powiadomienie.
+
+54 testy PASS (rejestr, kolejka, modele i zarządzanie kontami). Transport dostawcy zastąpiono atrapą.
