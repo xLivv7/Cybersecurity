@@ -1,6 +1,6 @@
 # Odbiór modułu 2
 
-Stan: 2026-10-29. E8–E9 ukończone lokalnie; pozostałe etapy oczekują na realizację. PASS automatyczny potwierdza opisane testy, a nie pełny odbiór modułu lub rzeczywistych usług zewnętrznych.
+Stan na 2026-11-10. E8–E9 ukończone lokalnie. W E10 zakończono T043–T044. PASS automatyczny potwierdza opisane testy, a nie pełny odbiór modułu lub rzeczywistych usług zewnętrznych.
 
 | Kryterium | Stan | Dowody |
 |---|---|---|
@@ -11,7 +11,7 @@ Stan: 2026-10-29. E8–E9 ukończone lokalnie; pozostałe etapy oczekują na rea
 | M2-AC-05 | PASS automatyczny, realny odbiór w T053 | `test_captcha.py`, `test_login_captcha.py`, `test_captcha_flows.py`: token, host/akcja, granica czasu, sieć, replay i współbieżność |
 | M2-AC-06 | PASS automatyczny, realny odbiór w T053 | `test_password_captcha.py`: 16 przypadków standardowej zmiany oraz INITIAL/RESET/EXPIRED, brak mutacji przy odmowie |
 | M2-AC-07 | PASS automatyczny, odbiór klawiaturą w T053 | pole HiddenInput poza nawigacją; kolejność bramek w HTTP; test rzeczywistego skryptu widgetu w symulowanym DOM |
-| M2-AC-08 | Niezweryfikowane | E10: konto-pułapka i otrzymany alert |
+| M2-AC-08 | PASS automatyczny, realny alert w T046 | Rezerwacja loginu, zapis incydentu przed CAPTCHA i blokadą, ponowienia dostarczenia z atrapą transportu |
 | M2-AC-09 | Niezweryfikowane | E10: dokument-token i drugi otrzymany alert |
 | M2-AC-10 | Niezweryfikowane | E11: skrypt bota i rzeczywiste wyniki |
 | M2-AC-11 | Częściowo | Regresja po E9: 374 pytest i 8 JavaScript PASS; pełna regresja modułu 2 w T049 i T055 |

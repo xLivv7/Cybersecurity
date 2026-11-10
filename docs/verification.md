@@ -483,3 +483,9 @@ T039–T042 zamykają E9. Następne jest T043 w E10; nie rozpoczynano go w ramac
 2026-11-10. Migracja 0006 dodaje rejestr tożsamości oraz sygnał powiązany unikalnie z incydentem. Komenda register_canary rezerwuje znormalizowany login, a ścieżki zapisu kont sprawdzają kolizje w transakcji. Operator podaje endpoint HTTPS i dokładny dozwolony host w konfiguracji. Komenda dostarczania atomowo przejmuje wpis, wykonuje żądanie poza transakcją i podejmuje do trzech prób w odstępach co najmniej minuty. Po niejednoznacznym timeout może wystąpić powtórne powiadomienie.
 
 54 testy PASS (rejestr, kolejka, modele i zarządzanie kontami). Transport dostawcy zastąpiono atrapą.
+
+## T044 Wykrywanie użycia konta-pułapki
+
+2026-11-10. Po CSRF i walidacji loginu próba użycia zarezerwowanej tożsamości atomowo zapisuje incydent i kolejkuje sygnał. Odpowiedź odmawia dostępu przed CAPTCHA, honeypotem i blokadą. Zdarzenie zawiera kategorię, czas i skrót korelacyjny loginu.
+
+386 testów pytest oraz 8 testów JavaScript PASS. Migracja 0006 zastosowana lokalnie po wykonaniu kopii SQLite. T046 wymaga potwierdzenia dwóch rzeczywistych powiadomień.

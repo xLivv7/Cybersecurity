@@ -12,6 +12,7 @@ from django.views.decorators.debug import sensitive_post_parameters, sensitive_v
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.security import captcha
+from apps.security.canaries import record_canary_attempt
 from apps.security.login_keys import login_identity_key
 from apps.security.login_limits import attempt_login, get_login_block
 from apps.security.models import SecurityEvent
@@ -44,6 +45,17 @@ def login_view(request):
             "home" if access[1]["scope"] == "full" else "security:password_required"
         )
     form = LoginForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST":
+        # Django bounds the request body. Form cleaning bounds the login itself.
+        form.full_clean()
+        login = form.cleaned_data.get("login")
+        if login and record_canary_attempt(login):
+            form.add_error(None, LOGIN_ERROR)
+            return render(
+                request,
+                "accounts/login.html",
+                {"form": form, **captcha.widget_context(request, "login")},
+            )
     if request.method == "POST" and form.is_valid():
         login = form.cleaned_data["login"]
         if form.cleaned_data["website"]:

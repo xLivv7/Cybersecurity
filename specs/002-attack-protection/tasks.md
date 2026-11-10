@@ -1,7 +1,7 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E10 w realizacji; 8/20 wykonanych, w tym 8/18 obowiązkowych i 0/2 dodatkowych
-Wersja: 0.9
+Status: E10 w realizacji; 9/20 wykonanych, w tym 9/18 obowiązkowych i 0/2 dodatkowych
+Wersja: 0.10
 Data: 2026-11-10
 Podstawa: [specyfikacja 0.2](spec.md), [plan 0.2](plan.md), [źródło wymagań](source.md).
 
@@ -113,7 +113,7 @@ Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, n
 
 ### T044 Wykrywanie użycia konta-pułapki
 
-- [ ] Połączyć próbę logowania pułapką z incydentem i tokenem HTTP.
+- [x] Połączyć próbę logowania pułapką z incydentem i tokenem HTTP.
 
 **Zakres:** dowolne hasło przy loginie-pułapce daje odmowę i sygnał przed honeypotem/CAPTCHA/blokadą; wcześniej obowiązuje CSRF i walidacja rozmiaru. Nie tworzyć pełnej lub ograniczonej sesji, nie wyświetlać nazwy pułapki w normalnej nawigacji.
 

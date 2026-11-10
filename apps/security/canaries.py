@@ -5,14 +5,28 @@ from urllib.parse import urlsplit
 from urllib.request import build_opener
 
 from django.conf import settings
+from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 from django.views.decorators.debug import sensitive_variables
 
 from .captcha import NoRedirect
-from .models import CanarySignal
+from .login_keys import login_identity_key
+from .models import CanaryIdentity, CanarySignal, SecurityEvent
 
 MAX_ATTEMPTS = 3
+
+
+def record_canary_attempt(login):
+    if not CanaryIdentity.objects.filter(login_key=login.casefold()).exists():
+        return False
+    with transaction.atomic():
+        event = SecurityEvent.objects.create(
+            category=SecurityEvent.Category.CANARY_USED,
+            identity_key=login_identity_key(login),
+        )
+        CanarySignal.objects.create(event=event)
+    return True
 
 
 @sensitive_variables()
