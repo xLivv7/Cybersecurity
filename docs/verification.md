@@ -495,3 +495,19 @@ T039–T042 zamykają E9. Następne jest T043 w E10; nie rozpoczynano go w ramac
 2026-11-12. Użytkowniczka podała lokalny plik w Downloads poza repozytorium. Odczyt ZIP/XML potwierdził dokument Word, zewnętrzną relację obrazu do domeny Canarytokens oraz brak projektu VBA. SHA-256 pliku wynosi `05a707494a17cbfed3b9735a418e599891bbe3cd1301c657c8c3edbb8ed6c849`. Kontrola struktury odbyła się lokalnie. Odbiór powiadomienia z otwarcia w Wordzie pozostaje zadaniem T046.
 
 Kontrola ustawień pokazała brak obu kluczy CANARY_HTTP_TOKEN_URL i CANARY_ALLOWED_HOSTS w zapisanym .env oraz brak zarejestrowanej pułapki i sygnałów. Dokończenie demonstracji wymaga zapisu konfiguracji przez użytkowniczkę i autoryzacji wyzwolenia alertów. Aktywny token, URL i dokument pozostają poza wersjonowaną dokumentacją.
+
+## T046 Demonstracja w toku — 2026-11-12
+
+Użytkowniczka autoryzowała wyzwolenie obu alertów. Adres HTTP tokenu w prywatnym .env skorygowano z http na https dla tego samego skonfigurowanego hosta. Zarejestrowano syntetyczny login e10-proba i wykonano POST przez klienta HTTP Django z rzeczywistą kontrolą CSRF. Logowanie odrzucono, incydent i sygnał zapisano. Jedno żądanie do rzeczywistego endpointu zakończyło się statusem sent po pierwszej próbie o 2026-11-12T15:09:41+01:00. Oczekuje potwierdzenie odbioru wiadomości i zanonimizowany dowód.
+
+Dokument wywołano przez Eksplorator. Word udostępnił okno pliku z tytułem wskazującym widok chroniony. Próby sterowania oknem przekraczały limit czasu, a podgląd nie potwierdził wyświetlenia zawartości. Potwierdzenie wyzwolenia i odbioru alertu dokumentowego wymaga udziału użytkowniczki. T046 pozostaje otwarte.
+
+### Potwierdzenie odbioru T046
+
+2026-11-12 użytkowniczka potwierdziła w rozmowie otrzymanie obu alertów. Wymagane do zamknięcia zadania zanonimizowane zrzuty z czasami wiadomości pozostają do dołączenia.
+
+### Zamknięcie T046 i E10
+
+2026-11-12 dołączono oryginalne zrzuty przekazane przez użytkowniczkę. Web bug wskazuje odbiór o 15:12, MS Word o 15:18. Zrzuty pokazują typ tokenu i godzinę wiadomości. Data demonstracji i strefa Europe/Warsaw wynikają z przebiegu testu. Dokładna godzina otwarcia dokumentu pozostaje nieustalona. Zrzuty kończą się przed wartościami adresów IP i nie ujawniają odbiorcy, aktywnych URL-i ani identyfikatorów tokenów. Publiczny adres nadawcy dostawcy pozostaje widoczny. Kopie PNG porównano bajtowo ze źródłami. Dowody znajdują się w `docs/module-2/evidence/`.
+
+T046 ukończono, a kryteria M2-AC-08–09 mają wynik PASS dla rzeczywistego odbioru. E10 zamknięto po czterech zadaniach. Najbliższe zadanie to T047 w E11. Zakres końcowej zmiany obejmuje dokumentację i dowody, kod aplikacji zachowuje wynik ostatniej regresji 386 pytest i 8 JavaScript PASS.

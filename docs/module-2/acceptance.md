@@ -1,6 +1,6 @@
 # Odbiór modułu 2
 
-Stan na 2026-11-12. E8–E9 ukończone lokalnie. W E10 zakończono T043–T045. PASS automatyczny potwierdza opisane testy, a nie pełny odbiór modułu lub rzeczywistych usług zewnętrznych.
+Stan na 2026-11-12. E8–E9 ukończone lokalnie. W E10 zakończono T043–T046. PASS automatyczny potwierdza opisane testy, a nie pełny odbiór modułu lub rzeczywistych usług zewnętrznych.
 
 | Kryterium | Stan | Dowody |
 |---|---|---|
@@ -11,14 +11,14 @@ Stan na 2026-11-12. E8–E9 ukończone lokalnie. W E10 zakończono T043–T045. 
 | M2-AC-05 | PASS automatyczny, realny odbiór w T053 | `test_captcha.py`, `test_login_captcha.py`, `test_captcha_flows.py`: token, host/akcja, granica czasu, sieć, replay i współbieżność |
 | M2-AC-06 | PASS automatyczny, realny odbiór w T053 | `test_password_captcha.py`: 16 przypadków standardowej zmiany oraz INITIAL/RESET/EXPIRED, brak mutacji przy odmowie |
 | M2-AC-07 | PASS automatyczny, odbiór klawiaturą w T053 | pole HiddenInput poza nawigacją; kolejność bramek w HTTP; test rzeczywistego skryptu widgetu w symulowanym DOM |
-| M2-AC-08 | PASS automatyczny, realny alert w T046 | Rezerwacja loginu, zapis incydentu przed CAPTCHA i blokadą, ponowienia dostarczenia z atrapą transportu |
-| M2-AC-09 | Plik zweryfikowany, oczekuje na alert | [Procedura demonstracji i anonimizacji dowodów](canarytokens.md) |
+| M2-AC-08 | PASS, rzeczywisty odbiór | Kontrolowana próba e10-proba, dostarczenie sent o 15:09:41 CET, wiadomość Web bug o 15:12. [Dowód](evidence/e10-http-alert.png) |
+| M2-AC-09 | PASS, rzeczywisty odbiór | Zweryfikowany dokument bez makr i wiadomość MS Word o 15:18. [Dowód](evidence/e10-word-alert.png) |
 | M2-AC-10 | Niezweryfikowane | E11: skrypt bota i rzeczywiste wyniki |
 | M2-AC-11 | Częściowo | Regresja po E9: 374 pytest i 8 JavaScript PASS; pełna regresja modułu 2 w T049 i T055 |
 | M2-AC-13 | Nierozpoczęte, dodatkowe | E12: limit IP |
 
 Wyniki E8–E9 i migracji opisano w [dzienniku weryfikacji](../verification.md). Lokalną migrację poprzedzono kopią w ignorowanym `.tools/backups/`; porównano wszystkie dotychczasowe kolumny i wiersze. Dopuszczono dodane przez Django wpisy typów treści i uprawnień nowych modeli. Konta, poświadczenia, dokumenty i istniejące ustawienia pozostały niezmienione.
 
-Nie wykonywano testów na cudzych usługach, konfiguracji Turnstile ani wysyłania alertów. Testy JavaScript wykonują rzeczywisty plik skryptu w symulowanym DOM/zegarze; odbiór interfejsu w przeglądarce i zebranie zrzutów pozostają zadaniem T053.
+W autoryzowanej demonstracji 2026-11-12 wyzwolono alert HTTP oraz otwarcie dokumentu. Użytkowniczka potwierdziła otrzymanie obu powiadomień. Dołączone zrzuty zawierają typ tokenu i godziny odebrania obu wiadomości. Testy JavaScript wykonują rzeczywisty plik skryptu w symulowanym DOM/zegarze; odbiór interfejsu w przeglądarce i zebranie zrzutów pozostają zadaniem T053.
 
 Po E9 nie ma jeszcze rzeczywistych kluczy Turnstile w lokalnym .env. Formularze bez nich odrzucają operacje; instrukcja: [konfiguracja](turnstile.md). Nie uznajemy mocków ani kluczy testowych za dowód działania usługi z rzeczywistą konfiguracją. Lokalna migracja 0005 została zastosowana po kopii zapasowej i porównaniu dotychczasowych danych.

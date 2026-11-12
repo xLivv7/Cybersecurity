@@ -1,6 +1,6 @@
 # Plan techniczny ochrony przed botami i wyciekiem danych
 
-Status: E8–E9 ukończone lokalnie; E10 w realizacji
+Status: E8–E10 ukończone lokalnie; E11 nierozpoczęte
 Wersja: 0.2
 Data: 2026-10-29
 Podstawa: [specyfikacja 0.1](spec.md), [decyzje i źródła](source.md).

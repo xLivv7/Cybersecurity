@@ -1,6 +1,6 @@
 # Demonstracja Canarytokens w E10
 
-T043 i T044 sprawdzono automatycznie. T045 ukończono 2026-11-12 po otrzymaniu lokalnego pliku Word wygenerowanego przez dostawcę. T046 oczekuje na potwierdzenie dwóch odebranych powiadomień.
+T043 i T044 sprawdzono automatycznie. T045 ukończono 2026-11-12 po otrzymaniu lokalnego pliku Word wygenerowanego przez dostawcę. T046 ukończono 2026-11-12 po potwierdzeniu dwóch powiadomień i dołączeniu [dowodów odbioru](evidence/README.md).
 
 ## Konto-pułapka i token HTTP
 

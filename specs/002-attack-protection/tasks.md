@@ -1,7 +1,7 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E10 w realizacji; 10/20 wykonanych, w tym 10/18 obowiązkowych i 0/2 dodatkowych
-Wersja: 0.11
+Status: E10 ukończone; 11/20 wykonanych, w tym 11/18 obowiązkowych i 0/2 dodatkowych
+Wersja: 0.12
 Data: 2026-11-12
 Podstawa: [specyfikacja 0.2](spec.md), [plan 0.2](plan.md), [źródło wymagań](source.md).
 
@@ -135,13 +135,17 @@ Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, n
 
 ### T046 Odbiór dwóch rzeczywistych alertów
 
-- [ ] Potwierdzić alert konta-pułapki i oddzielny alert otwarcia dokumentu.
+- [x] Potwierdzić alert konta-pułapki i oddzielny alert otwarcia dokumentu.
 
 **Zakres:** skonfigurować właściwego odbiorcę, uruchomić dostarczanie sygnałów, wykonać kontrolowane użycie obu pułapek i zebrać zanonimizowane zrzuty. Ująć ograniczenia: IP serwera dla tokenu HTTP i zależność dokumentu od programu/sieci. Działanie wyzwalające wiadomości wykonać dopiero w ramach jawnie autoryzowanej demonstracji.
 
 **Zależności:** T044–T045; zewnętrzne tokeny, odbiorca i potwierdzenie otrzymania alertów.
 **Wymagania:** M2-CAN-01–05, M2-DOC-03; M2-AC-08–09.
 **Gotowe, gdy:** istnieją dowody dwóch otrzymanych alertów różnych typów i powiązane czasy zdarzeń. Mock, zapis outbox lub HTTP 200 nie wystarcza. Jeśli potrzeba udziału użytkowniczki, pozostawić jawnie oczekujący odbiór i kontynuować niezależne zadania.
+
+**Wykonano 2026-11-12:** użytkowniczka autoryzowała oba alerty i potwierdziła ich odbiór. Dołączono zrzuty Web bug z godziną 15:12 i MS Word z godziną 15:18. Sygnał HTTP aplikacji miał status sent po pierwszej próbie o 15:09:41 CET. Dowody i rozróżnienie czasu wysłania oraz odbioru zapisano w `docs/module-2/evidence/README.md`.
+
+**Zakończenie E10:** zadania T043–T046 ukończono. Kryteria M2-AC-08–09 mają rzeczywiste dowody odbioru.
 
 ## E11 Bot i testy zabezpieczeń
 
@@ -229,3 +233,5 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Jego pominięcie nie blokuje 
 **Wymagania:** M2-AC-01–12; opcjonalnie M2-AC-13.
 
 ## Najbliższy krok
+
+Następne zadanie to **T047 — ograniczony skrypt symulujący bota** w E11.
