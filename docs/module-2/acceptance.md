@@ -1,6 +1,6 @@
 # Odbiór modułu 2
 
-Stan na 2026-11-10. E8–E9 ukończone lokalnie. W E10 zakończono T043–T044. PASS automatyczny potwierdza opisane testy, a nie pełny odbiór modułu lub rzeczywistych usług zewnętrznych.
+Stan na 2026-11-12. E8–E9 ukończone lokalnie. W E10 zakończono T043–T045. PASS automatyczny potwierdza opisane testy, a nie pełny odbiór modułu lub rzeczywistych usług zewnętrznych.
 
 | Kryterium | Stan | Dowody |
 |---|---|---|
@@ -12,7 +12,7 @@ Stan na 2026-11-10. E8–E9 ukończone lokalnie. W E10 zakończono T043–T044. 
 | M2-AC-06 | PASS automatyczny, realny odbiór w T053 | `test_password_captcha.py`: 16 przypadków standardowej zmiany oraz INITIAL/RESET/EXPIRED, brak mutacji przy odmowie |
 | M2-AC-07 | PASS automatyczny, odbiór klawiaturą w T053 | pole HiddenInput poza nawigacją; kolejność bramek w HTTP; test rzeczywistego skryptu widgetu w symulowanym DOM |
 | M2-AC-08 | PASS automatyczny, realny alert w T046 | Rezerwacja loginu, zapis incydentu przed CAPTCHA i blokadą, ponowienia dostarczenia z atrapą transportu |
-| M2-AC-09 | Oczekuje na plik i alert | [Procedura demonstracji i anonimizacji dowodów](canarytokens.md) |
+| M2-AC-09 | Plik zweryfikowany, oczekuje na alert | [Procedura demonstracji i anonimizacji dowodów](canarytokens.md) |
 | M2-AC-10 | Niezweryfikowane | E11: skrypt bota i rzeczywiste wyniki |
 | M2-AC-11 | Częściowo | Regresja po E9: 374 pytest i 8 JavaScript PASS; pełna regresja modułu 2 w T049 i T055 |
 | M2-AC-13 | Nierozpoczęte, dodatkowe | E12: limit IP |

@@ -489,3 +489,9 @@ T039–T042 zamykają E9. Następne jest T043 w E10; nie rozpoczynano go w ramac
 2026-11-10. Po CSRF i walidacji loginu próba użycia zarezerwowanej tożsamości atomowo zapisuje incydent i kolejkuje sygnał. Odpowiedź odmawia dostępu przed CAPTCHA, honeypotem i blokadą. Zdarzenie zawiera kategorię, czas i skrót korelacyjny loginu.
 
 386 testów pytest oraz 8 testów JavaScript PASS. Migracja 0006 zastosowana lokalnie po wykonaniu kopii SQLite. T046 wymaga potwierdzenia dwóch rzeczywistych powiadomień.
+
+## T045 Dokument Word Canarytokens
+
+2026-11-12. Użytkowniczka podała lokalny plik w Downloads poza repozytorium. Odczyt ZIP/XML potwierdził dokument Word, zewnętrzną relację obrazu do domeny Canarytokens oraz brak projektu VBA. SHA-256 pliku wynosi `05a707494a17cbfed3b9735a418e599891bbe3cd1301c657c8c3edbb8ed6c849`. Kontrola struktury odbyła się lokalnie. Odbiór powiadomienia z otwarcia w Wordzie pozostaje zadaniem T046.
+
+Kontrola ustawień pokazała brak obu kluczy CANARY_HTTP_TOKEN_URL i CANARY_ALLOWED_HOSTS w zapisanym .env oraz brak zarejestrowanej pułapki i sygnałów. Dokończenie demonstracji wymaga zapisu konfiguracji przez użytkowniczkę i autoryzacji wyzwolenia alertów. Aktywny token, URL i dokument pozostają poza wersjonowaną dokumentacją.

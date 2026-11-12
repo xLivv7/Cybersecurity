@@ -1,8 +1,8 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E10 w realizacji; 9/20 wykonanych, w tym 9/18 obowiązkowych i 0/2 dodatkowych
-Wersja: 0.10
-Data: 2026-11-10
+Status: E10 w realizacji; 10/20 wykonanych, w tym 10/18 obowiązkowych i 0/2 dodatkowych
+Wersja: 0.11
+Data: 2026-11-12
 Podstawa: [specyfikacja 0.2](spec.md), [plan 0.2](plan.md), [źródło wymagań](source.md).
 
 Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, nie samo utworzenie planu. Po zadaniu zapisujemy dowód w `docs/verification.md` i logiczny commit. Nie zaznaczamy odbioru zewnętrznego po samym teście mocka. Jeżeli zmienia się zachowanie, najpierw aktualizujemy specyfikację. Ścieżki poniżej są docelowe.
@@ -123,13 +123,15 @@ Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, n
 
 ### T045 Drugi token w dokumencie Word
 
-- [ ] Przygotować izolowaną demonstrację dokumentu Canarytokens bez makr.
+- [x] Przygotować izolowaną demonstrację dokumentu Canarytokens bez makr.
 
 **Zakres:** instrukcja utworzenia i przechowywania autentycznego tokenu innego typu niż HTTP, syntetyczna zawartość, lokalny katalog poza repozytorium i listą dokumentów aplikacji. Zapisać wymagany program i dostęp sieciowy, sposób anonimizacji dowodu i odtworzenia demonstracji.
 
 **Zależności:** T043.
 **Wymagania:** M2-CAN-03, M2-CAN-05.
 **Gotowe, gdy:** rzeczywisty plik-token jest przygotowany lokalnie i jego typ udokumentowany, a repozytorium zawiera instrukcję bez aktywnego URL/tokenu. Bez przygotowania pliku zadanie pozostaje nieukończone; sam opis nie wystarcza.
+
+**Wykonano 2026-11-12:** użytkowniczka pobrała rzeczywisty plik Word do Downloads poza repozytorium. Kontrola pakietu OOXML potwierdziła zewnętrzną relację obrazu do Canarytokens i brak projektu VBA. Instrukcja demonstracji i anonimizacji jest w `docs/module-2/canarytokens.md`. Potwierdzenie odbioru alertu pozostaje w T046.
 
 ### T046 Odbiór dwóch rzeczywistych alertów
 
