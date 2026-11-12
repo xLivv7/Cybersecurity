@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-12T15:53:53.277904+00:00",
+  "profile": "isolated QA; actual Siteverify; real keys; user database untouched",
+  "status": "PASS: actual login, four password changes and full relogins verified",
+  "clock_issue": "initial skew about 187 seconds; user synchronized Windows; subsequent login passed",
+  "siteverify_results": [
+    {
+      "source": "siteverify-diagnostic.json",
+      "success": true,
+      "hostname": "localhost",
+      "action": "login",
+      "challenge_ts": "2026-11-12T15:49:37.000Z"
+    },
+    {
+      "source": "siteverify-diagnostic-8022.json",
+      "success": true,
+      "hostname": "localhost",
+      "action": "login",
+      "challenge_ts": "2026-11-12T15:51:37.000Z"
+    },
+    {
+      "source": "siteverify-diagnostic-8023.json",
+      "success": true,
+      "hostname": "localhost",
+      "action": "login",
+      "challenge_ts": "2026-11-12T15:51:41.000Z"
+    }
+  ],
+  "contexts": [
+    {
+      "login": "qa-e13",
+      "scope": "full",
+      "reason": null
+    },
+    {
+      "login": "qa-e13-reset",
+      "scope": "limited",
+      "reason": "RESET"
+    },
+    {
+      "login": "qa-e13-expired",
+      "scope": "limited",
+      "reason": "EXPIRED"
+    }
+  ],
+  "accepted_token_fingerprints": 3,
+  "reset_credential_consumed": true,
+  "password_results": "e13-password-results.json",
+  "qa_idle_minutes_for_manual_acceptance": 60
+}

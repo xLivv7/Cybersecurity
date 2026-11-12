@@ -553,3 +553,9 @@ Migrację 0007 zastosowano w lokalnej bazie po wykonaniu kopii w ignorowanym .to
 ## E13 — postęp T053–T055, odbiór jeszcze otwarty
 
 2026-11-12. Pełny wynik po T052: **437 pytest PASS w 127,21 s** i **8 JavaScript PASS**. Ruff, formatowanie, Django check, makemigrations --check --dry-run i actionlint PASS. W odrębnej instancji QA przeprowadzono rzeczywiste interakcje formularza w przeglądarce: odmowa bez kluczy/tokenu, brak hasła w odpowiedzi, Tab login→hasło, niewidoczny honeypot, zasiana blokada z malejącym odliczaniem, telefon 390×844 bez przewijania poziomego. Licznik blokady pozostał 5, zdarzeń credential_failure nie przybyło. Zrzuty i pomiar zapisano w docs/module-2/evidence/e13-*. Protokół ui-acceptance.md jawnie odróżnia to od odbioru prawdziwego widgetu.
+
+## T053 Rzeczywisty odbiór Turnstile zakończony
+
+2026-11-12. Użytkowniczka zapisała rzeczywiste klucze w .env. Pierwszy token był prawidłowy po stronie dostawcy, ale opóźniony o około 187 sekund zegar Windows powodował odmowę tokenu z przyszłości. Po osobistej synchronizacji i nowym wyzwaniu nastąpiło poprawne logowanie. Nie zmieniano walidacji czasu ani kodu aplikacji. Rzeczywiste Siteverify potwierdziło localhost i właściwą akcję.
+
+Po odświeżeniu wygasłych sesji przygotowano odrębne sesje QA na portach 8020–8023. Dla samej QA ustawiono 60 minut bezczynności; właściwa baza pozostała bez zmian. Użytkowniczka wpisała nowe hasła w VOLUNTARY, INITIAL, RESET i EXPIRED i zalogowała się ponownie. Porównanie prywatnego snapshotu z bazą potwierdza zmianę hasha, wzrost wersji, PERMANENT oraz pełną sesję aktualnej wersji dla czterech kont. Publiczny wynik zawiera tylko wartości logiczne i liczniki historii, bez sekretów. Dowód: docs/module-2/evidence/e13-password-results.json. Zrzuty formularzy z rzeczywistym widgetem i końcowy pulpit sprawdzono wizualnie. Protokół UI jawnie odróżnia realne operacje, zasiany stan blokady i automatyczne testy negatywne. T053 ukończono; przejście do T054.

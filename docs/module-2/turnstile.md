@@ -16,3 +16,7 @@ Przed pierwszym logowaniem ADMIN skonfiguruj widget, aby możliwa była równie�
 Odbiór z rzeczywistymi kluczami, dostępnością widgetu i zrzutami należy do T053. Dotychczasowe wyniki offline nie są takim odbiorem.
 
 Dokumentacja dostawcy: [walidacja serwerowa](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [klucze testowe](https://developers.cloudflare.com/turnstile/troubleshooting/testing/).
+
+## Zielony widget, ale odmowa serwera
+
+Zielony komunikat dotyczy widgetu; backend niezależnie sprawdza Siteverify, host, akcję i czas. Przy opóźnionym zegarze systemowym poprawny token może wyglądać na wystawiony w przyszłości i zostać odrzucony. Zsynchronizuj zegar Windows przez Ustawienia → Czas i język → Data i godzina → Synchronizuj teraz, odśwież stronę i uzyskaj nowy token. Nie wyłączaj sprawdzania czasu ani nie zmieniaj daty ręcznie na potrzeby logowania. W diagnostyce zapisuj wyłącznie bezpieczne pola wyniku i różnicę czasu; nie zapisuj tokenu, klucza ani całego POST.

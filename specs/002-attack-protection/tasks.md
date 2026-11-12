@@ -1,7 +1,7 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E13 w realizacji; 17/20 wykonanych, w tym 15/18 obowiązkowych i 2/2 dodatkowe
-Wersja: 0.19
+Status: E13 w realizacji; 18/20 wykonanych, w tym 16/18 obowiązkowych i 2/2 dodatkowe
+Wersja: 0.20
 Data: 2026-11-12
 Podstawa: [specyfikacja 0.4](spec.md), [plan 0.4](plan.md), [źródło wymagań](source.md).
 
@@ -239,7 +239,7 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Użytkowniczka wybrała jego 
 **Wymagania:** M2-CAP-04–06, M2-HONEY-01, M2-DOC-03.
 **Gotowe, gdy:** wymagane scenariusze przeglądarkowe są sprawdzone i pliki dowodów mają datę/opis. Bez realnego widgetu lub alertów nie oznaczać pełnego odbioru.
 
-**Postęp 2026-11-12:** sprawdzono w przeglądarce odmowę bez kluczy, puste hasło po błędzie, klawiaturę, odliczanie i widok 390 px bez przewijania poziomego. Dowody i dokładne ograniczenia: `docs/module-2/ui-acceptance.md`. Rzeczywisty widget i zmiany haseł pozostają do odbioru; T053 nieukończone.
+**Wykonano 2026-11-12:** rzeczywiste logowanie Turnstile i wszystkie cztery zmiany haseł oraz ponowne pełne logowania PASS. Użytkowniczka samodzielnie wpisała nowe hasła. Potwierdzono skutki w bazie bez ujawniania hashy lub haseł. Zebrano dowody widgetu, telefonu/pulpitu, klawiatury, odliczania, odmowy, alertów i bota. Problemy zegara i wygasłych sesji rozwiązano bez zmiany ochrony aplikacji. Protokół: `docs/module-2/ui-acceptance.md`.
 
 ### T055 Odbiór modułu 2 i zamknięcie dokumentacji
 

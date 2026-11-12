@@ -99,7 +99,7 @@ Pierwsze polecenie tylko pokazuje kandydatów. Drugie usuwa zdarzenia starsze ni
 
 Liczniki loginów/IP pozostają trwałe. Nie czyść ich rutynowo: usunięcie licznika może obejść blokadę. Świadome wyczyszczenie całej bazy dotyczy wyłącznie odrębnej instalacji testowej, nigdy danych użytkownika.
 
-Przy awarii CAPTCHA lub braku kluczy formularze odmawiają dostępu. Sprawdź hosty, parę kluczy, dostęp HTTPS do dostawcy, zegar serwera i komunikat widgetu; po naprawie ponów wyzwanie. Nie ma przełącznika pomijającego CAPTCHA. Operator z dostępem do serwera może wykonać `uv run --locked python manage.py recover_admin`: wymaga wpisania ADMIN, unieważnia jego sesje i wydaje jednorazowe hasło na 4 godziny. To hasło nadal wymaga działającej CAPTCHA i zmiany w formularzu. Nie jest obejściem awarii dostawcy. Zwykła czasowa blokada kończy się po 900 sekundach.
+Przy awarii CAPTCHA lub braku kluczy formularze odmawiają dostępu. Sprawdź hosty, parę kluczy, dostęp HTTPS do dostawcy, zegar serwera i komunikat widgetu; w Windows użyj Ustawienia → Czas i język → Data i godzina → Synchronizuj teraz, jeśli czas jest opóźniony (token z przyszłości jest odrzucany); po naprawie ponów wyzwanie. Nie ma przełącznika pomijającego CAPTCHA. Operator z dostępem do serwera może wykonać `uv run --locked python manage.py recover_admin`: wymaga wpisania ADMIN, unieważnia jego sesje i wydaje jednorazowe hasło na 4 godziny. To hasło nadal wymaga działającej CAPTCHA i zmiany w formularzu. Nie jest obejściem awarii dostawcy. Zwykła czasowa blokada kończy się po 900 sekundach.
 
 ## 7. Publiczne środowisko i odtworzenie
 
