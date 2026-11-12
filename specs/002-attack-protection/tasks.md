@@ -1,7 +1,7 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E11 w realizacji; 13/20 wykonanych, w tym 13/18 obowiązkowych i 0/2 dodatkowych
-Wersja: 0.14
+Status: E11 ukończone; 14/20 wykonanych, w tym 14/18 obowiązkowych i 0/2 dodatkowych
+Wersja: 0.15
 Data: 2026-11-12
 Podstawa: [specyfikacja 0.2](spec.md), [plan 0.2](plan.md), [źródło wymagań](source.md).
 
@@ -175,13 +175,17 @@ Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, n
 
 ### T049 Pełne testy integracyjne i regresja
 
-- [ ] Zweryfikować nowe reguły razem z całą aplikacją modułu 1.
+- [x] Zweryfikować nowe reguły razem z całą aplikacją modułu 1.
 
 **Zakres:** kontrolowany czas, granice, równoległość, znane/nieznane loginy, ADMIN, hasła tymczasowe, polityka, CSRF, brak sekretów, błędy dostawców, sesje i role dokumentów. Ruff, formatowanie, kontrola Django i zgodności migracji; testy bez Internetu i danych lokalnych użytkowniczki.
 
 **Zależności:** T038, T042, T044, T047.
 **Wymagania:** M2-LOCK-01–06, M2-CAP-01–06, M2-HONEY-01–02, M2-CAN-01–05, M2-TEST-04; M2-AC-11.
 **Gotowe, gdy:** pełny zestaw przechodzi, workflow obejmuje nowe testy i istnieje macierz automatycznych dowodów. Wynik automatyczny nie zastępuje T046.
+
+**Wykonano 2026-11-12:** 399 testów pytest i 8 testów JavaScript PASS. Ruff, formatowanie, konfiguracja Django, zgodność migracji i actionlint PASS. Dodano test równoległego przejęcia sygnału oraz Node.js 24 i testy skryptów do workflow Windows/Linux. Macierz automatycznych dowodów jest w `docs/module-2/regression.md`.
+
+**Zakończenie E11:** zadania T047–T049 ukończono i zapisano w oddzielnych commitach. Raport bota dokumentuje 11 scenariuszy z rzeczywistym HTTP i kontrolowanym transportem CAPTCHA.
 
 ## E12 Dodatkowy limit według IP
 
@@ -238,4 +242,4 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Jego pominięcie nie blokuje 
 
 ## Najbliższy krok
 
-Następne zadanie to **T049 — pełne testy integracyjne i regresja** w E11.
+Następny etap to **E12 — dodatkowy limit według IP**, zaczynający się od T050. Jest zakresem opcjonalnym zgodnie z załącznikiem. Dla zakresu podstawowego dalsza praca zaczyna się w E13 od T052.

@@ -1,6 +1,6 @@
 # Plan techniczny ochrony przed botami i wyciekiem danych
 
-Status: E11 w realizacji; rozpoczęto T047
+Status: E8–E11 ukończone lokalnie; E12–E13 nierozpoczęte
 Wersja: 0.2
 Data: 2026-10-29
 Podstawa: [specyfikacja 0.1](spec.md), [decyzje i źródła](source.md).
@@ -106,3 +106,5 @@ Przy zakończeniu zadania zapisujemy właściwe testy i wynik w `docs/verificati
 ## Realizacja laboratorium E11
 
 Skrypt T047 uruchamia tymczasową instancję WSGI na 127.0.0.1 z losowym portem i osobną bazą SQLite. Profil bazuje na config.settings.test, z syntetycznymi kontami, kontrolowanym zegarem i podmienionym wyłącznie transportem Siteverify w procesie laboratorium. Scenariusze wykorzystują rzeczywiste żądania HTTP, cookies i CSRF. Parametry ograniczają próby do 2–10, przerwę między żądaniami do 0,2–2 sekund, timeout do 3 sekund i cały przebieg do 40 żądań. Przekierowania są zatrzymywane. Wynik JSON zawiera kategorie zdarzeń, liczniki i etykiety odpowiedzi. Oddzielny profil aplikacji testowej powstaje tylko wewnątrz procesu skryptu.
+
+T049 dodało Node.js 24 i testy skryptów do workflow Windows/Linux. Pełny wynik po E11 to 399 pytest oraz 8 JavaScript PASS. Macierz automatycznych dowodów jest w [protokole regresji](../../docs/module-2/regression.md).

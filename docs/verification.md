@@ -521,3 +521,11 @@ CLI ogranicza próby konta do 2–10, przerwę do 0,2–2 sekund, timeout do 3 s
 Weryfikacja T047 obejmuje 12 testów CLI/transportu, granice 2 i 10 prób, błędne parametry, obcy host, budżet żądań i odmowę uruchomienia przy istniejącej konfiguracji Django. Dane laboratorium usuwane są po jego zakończeniu. Powtarzalny przebieg i zestawienie wyników są zakresem T048.
 
 ## T048 Wyniki bota i macierz zabezpieczeń
+
+## T049 Pełna regresja — zakończenie E11
+
+2026-11-12. Pełny zestaw **399 pytest PASS w 404,32 s** i **8 JavaScript PASS**. Sprawdzono Ruff, formatowanie, Django w konfiguracji testowej, zgodność migracji i workflow przez actionlint 1.7.12. Nowy test kolejki synchronizuje dwóch pracowników na tym samym odczycie sygnału i potwierdza dokładnie jedną próbę dostarczenia poza transakcją bazy. Kontrola wykorzystuje oddzielne połączenia do plikowej SQLite.
+
+Workflow Windows/Linux obejmuje wszystkie nowe testy CLI i jawny krok Node.js 24 dla testów skryptów. Oficjalny tag setup-node v7 zweryfikowano przez git ls-remote i przypięto identyfikator 949feb2413d6458794dcd2491c4babbbce0c15c1. Macierz wymagań, plików testowych i stanu usług znajduje się w docs/module-2/regression.md. Wyniki są lokalne, wykonania zdalnego CI jeszcze nie uruchamiano.
+
+T047–T049 zamykają E11. E12 obejmuje opcjonalne T050–T051. Dalszy podstawowy zakres to E13 od T052.

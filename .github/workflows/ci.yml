@@ -44,6 +44,12 @@ jobs:
       - name: Install pinned Python
         run: uv python install
 
+      - name: Set up Node.js for browser script tests
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
       - name: Synchronize locked dependencies
         run: uv sync --locked --dev
 
@@ -61,3 +67,6 @@ jobs:
 
       - name: Run tests
         run: uv run --locked pytest
+
+      - name: Run browser script tests
+        run: node --test tests/js/captcha.test.cjs tests/js/login-lock.test.cjs

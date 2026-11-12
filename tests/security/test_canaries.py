@@ -1,10 +1,14 @@
+from concurrent.futures import ThreadPoolExecutor
 from io import StringIO
+from threading import Barrier
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connections
+from django.db.models import QuerySet
 
 from apps.security import canaries
 from apps.security.login_keys import login_identity_key
@@ -91,3 +95,41 @@ def test_exhausted_attempts_are_not_retried(monkeypatch):
 
     monkeypatch.setattr(canaries, "_send", unexpected)
     assert canaries.deliver_signals("https://tokens.example/unused", 10) == (0, 0)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_workers_claim_one_signal_and_send_outside_transaction(
+    file_database, monkeypatch
+):
+    signal = make_signal()
+    barrier = Barrier(2)
+    original = QuerySet.values_list
+    deliveries = []
+
+    def same_snapshot(queryset, *fields, **kwargs):
+        result = original(queryset, *fields, **kwargs)
+        if queryset.model is CanarySignal and fields == ("pk", "attempts"):
+            candidates = list(result)
+            barrier.wait(timeout=15)
+            return candidates
+        return result
+
+    def send(url):
+        assert not connections["default"].in_atomic_block
+        deliveries.append(True)
+        return True
+
+    def worker():
+        try:
+            return canaries.deliver_signals("https://tokens.example/test", 10)
+        finally:
+            connections.close_all()
+
+    monkeypatch.setattr(QuerySet, "values_list", same_snapshot)
+    monkeypatch.setattr(canaries, "_send", send)
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(lambda _: worker(), range(2)))
+    assert sorted(results) == [(0, 0), (1, 0)]
+    assert len(deliveries) == 1
+    signal.refresh_from_db()
+    assert (signal.status, signal.attempts) == ("sent", 1)
