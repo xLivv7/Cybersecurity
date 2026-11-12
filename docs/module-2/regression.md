@@ -1,6 +1,6 @@
 # Macierz automatycznych dowodów w E13
 
-Kontrole wykonano lokalnie na Windows 12 listopada 2026. Pełny pytest zakończył się wynikiem **437 PASS w 127,21 s**. Osiem testów JavaScript, Ruff, formatowanie, kontrola Django, zgodności migracji oraz actionlint 1.7.12 przeszły.
+Kontrole wykonano lokalnie na Windows 12 listopada 2026. Pełny pytest zakończył się wynikiem **437 PASS w 76,31 s**. Osiem testów JavaScript, Ruff, formatowanie, kontrola Django, zgodności migracji oraz actionlint 1.7.12 przeszły.
 
 ## Pokrycie wymagań
 
@@ -27,7 +27,7 @@ Wyniki tego protokołu pochodzą z lokalnego uruchomienia. Zdalne wykonanie work
 
 ## Dowody usług zewnętrznych
 
-Automatyczna regresja korzysta z kontrolowanego transportu Siteverify. Odbiór rzeczywistych alertów HTTP i Word ma dowody z E10. Weryfikacja rzeczywistego widgetu Turnstile i zrzuty formularzy pozostają w T053. [Macierz odbioru modułu](acceptance.md)
+Automatyczna regresja korzysta z kontrolowanego transportu Siteverify. Odbiór rzeczywistych alertów HTTP i Word ma dowody z E10. Rzeczywisty widget Turnstile, cztery zmiany haseł i ponowne logowania odebrano w T053. [Macierz odbioru modułu](acceptance.md)
 
 ## Wynik E12
 
@@ -36,3 +36,5 @@ T050–T051 dodały 36 przypadków do pełnego zestawu. Wszystkie 435 testów py
 Rozszerzony skrypt wykonał 16 scenariuszy i 19 żądań, wszystkie PASS, z kontrolowanym transportem Siteverify. [Raport limitu IP](ip-limit.md) i [wynik JSON](evidence/e12-ip-bot-results.json). Wynik historyczny E11 to 399 testów w 404,32 s; bieżący pomiar 107,66 s pochodzi z oddzielnego uruchomienia i nie jest porównaniem wydajności.
 
 ## Kontrole E13 po T052
+
+## Końcowy wynik T055

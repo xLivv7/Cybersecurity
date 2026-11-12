@@ -1,21 +1,26 @@
-# E13 — kontrole końcowe i otwarte zależności
+# E13 — końcowy odbiór modułu 2
 
-Stan 2026-11-12: **moduł nie ma jeszcze pełnego odbioru**. T052 ukończono; T053–T055 pozostają otwarte. Poniższe kontrole wykonano niezależnie od oczekiwania na klucze Turnstile.
+Stan 2026-11-12: **PASS, T052–T055 i E13 ukończone lokalnie**. Moduł 2 ma 18/18 zadań obowiązkowych i 2/2 dodatkowe. Kryteria M2-AC-01–12 oraz dodatkowe M2-AC-13 mają dowody w [macierzy odbioru](acceptance.md).
 
 | Kontrola | Wynik |
 |---|---|
-| Pełny pytest | 437 PASS w 127,21 s |
+| Pełny pytest | 437 PASS w 76,31 s |
 | JavaScript obu rzeczywistych skryptów | 8 PASS |
 | Django check, lokalna konfiguracja | PASS |
 | Zgodność modeli i migracji | PASS, brak nowych migracji |
-| Workflow Windows/Linux, actionlint 1.7.12 | PASS lokalnie, bez zdalnego wykonania CI |
+| Workflow Windows/Linux, actionlint 1.7.12 | PASS lokalnie; zdalnego CI nie uruchamiano |
 | Nowa venv z uv.lock offline i pusta baza | PASS, [dowód](evidence/e13-setup.json) |
-| Retencja | PASS: dwa przypadki, podgląd/usuwanie, granica i zachowanie niedostarczonych incydentów |
-| Pulpit, telefon, klawiatura i odmowa bez kluczy | Częściowy odbiór, [protokół](ui-acceptance.md) |
+| Retencja | PASS: podgląd/usuwanie, granica i zachowanie niedostarczonych incydentów |
+| Rzeczywisty Turnstile i cztery zmiany haseł | PASS, użytkowniczka wykonała zmiany i ponowne logowania; [wynik bazy](evidence/e13-password-results.json) |
+| Pulpit, telefon, klawiatura, odliczanie i odmowa bez CAPTCHA | PASS w opisanym zakresie, [protokół](ui-acceptance.md) |
+| Dwa alerty Canarytokens | Rzeczywisty odbiór potwierdzony w E10, [dowody](evidence/README.md) |
+| Bot | 11 scenariuszy podstawowych; 16 po rozszerzeniu IP, wszystkie PASS w kontrolowanym profilu |
+| Spójność SDD i lokalnych odsyłaczy | PASS, wszystkie T036–T055 zaznaczone po weryfikacji |
 
-## Do zamknięcia
+## Uzgodniony zakres i granice wyniku
 
-1. T053: rzeczywista konfiguracja Turnstile i logowanie, zwykła zmiana hasła oraz INITIAL/RESET/EXPIRED, z dowodami i odbiorem interfejsu widgetu.
-3. T055: potwierdzenie pełnej macierzy M2-AC-01–12 i wykonanego zakresu dodatkowego M2-AC-13, zamknięcie SDD i lokalny commit. Bieżące testy są ważne dla sprawdzonego stanu kodu; zmiany kodu przy odbiorze wymagają odpowiedniej ponownej regresji.
+Testy automatyczne i bot używają kontrolowanego transportu CAPTCHA; rzeczywisty dostawca został odebrany odrębnie przez przeglądarkę i cztery operacje użytkowniczki. Odliczanie interfejsu obserwowano na zasianym stanie QA, a osiągnięcie progu sprawdzają HTTP bota i regresja. Widok telefonu oznacza szerokość przeglądarki, nie fizyczny telefon. Zakres kontroli opisano w protokole.
 
-Nie uruchamiano ponownie rzeczywistych Canarytokens, nie zmieniano haseł ani kont użytkowniczki, nie wykonywano push ani wdrożenia. Odrębna instancja QA nie kopiuje jej danych. Zachowano wcześniejsze zmiany README i `.vscode`; do commita T052 dołączono wyłącznie nowy odsyłacz w README.
+W QA ustawiono 60 minut bezczynności na czas ręcznych operacji. Właściwa baza aplikacji, jej domyślne 15 minut, konta i hasła użytkowniczki nie zostały zmienione. Dodatkowy limit IP pozostaje domyślnie wyłączony. Nie uruchamiano ponownie alertów Canarytokens. Nowych haseł QA użytkowniczki nie odczytywano.
+
+Każde zadanie E13 ma logiczny lokalny commit. Nie wykonywano push ani wdrożenia. Skonfigurowany link do repozytorium wymaga osobnego wysłania lokalnych commitów, aby udostępnić aktualny stan. Zachowano wcześniejsze zmiany README i .vscode; do commitów dołączono tylko własne nowe informacje w README.

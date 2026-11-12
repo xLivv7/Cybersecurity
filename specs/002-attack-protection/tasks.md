@@ -1,7 +1,7 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E13 w realizacji; 19/20 wykonanych, w tym 17/18 obowiązkowych i 2/2 dodatkowe
-Wersja: 0.21
+Status: E8–E13 ukończone; 20/20 wykonanych, w tym 18/18 obowiązkowych i 2/2 dodatkowe
+Wersja: 0.22
 Data: 2026-11-12
 Podstawa: [specyfikacja 0.4](spec.md), [plan 0.4](plan.md), [źródło wymagań](source.md).
 
@@ -243,13 +243,11 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Użytkowniczka wybrała jego 
 
 ### T055 Odbiór modułu 2 i zamknięcie dokumentacji
 
-- [ ] Potwierdzić kryteria i zamknąć podstawowy zakres modułu.
+- [x] Potwierdzić kryteria i zamknąć podstawowy zakres modułu.
 
 **Zakres:** macierz M2-AC-01–12 w `docs/module-2/acceptance.md`, pełne kontrole na końcowym stanie, zgodność spec/plan/tasks z implementacją i dowodami. M2-AC-13 osobno jako PASS lub „nie wykonano zakresu dodatkowego”. Aktualizacja `specs/README.md`, lokalny commit; push lub wdrożenie wymagają osobnego zadania.
 
 **Zależności:** T036–T049, T052–T054; T050–T051 tylko dla odbioru rozszerzenia.
 **Wymagania:** M2-AC-01–12; opcjonalnie M2-AC-13.
 
-## Najbliższy krok
-
-E13 jest w realizacji: T052 ukończono. T053–T054 również ukończono. Pozostał końcowy odbiór T055. Pełne testy przechodzą (437 pytest i 8 JavaScript), ale nie zastępują tych dowodów.
+## Zakończenie modułu 2

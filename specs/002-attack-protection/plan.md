@@ -1,8 +1,8 @@
 # Plan techniczny ochrony przed botami i wyciekiem danych
 
-Status: E13 w realizacji; T052
+Status: E8–E13 ukończone; moduł 2 odebrany lokalnie
 Wersja: 0.4
-Data: 2026-10-29
+Data: 2026-11-12
 Podstawa: [specyfikacja 0.4](spec.md), [decyzje i źródła](source.md).
 
 ## 1. Stan wejściowy i sposób rozbudowy
@@ -118,3 +118,5 @@ T050–T051 ukończono. Profil `--ip-protection` potwierdził 16 scenariuszy w 1
 ## Realizacja E13 — retencja operatora
 
 T052 udostępnia komendę `purge_security_events`: domyślnie pokazuje liczbę kandydatów, a dopiero `--execute` usuwa zdarzenia starsze niż 7 dni bez sygnału lub z sygnałem sent oraz wygasłe skróty CAPTCHA. Pending/error pozostają do ręcznego wyjaśnienia. Komenda nie usuwa liczników loginów/IP, kont, haseł ani sesji. Granica retencji jest ścisła (`created_at < teraz - 7 dni`). Nie uruchamia się automatycznie. Instalację sprawdzamy w osobnym katalogu, nowej venv i nowej bazie; odczyt danych użytkowniczki nie służy do demonstracji.
+
+## Zakończenie E13

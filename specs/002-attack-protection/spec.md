@@ -1,8 +1,8 @@
 # Specyfikacja ochrony przed botami i wyciekiem danych
 
-Status: E13 w realizacji; T052 ukończone
+Status: E8–E13 ukończone; moduł 2 odebrany lokalnie
 Wersja: 0.4
-Data: 2026-10-29
+Data: 2026-11-12
 Podstawa: [załącznik i decyzje](source.md), aplikacja modułu 1 w commicie `1cf5075`.
 
 ## 1. Cel i zakres
@@ -74,5 +74,3 @@ W module 1 `AUTH-03` przewiduje jednolitą odmowę logowania; moduł 2 rozszerza
 | M2-AC-10 | Bot ma ograniczony cel i tempo; raport rozdziela faktyczne wyniki warstw | TEST-01–03 |
 | M2-AC-11 | Regresja modułu 1 oraz testy nowych granic i współbieżności przechodzą | TEST-04 |
 | M2-AC-13, dodatkowe | Wiele loginów współdzieli limit IP, zmiana nagłówka go nie omija, granice działają | IP-01–03 |
-
-W kolumnie wymagań pominięto wspólny prefiks `M2-`. Podstawowy odbiór wymaga M2-AC-01–12; M2-AC-13 dotyczy rozszerzenia. Po E8–E9 M2-AC-01–07 mają wynik PASS automatyczny. Integrację z rzeczywistym widgetem i kluczami trzeba dodatkowo potwierdzić w T053; M2-AC-08–09 potwierdzono rzeczywistymi alertami i zrzutami w E10. M2-AC-10–11 potwierdzono w E11 kontrolowanym testem HTTP i pełną regresją. M2-AC-13 potwierdzono testami limitu IP i kontrolowanym laboratorium HTTP w E12. Kryterium M2-AC-12 oczekuje na E13. Bieżące dowody zawiera [macierz odbioru](../../docs/module-2/acceptance.md). Plan lub sam test jednostkowy integracji nie oznacza zakończenia modułu.

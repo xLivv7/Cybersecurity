@@ -1,6 +1,6 @@
 # Odbiór modułu 2
 
-Stan na 2026-11-12. E8–E12 oraz T052–T054 ukończone lokalnie; E13 w realizacji. PASS automatyczny potwierdza opisane testy, a nie pełny odbiór modułu lub rzeczywistych usług zewnętrznych.
+Stan na 2026-11-12. E8–E13 i wszystkie T036–T055 ukończone lokalnie. PASS automatyczny potwierdza opisane testy, a nie pełny odbiór modułu lub rzeczywistych usług zewnętrznych.
 
 | Kryterium | Stan | Dowody |
 |---|---|---|
@@ -14,7 +14,7 @@ Stan na 2026-11-12. E8–E12 oraz T052–T054 ukończone lokalnie; E13 w realiza
 | M2-AC-08 | PASS, rzeczywisty odbiór | Kontrolowana próba e10-proba, dostarczenie sent o 15:09:41 CET, wiadomość Web bug o 15:12. [Dowód](evidence/e10-http-alert.png) |
 | M2-AC-09 | PASS, rzeczywisty odbiór | Zweryfikowany dokument bez makr i wiadomość MS Word o 15:18. [Dowód](evidence/e10-word-alert.png) |
 | M2-AC-10 | PASS w kontrolowanym profilu | 11 scenariuszy i 13 żądań. [Macierz wyników](bot-test.md) |
-| M2-AC-11 | PASS w E13 | 437 pytest i 8 JavaScript PASS. [Macierz automatycznych dowodów](regression.md). Kontrole końcowego wydania ponowi T055. |
+| M2-AC-11 | PASS w E13 | 437 pytest i 8 JavaScript PASS. [Macierz automatycznych dowodów](regression.md). T055 potwierdziło wynik końcowego stanu. |
 | M2-AC-13 | PASS, zakres dodatkowy | Testy polityki, kanonizacji/spoofingu, granic, sesji i współbieżności; 16 scenariuszy i 19 żądań HTTP w kontrolowanym profilu. [Raport E12](ip-limit.md) |
 
 Wyniki E8–E9 i migracji opisano w [dzienniku weryfikacji](../verification.md). Lokalną migrację poprzedzono kopią w ignorowanym `.tools/backups/`; porównano wszystkie dotychczasowe kolumny i wiersze. Dopuszczono dodane przez Django wpisy typów treści i uprawnień nowych modeli. Konta, poświadczenia, dokumenty i istniejące ustawienia pozostały niezmienione.
