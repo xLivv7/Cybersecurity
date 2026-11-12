@@ -1,7 +1,7 @@
 # Specyfikacja ochrony przed botami i wyciekiem danych
 
 Status: E13 w realizacji; T052 ukończone
-Wersja: 0.3
+Wersja: 0.4
 Data: 2026-10-29
 Podstawa: [załącznik i decyzje](source.md), aplikacja modułu 1 w commicie `1cf5075`.
 

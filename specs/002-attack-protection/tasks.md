@@ -1,9 +1,9 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
 Status: E13 w realizacji; 17/20 wykonanych, w tym 15/18 obowiązkowych i 2/2 dodatkowe
-Wersja: 0.18
+Wersja: 0.19
 Data: 2026-11-12
-Podstawa: [specyfikacja 0.3](spec.md), [plan 0.3](plan.md), [źródło wymagań](source.md).
+Podstawa: [specyfikacja 0.4](spec.md), [plan 0.4](plan.md), [źródło wymagań](source.md).
 
 Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, nie samo utworzenie planu. Po zadaniu zapisujemy dowód w `docs/verification.md` i logiczny commit. Nie zaznaczamy odbioru zewnętrznego po samym teście mocka. Jeżeli zmienia się zachowanie, najpierw aktualizujemy specyfikację. Ścieżki poniżej są docelowe.
 
@@ -238,6 +238,8 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Użytkowniczka wybrała jego 
 **Zależności:** T046, T048–T049, T052; rzeczywista konfiguracja Turnstile.
 **Wymagania:** M2-CAP-04–06, M2-HONEY-01, M2-DOC-03.
 **Gotowe, gdy:** wymagane scenariusze przeglądarkowe są sprawdzone i pliki dowodów mają datę/opis. Bez realnego widgetu lub alertów nie oznaczać pełnego odbioru.
+
+**Postęp 2026-11-12:** sprawdzono w przeglądarce odmowę bez kluczy, puste hasło po błędzie, klawiaturę, odliczanie i widok 390 px bez przewijania poziomego. Dowody i dokładne ograniczenia: `docs/module-2/ui-acceptance.md`. Rzeczywisty widget i zmiany haseł pozostają do odbioru; T053 nieukończone.
 
 ### T055 Odbiór modułu 2 i zamknięcie dokumentacji
 

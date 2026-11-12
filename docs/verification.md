@@ -549,3 +549,7 @@ Migrację 0007 zastosowano w lokalnej bazie po wykonaniu kopii w ignorowanym .to
 ## T052 Instalacja i odtworzenie modułu 2
 
 2026-11-12. Nowa instrukcja docs/module-2/setup.md obejmuje konfigurację lokalną i publiczną, ADMIN, Turnstile, pułapki, bot, progi, awarie i retencję. README otrzymało odsyłacz z zachowaniem zastanych notatek. Przykład .env nie zawiera kluczy. Komenda purge_security_events domyślnie tylko wyświetla kandydatów; --execute usuwa stare bezpieczne zdarzenia oraz wygasłe skróty CAPTCHA, zachowuje pending/error i liczniki. Dwa testy podglądu, usuwania i dokładnej granicy 7 dni PASS.
+
+## E13 — postęp T053–T055, odbiór jeszcze otwarty
+
+2026-11-12. Pełny wynik po T052: **437 pytest PASS w 127,21 s** i **8 JavaScript PASS**. Ruff, formatowanie, Django check, makemigrations --check --dry-run i actionlint PASS. W odrębnej instancji QA przeprowadzono rzeczywiste interakcje formularza w przeglądarce: odmowa bez kluczy/tokenu, brak hasła w odpowiedzi, Tab login→hasło, niewidoczny honeypot, zasiana blokada z malejącym odliczaniem, telefon 390×844 bez przewijania poziomego. Licznik blokady pozostał 5, zdarzeń credential_failure nie przybyło. Zrzuty i pomiar zapisano w docs/module-2/evidence/e13-*. Protokół ui-acceptance.md jawnie odróżnia to od odbioru prawdziwego widgetu.

@@ -1,9 +1,9 @@
 # Plan techniczny ochrony przed botami i wyciekiem danych
 
 Status: E13 w realizacji; T052
-Wersja: 0.3
+Wersja: 0.4
 Data: 2026-10-29
-Podstawa: [specyfikacja 0.3](spec.md), [decyzje i źródła](source.md).
+Podstawa: [specyfikacja 0.4](spec.md), [decyzje i źródła](source.md).
 
 ## 1. Stan wejściowy i sposób rozbudowy
 

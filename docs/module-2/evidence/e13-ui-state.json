@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-12",
+  "profile": "isolated QA, no Turnstile keys",
+  "result": "partial",
+  "blocked_fixture_count": 5,
+  "credential_failures_after_browser_checks": 0,
+  "captcha_rejections_after_browser_checks": 2,
+  "desktop_countdown": "14:10",
+  "mobile_countdown": "14:02",
+  "mobile_width": 390,
+  "document_width": 390,
+  "password_after_error": "empty",
+  "keyboard_login_tab": "password",
+  "honeypot_visible": false,
+  "pending": [
+    "real Turnstile login",
+    "standard password change",
+    "INITIAL/RESET/EXPIRED password changes"
+  ]
+}

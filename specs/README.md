@@ -14,5 +14,3 @@ Najbliższe zadanie: **T053 — odbiór interfejsu i komplet dowodów**. Podstaw
 Odbiór modułu 1 opisują [wyniki weryfikacji](../docs/verification.md) oraz [odbiór lokalny](../docs/final-verification.md). Bazą implementacji modułu 2 jest commit `1cf5075`.
 
 Bieżący stan odbioru modułu 2: [macierz kryteriów](../docs/module-2/acceptance.md).
-
-Bieżąca regresja po E12: 435 pytest i 8 JavaScript PASS. Opcjonalne E12 ukończono; ochrona IP jest domyślnie wyłączona. Dalszy zakres to E13 od T052. [Raport E12](../docs/module-2/ip-limit.md).
