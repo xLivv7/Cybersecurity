@@ -20,6 +20,7 @@ def values(limit):
         "password_max_age_days": "0",
         "idle_timeout_minutes": "15",
         "login_failure_limit": limit,
+        "ip_failure_limit": "20",
     }
 
 

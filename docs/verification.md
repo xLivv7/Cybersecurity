@@ -529,3 +529,9 @@ Weryfikacja T047 obejmuje 12 testów CLI/transportu, granice 2 i 10 prób, błę
 Workflow Windows/Linux obejmuje wszystkie nowe testy CLI i jawny krok Node.js 24 dla testów skryptów. Oficjalny tag setup-node v7 zweryfikowano przez git ls-remote i przypięto identyfikator 949feb2413d6458794dcd2491c4babbbce0c15c1. Macierz wymagań, plików testowych i stanu usług znajduje się w docs/module-2/regression.md. Wyniki są lokalne, wykonania zdalnego CI jeszcze nie uruchamiano.
 
 T047–T049 zamykają E11. E12 obejmuje opcjonalne T050–T051. Dalszy podstawowy zakres to E13 od T052.
+
+## T050 Stan i polityka limitu IP
+
+2026-11-12. SecuritySettings otrzymało ip_limit_enabled=False i ip_failure_limit=20 z walidacją w modelu, bazie i panelu. IPAttemptState jest odrębnym licznikiem o kluczu HMAC-SHA256, bez surowych adresów. Funkcja bierze tylko REMOTE_ADDR, normalizuje IPv6 oraz IPv4-mapped IPv6 i odrzuca adresy niepoprawne lub ze strefą. Specyfikacja i plan 0.3 opisują odmowę dla niepoprawnego adresu oraz zachowanie stanu przy przełączaniu opcji. Egzekwowanie HTTP jest zakresem T051.
+
+44 testy polityki, panelu i migracji PASS. Test migracji 0006→0007 porównuje dotychczasowe pola polityki, konta, incydenty, rejestr pułapek i kolejkę. Dostęp panelu sprawdzono dla ADMIN i czterech pozostałych ról oraz z kontrolą CSRF. Odrzucane są błędne progi, a zapis IPv4 i IPv4-mapped IPv6 daje wspólny klucz odrębny od klucza konta.

@@ -169,6 +169,7 @@ def test_admin_forms_csrf_and_policy_validation(manager_admin, user_factory, cli
                 "password_max_age_days": days,
                 "idle_timeout_minutes": minutes,
                 "login_failure_limit": "5",
+                "ip_failure_limit": "20",
             },
         )
         assert response.context["form"].errors
@@ -182,6 +183,7 @@ def test_admin_forms_csrf_and_policy_validation(manager_admin, user_factory, cli
                 "password_max_age_days": "0",
                 "idle_timeout_minutes": "5",
                 "login_failure_limit": "5",
+                "ip_failure_limit": "20",
             },
         ).status_code
         == 302

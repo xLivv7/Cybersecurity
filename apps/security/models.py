@@ -27,12 +27,27 @@ class SecuritySettings(models.Model):
     login_failure_limit = PolicyIntegerField(
         "limit błędnych logowań", default=5, validators=[MinValueValidator(1)]
     )
+    ip_limit_enabled = models.BooleanField(
+        "dodatkowy limit logowań według IP", default=False
+    )
+    ip_failure_limit = PolicyIntegerField(
+        "limit błędnych logowań z jednego IP",
+        default=20,
+        validators=[MinValueValidator(1)],
+    )
     updated_at = models.DateTimeField("ostatnia zmiana", auto_now=True)
 
     class Meta:
         verbose_name = "ustawienia bezpieczeństwa"
         verbose_name_plural = "ustawienia bezpieczeństwa"
         constraints = [
+            models.CheckConstraint(
+                condition=Q(ip_failure_limit__gte=1)
+                & Q(
+                    ip_failure_limit=Cast(F("ip_failure_limit"), models.IntegerField())
+                ),
+                name="security_valid_ip_limit",
+            ),
             models.CheckConstraint(
                 condition=Q(login_failure_limit__gte=1)
                 & Q(
@@ -114,12 +129,42 @@ class LoginAttemptState(models.Model):
         return super().save(*args, **kwargs)
 
 
+class IPAttemptState(models.Model):
+    """Opaque address identity, independent from the account counter."""
+
+    identity_key = models.CharField(
+        max_length=64, unique=True, validators=[IDENTITY_VALIDATOR]
+    )
+    failure_count = PolicyIntegerField(default=0, validators=[MinValueValidator(0)])
+    blocked_until = models.DateTimeField(null=True, blank=True)
+    version = models.PositiveBigIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(failure_count__gte=0)
+                & Q(failure_count=Cast(F("failure_count"), models.IntegerField())),
+                name="security_valid_ip_failure_count",
+            ),
+            models.CheckConstraint(
+                condition=Q(blocked_until__isnull=True) | Q(failure_count__gte=1),
+                name="security_ip_block_has_failures",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
 class SecurityEvent(models.Model):
     """Fixed categories and opaque correlation only; no free-form payload."""
 
     class Category(models.TextChoices):
         CREDENTIAL_FAILURE = "credential_failure", "Błędne poświadczenia"
         ACCOUNT_LOCKED = "account_locked", "Czasowa blokada logowania"
+        IP_LOCKED = "ip_locked", "Czasowa blokada IP"
         CAPTCHA_REJECTED = "captcha_rejected", "Odrzucona CAPTCHA"
         HONEYPOT = "honeypot", "Wypełniona pułapka formularza"
         CANARY_USED = "canary_used", "Użycie konta-pułapki"
@@ -135,6 +180,7 @@ class SecurityEvent(models.Model):
                     category__in=[
                         "credential_failure",
                         "account_locked",
+                        "ip_locked",
                         "captcha_rejected",
                         "honeypot",
                         "canary_used",

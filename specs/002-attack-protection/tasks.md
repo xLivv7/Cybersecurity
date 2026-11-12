@@ -1,9 +1,9 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E11 ukończone; 14/20 wykonanych, w tym 14/18 obowiązkowych i 0/2 dodatkowych
-Wersja: 0.15
+Status: E12 w realizacji; 15/20 wykonanych, w tym 14/18 obowiązkowych i 1/2 dodatkowych
+Wersja: 0.16
 Data: 2026-11-12
-Podstawa: [specyfikacja 0.2](spec.md), [plan 0.2](plan.md), [źródło wymagań](source.md).
+Podstawa: [specyfikacja 0.3](spec.md), [plan 0.3](plan.md), [źródło wymagań](source.md).
 
 Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, nie samo utworzenie planu. Po zadaniu zapisujemy dowód w `docs/verification.md` i logiczny commit. Nie zaznaczamy odbioru zewnętrznego po samym teście mocka. Jeżeli zmienia się zachowanie, najpierw aktualizujemy specyfikację. Ścieżki poniżej są docelowe.
 
@@ -193,13 +193,15 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Jego pominięcie nie blokuje 
 
 ### T050 Stan i polityka niezależnego limitu IP
 
-- [ ] Dodatkowe: dodać osobny licznik i próg IP w panelu ADMIN.
+- [x] Dodatkowe: dodać osobny licznik i próg IP w panelu ADMIN.
 
 **Zakres:** niezależność od loginu, próg domyślny 20, blokada 900 sekund, flaga włączenia domyślnie wyłączona, normalizacja IPv4/IPv6 z `REMOTE_ADDR`. Nie ufać `X-Forwarded-For`; sukces logowania nie zeruje licznika IP.
 
 **Zależności:** T049.
 **Wymagania:** M2-IP-01–02.
 **Gotowe, gdy:** migracje, walidacja, prawa ADMIN i testy kanonizacji/spoofingu nagłówków przechodzą, a limit konta działa niezależnie.
+
+**Wykonano 2026-11-12:** migracja 0007 dodaje odrębny stan IP i dwa ustawienia. Domyślnie opcja jest wyłączona, próg wynosi 20. Funkcje normalizacji sprowadzają IPv4-mapped IPv6 do IPv4, a panel jest dostępny tylko ADMIN. Weryfikacja 44 testów polityki, panelu i zachowania danych migracji zakończyła się PASS.
 
 ### T051 Integracja limitu IP i test spraying
 

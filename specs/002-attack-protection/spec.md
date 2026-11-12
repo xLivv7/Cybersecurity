@@ -1,7 +1,7 @@
 # Specyfikacja ochrony przed botami i wyciekiem danych
 
-Status: E8–E11 ukończone lokalnie; E12–E13 nierozpoczęte
-Wersja: 0.2
+Status: E12 w realizacji; rozpoczęto T050
+Wersja: 0.3
 Data: 2026-10-29
 Podstawa: [załącznik i decyzje](source.md), aplikacja modułu 1 w commicie `1cf5075`.
 
@@ -49,8 +49,8 @@ Rozszerzamy istniejącą aplikację Django o ochronę logowania przed próbami a
 ### Zakres dodatkowy
 
 - **M2-IP-01:** opcjonalny limit błędnych logowań z jednego IP działa niezależnie od loginu, więc zmiana konta nie zeruje licznika. ADMIN ustawia osobny próg; domyślnie 20 błędów, blokada 15 minut. Porażki CAPTCHA/honeypotu nie są błędami hasła. Poprawne logowanie nie zeruje licznika IP.
-- **M2-IP-02:** w bezpośrednim uruchomieniu używamy `REMOTE_ADDR`; nagłówki `X-Forwarded-For` nie są ufane. IPv4/IPv6 są normalizowane; test sprawdza podszywanie się nagłówkiem i współdzielenie adresu przez wielu użytkowników.
-- **M2-IP-03:** blokada IP nie przedłuża się przez kolejne próby, nie blokuje istniejącej sesji i nie zastępuje limitu konta. Przy dwóch blokadach pokazujemy późniejszy termin umożliwiający ponowne logowanie. Ustawienie i dokumentacja jasno wskazują dodatkowy charakter funkcji.
+- **M2-IP-02:** w bezpośrednim uruchomieniu używamy `REMOTE_ADDR`; nagłówki `X-Forwarded-For` nie są ufane. IPv4/IPv6 są normalizowane; test sprawdza podszywanie się nagłówkiem i współdzielenie adresu przez wielu użytkowników. Zapis IPv4-mapped IPv6 jest równoważny odpowiadającemu IPv4. Przy włączonym limicie brak lub niepoprawny REMOTE_ADDR powoduje odmowę przed CAPTCHA.
+- **M2-IP-03:** blokada IP nie przedłuża się przez kolejne próby, nie blokuje istniejącej sesji i nie zastępuje limitu konta. Przy dwóch blokadach pokazujemy późniejszy termin umożliwiający ponowne logowanie. Ustawienie i dokumentacja jasno wskazują dodatkowy charakter funkcji. Wyłączenie opcji zatrzymuje egzekwowanie i naliczanie limitu IP. Ponowne włączenie korzysta z zachowanego stanu, a obniżony próg jest stosowany przy kolejnej próbie. Istniejący termin blokady pozostaje stały.
 
 ## 3. Kolejność bramek i zgodność z modułem 1
 
