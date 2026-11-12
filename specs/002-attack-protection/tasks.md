@@ -1,9 +1,9 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
 Status: E8–E13 ukończone; 20/20 wykonanych, w tym 18/18 obowiązkowych i 2/2 dodatkowe
-Wersja: 0.22
+Wersja: 0.24
 Data: 2026-11-12
-Podstawa: [specyfikacja 0.4](spec.md), [plan 0.4](plan.md), [źródło wymagań](source.md).
+Podstawa: [specyfikacja 0.6](spec.md), [plan 0.6](plan.md), [źródło wymagań](source.md).
 
 Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, nie samo utworzenie planu. Po zadaniu zapisujemy dowód w `docs/verification.md` i logiczny commit. Nie zaznaczamy odbioru zewnętrznego po samym teście mocka. Jeżeli zmienia się zachowanie, najpierw aktualizujemy specyfikację. Ścieżki poniżej są docelowe.
 
@@ -233,6 +233,8 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Użytkowniczka wybrała jego 
 
 ### T053 Odbiór interfejsu i komplet dowodów
 
+- [x] Sprawdzić formularze w przeglądarce i zapisać wyniki odbioru.
+
 **Zakres:** pulpit/telefon, klawiatura, odliczanie blokady, logowanie z prawdziwym widgetem, wszystkie konteksty zmiany hasła, odmowa bez tokenu, dwa zanonimizowane alerty i wynik skryptu. Odróżnić rzeczywiste klucze od testowych; aktywne URL-e i adres odbiorcy ukryć.
 
 **Zależności:** T046, T048–T049, T052; rzeczywista konfiguracja Turnstile.
@@ -240,6 +242,18 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Użytkowniczka wybrała jego 
 **Gotowe, gdy:** wymagane scenariusze przeglądarkowe są sprawdzone i pliki dowodów mają datę/opis. Bez realnego widgetu lub alertów nie oznaczać pełnego odbioru.
 
 **Wykonano 2026-11-12:** rzeczywiste logowanie Turnstile i wszystkie cztery zmiany haseł oraz ponowne pełne logowania PASS. Użytkowniczka samodzielnie wpisała nowe hasła. Potwierdzono skutki w bazie bez ujawniania hashy lub haseł. Zebrano dowody widgetu, telefonu/pulpitu, klawiatury, odliczania, odmowy, alertów i bota. Problemy zegara i wygasłych sesji rozwiązano bez zmiany ochrony aplikacji. Protokół: `docs/module-2/ui-acceptance.md`.
+
+### T054 Kontrola dokumentacji technicznej
+
+- [x] Sprawdzić kompletność instrukcji, odsyłacze i bezpieczeństwo materiałów testowych.
+
+**Zakres:** zgodność instrukcji konfiguracji z kodem, poprawność lokalnych odsyłaczy, rozdzielenie testów z kontrolowanym transportem i rzeczywistych dostawców, brak sekretów w dowodach.
+
+**Zależności:** T052–T053.
+**Wymagania:** M2-DOC-01–03; M2-AC-12.
+**Gotowe, gdy:** instrukcje pozwalają odtworzyć środowisko, odsyłacze działają i wyniki mają jawny zakres oraz ograniczenia.
+
+**Wykonano 2026-11-12:** zweryfikowano instrukcję instalacji, rzeczywisty odbiór czterech kontekstów hasła, lokalne odsyłacze i bezpieczny zakres dowodów. Protokoły: `docs/module-2/setup.md`, `ui-acceptance.md` i `final-verification.md`.
 
 ### T055 Odbiór modułu 2 i zamknięcie dokumentacji
 
@@ -249,5 +263,10 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Użytkowniczka wybrała jego 
 
 **Zależności:** T036–T049, T052–T054; T050–T051 tylko dla odbioru rozszerzenia.
 **Wymagania:** M2-AC-01–12; opcjonalnie M2-AC-13.
+**Gotowe, gdy:** wszystkie wymagane kryteria mają rzeczywisty dowód, 18 obowiązkowych zadań jest zakończonych, instrukcje są dostępne, a niezamknięte zależności nie są przedstawiane jako sukces.
+
+**Wykonano 2026-11-12:** potwierdzono M2-AC-01–12 i dodatkowe 13, wszystkie wymagane dowody i wyniki weryfikacji. 437 pytest PASS w 76,31 s oraz 8 JavaScript PASS; Ruff, formatowanie, Django, migracje, actionlint, odsyłacze i spójność SDD PASS. T036–T055 wykonano, w tym opcjonalne IP. Protokół: `docs/module-2/final-verification.md`. Lokalne commity nie oznaczają push ani wdrożenia.
 
 ## Zakończenie modułu 2
+
+Wszystkie T036–T055 są wykonane; dokumentacja dotyczy konfiguracji, zachowania aplikacji i weryfikacji zabezpieczeń.

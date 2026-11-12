@@ -35,6 +35,6 @@ T050–T051 dodały 36 przypadków do pełnego zestawu. Wszystkie 435 testów py
 
 Rozszerzony skrypt wykonał 16 scenariuszy i 19 żądań, wszystkie PASS, z kontrolowanym transportem Siteverify. [Raport limitu IP](ip-limit.md) i [wynik JSON](evidence/e12-ip-bot-results.json). Wynik historyczny E11 to 399 testów w 404,32 s; bieżący pomiar 107,66 s pochodzi z oddzielnego uruchomienia i nie jest porównaniem wydajności.
 
-## Kontrole E13 po T052
+## Bieżące kontrole techniczne
 
-## Końcowy wynik T055
+Kod aplikacji zachowuje wynik 437 testów Python. Bieżące Ruff, formatowanie 106 plików, Django check, zgodność migracji oraz 8 testów JavaScript PASS. Instrukcje i odsyłacze sprawdzono osobno.

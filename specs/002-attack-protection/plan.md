@@ -1,9 +1,9 @@
 # Plan techniczny ochrony przed botami i wyciekiem danych
 
 Status: E8–E13 ukończone; moduł 2 odebrany lokalnie
-Wersja: 0.4
+Wersja: 0.6
 Data: 2026-11-12
-Podstawa: [specyfikacja 0.4](spec.md), [decyzje i źródła](source.md).
+Podstawa: [specyfikacja 0.6](spec.md), [decyzje i źródła](source.md).
 
 ## 1. Stan wejściowy i sposób rozbudowy
 
@@ -94,6 +94,7 @@ Zdjęcia alertów po anonimizacji mogą trafić do `docs/module-2/evidence/`; ak
 | E10 — pułapki Canarytokens | T043–T046 | Konto-pułapka, dokument, dostarczanie i dwa potwierdzone alerty |
 | E11 — bot i regresja | T047–T049 | Ograniczony skrypt, macierz rzeczywistych wyników, pełne testy |
 | E12 — dodatkowy limit IP | T050–T051 | Niezależny limit dla wielu loginów; etap opcjonalny |
+| E13 — materiały i odbiór | T052–T055 | Instrukcje, zrzuty, weryfikacja techniczna i odbiór podstawy/rozszerzenia |
 
 ## 8. Strategia kontroli i warunek zakończenia
 
@@ -120,3 +121,5 @@ T050–T051 ukończono. Profil `--ip-protection` potwierdził 16 scenariuszy w 1
 T052 udostępnia komendę `purge_security_events`: domyślnie pokazuje liczbę kandydatów, a dopiero `--execute` usuwa zdarzenia starsze niż 7 dni bez sygnału lub z sygnałem sent oraz wygasłe skróty CAPTCHA. Pending/error pozostają do ręcznego wyjaśnienia. Komenda nie usuwa liczników loginów/IP, kont, haseł ani sesji. Granica retencji jest ścisła (`created_at < teraz - 7 dni`). Nie uruchamia się automatycznie. Instalację sprawdzamy w osobnym katalogu, nowej venv i nowej bazie; odczyt danych użytkowniczki nie służy do demonstracji.
 
 ## Zakończenie E13
+
+T052–T055 zakończono: instalacja na pustej bazie, rzeczywisty odbiór Turnstile, kontrola dokumentacji i końcowa macierz kryteriów. Kod aplikacji przechodzi 437 testów Python i 8 JavaScript.

@@ -14,3 +14,5 @@ Brak pozostałych zadań modułu 2. **T036–T055 ukończono**, w tym końcowy o
 Odbiór modułu 1 opisują [wyniki weryfikacji](../docs/verification.md) oraz [odbiór lokalny](../docs/final-verification.md). Bazą implementacji modułu 2 jest commit `1cf5075`.
 
 Bieżący stan odbioru modułu 2: [macierz kryteriów](../docs/module-2/acceptance.md).
+
+Końcowy wynik: 437 testów Python i 8 JavaScript PASS. [Macierz odbioru modułu 2](../docs/module-2/acceptance.md).

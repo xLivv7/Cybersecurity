@@ -30,3 +30,7 @@ Sprawdzono 2026-10-29. To dokumentacja integracji; zakres ocenianych ćwiczeń w
 - [Turnstile — testowanie](https://developers.cloudflare.com/turnstile/troubleshooting/testing/): oddzielne klucze do kontrolowanych testów; nie stanowią rzeczywistej ochrony demonstracji.
 - [Canarytokens — token HTTP](https://docs.canarytokens.org/guide/http-token): wywołanie unikatowego adresu uruchamia alert. Integracja konta-pułapki z takim adresem jest rozwiązaniem naszej aplikacji.
 - [Canarytokens — dokumenty Office](https://help.canary.tools/hc/en-gb/articles/10905485310109-Canarytoken-Overview-and-Use-Cases): zależność działania od aplikacji i dostępu do DNS/HTTP. Odbiór dokumentu sprawdzamy w obsługiwanym programie, nie w podglądzie HTML.
+
+## Dokumentacja techniczna
+
+Zakres repozytorium obejmuje kod, instrukcje operatora, specyfikacje oraz dowody testów. M2-DOC-01–03 opisują konfigurację, procedury i weryfikację. T054 sprawdza spójność tej dokumentacji przed końcowym odbiorem.

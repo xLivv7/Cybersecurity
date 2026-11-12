@@ -32,3 +32,7 @@ Widok telefonu jest pomiarem szerokości przeglądarki, nie fizycznego urządzen
 Początkowo Siteverify zwracało poprawny token, ale zegar Windows był opóźniony o około 187 sekund. Token wyglądał na pochodzący z przyszłości i był prawidłowo odrzucany. Użytkowniczka zsynchronizowała system; po uzyskaniu nowego tokenu logowanie przeszło. Nie osłabiono kontroli czasu.
 
 Po wygaśnięciu pierwszych sesji QA ponownie przygotowano syntetyczne poświadczenia. RESET otrzymał nową generację, ponieważ poprzednia została zużyta przy logowaniu. Prywatny stan porównawczy odświeżono przed ponowionymi próbami. Wynik e13-password-results.json dotyczy właśnie tego końcowego przebiegu. Użytkowniczka potwierdziła trzy wymagane zmiany i zwykłą zmianę oraz ponowne logowania.
+
+## Odtworzenie odbioru
+
+Konfigurację i polecenia opisuje [instrukcja instalacji](setup.md). Macierz wymagań i komplet wyników są w [odbiorze modułu](acceptance.md) i [końcowej weryfikacji](final-verification.md).

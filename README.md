@@ -2,6 +2,8 @@
 
 ## Aktualna aplikacja — moduły 1 i 2
 
+Stan lokalny: moduły 1 i 2 ukończone. Wynik weryfikacji: 437 testów Python i 8 JavaScript PASS. [Protokół odbioru](docs/module-2/final-verification.md).
+
 Aplikacja Django obsługuje konta, role, dokumenty, politykę haseł i sesji, limit błędnych logowań, Turnstile, honeypot oraz Canarytokens. Dodatkowy limit IP jest dostępny i domyślnie wyłączony.
 
 **Aktualna instrukcja uruchomienia:** [instalacja i obsługa modułu 2](docs/module-2/setup.md). Obejmuje migracje, inicjalizację ADMIN, wymaganą konfigurację CAPTCHA przed pierwszym logowaniem, testy, pułapki i retencję. [Stan SDD](specs/README.md), [wyniki testów](docs/module-2/regression.md), [odbiór modułu 2](docs/module-2/acceptance.md).

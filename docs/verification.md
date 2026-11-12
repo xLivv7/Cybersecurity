@@ -520,8 +520,6 @@ CLI ogranicza próby konta do 2–10, przerwę do 0,2–2 sekund, timeout do 3 s
 
 Weryfikacja T047 obejmuje 12 testów CLI/transportu, granice 2 i 10 prób, błędne parametry, obcy host, budżet żądań i odmowę uruchomienia przy istniejącej konfiguracji Django. Dane laboratorium usuwane są po jego zakończeniu. Powtarzalny przebieg i zestawienie wyników są zakresem T048.
 
-## T048 Wyniki bota i macierz zabezpieczeń
-
 ## T049 Pełna regresja — zakończenie E11
 
 2026-11-12. Pełny zestaw **399 pytest PASS w 404,32 s** i **8 JavaScript PASS**. Sprawdzono Ruff, formatowanie, Django w konfiguracji testowej, zgodność migracji i workflow przez actionlint 1.7.12. Nowy test kolejki synchronizuje dwóch pracowników na tym samym odczycie sygnału i potwierdza dokładnie jedną próbę dostarczenia poza transakcją bazy. Kontrola wykorzystuje oddzielne połączenia do plikowej SQLite.
@@ -560,4 +558,6 @@ Migrację 0007 zastosowano w lokalnej bazie po wykonaniu kopii w ignorowanym .to
 
 Po odświeżeniu wygasłych sesji przygotowano odrębne sesje QA na portach 8020–8023. Dla samej QA ustawiono 60 minut bezczynności; właściwa baza pozostała bez zmian. Użytkowniczka wpisała nowe hasła w VOLUNTARY, INITIAL, RESET i EXPIRED i zalogowała się ponownie. Porównanie prywatnego snapshotu z bazą potwierdza zmianę hasha, wzrost wersji, PERMANENT oraz pełną sesję aktualnej wersji dla czterech kont. Publiczny wynik zawiera tylko wartości logiczne i liczniki historii, bez sekretów. Dowód: docs/module-2/evidence/e13-password-results.json. Zrzuty formularzy z rzeczywistym widgetem i końcowy pulpit sprawdzono wizualnie. Protokół UI jawnie odróżnia realne operacje, zasiany stan blokady i automatyczne testy negatywne. T053 ukończono; przejście do T054.
 
-## T055 Końcowy odbiór — zakończenie E13 i modułu 2
+## Kontrola dokumentacji technicznej
+
+2026-11-12. Zweryfikowano spójność instrukcji, lokalnych odsyłaczy, specyfikacji i macierzy kryteriów. Zachowano 20 zakończonych zadań oraz dowody testów automatycznych i rzeczywistego odbioru. Kod aplikacji i testy pozostają bez zmian.

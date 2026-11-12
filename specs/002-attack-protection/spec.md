@@ -1,7 +1,7 @@
 # Specyfikacja ochrony przed botami i wyciekiem danych
 
 Status: E8–E13 ukończone; moduł 2 odebrany lokalnie
-Wersja: 0.4
+Wersja: 0.6
 Data: 2026-11-12
 Podstawa: [załącznik i decyzje](source.md), aplikacja modułu 1 w commicie `1cf5075`.
 
@@ -52,6 +52,12 @@ Rozszerzamy istniejącą aplikację Django o ochronę logowania przed próbami a
 - **M2-IP-02:** w bezpośrednim uruchomieniu używamy `REMOTE_ADDR`; nagłówki `X-Forwarded-For` nie są ufane. IPv4/IPv6 są normalizowane; test sprawdza podszywanie się nagłówkiem i współdzielenie adresu przez wielu użytkowników. Zapis IPv4-mapped IPv6 jest równoważny odpowiadającemu IPv4. Przy włączonym limicie brak lub niepoprawny REMOTE_ADDR powoduje odmowę przed CAPTCHA.
 - **M2-IP-03:** blokada IP nie przedłuża się przez kolejne próby, nie blokuje istniejącej sesji i nie zastępuje limitu konta. Przy dwóch blokadach pokazujemy późniejszy termin umożliwiający ponowne logowanie. Ustawienie i dokumentacja jasno wskazują dodatkowy charakter funkcji. Wyłączenie opcji zatrzymuje egzekwowanie i naliczanie limitu IP. Ponowne włączenie korzysta z zachowanego stanu, a obniżony próg jest stosowany przy kolejnej próbie. Istniejący termin blokady pozostaje stały.
 
+### Dokumentacja techniczna
+
+- **M2-DOC-01:** instrukcja opisuje odtworzenie środowiska, migracje, konfigurację Turnstile, inicjalizację ADMIN i obsługę pułapek.
+- **M2-DOC-02:** procedury operatora określają retencję, obsługę błędów dostawców i bezpieczne przechowywanie konfiguracji.
+- **M2-DOC-03:** protokoły testów rozdzielają wyniki automatyczne, rzeczywisty odbiór dostawców i ograniczenia pomiarów; dowody nie ujawniają sekretów.
+
 ## 3. Kolejność bramek i zgodność z modułem 1
 
 POST logowania: CSRF → limity rozmiaru i normalizacja → wykrycie konta-pułapki → honeypot → aktywne blokady → CAPTCHA → atomowa weryfikacja/licznik → istniejące utworzenie pełnej lub ograniczonej sesji. Rejestr pułapek nie daje skrótu do udanego logowania. Dostawcy nie są wywoływani wewnątrz transakcji bazy.
@@ -73,4 +79,9 @@ W module 1 `AUTH-03` przewiduje jednolitą odmowę logowania; moduł 2 rozszerza
 | M2-AC-09 | Otwarty dokument-token innego typu daje drugi otrzymany alert; opisano warunki działania | CAN-03 |
 | M2-AC-10 | Bot ma ograniczony cel i tempo; raport rozdziela faktyczne wyniki warstw | TEST-01–03 |
 | M2-AC-11 | Regresja modułu 1 oraz testy nowych granic i współbieżności przechodzą | TEST-04 |
+| M2-AC-12 | Instrukcje i protokoły testów są kompletne, spójne i nie ujawniają sekretów | DOC-01–03 |
 | M2-AC-13, dodatkowe | Wiele loginów współdzieli limit IP, zmiana nagłówka go nie omija, granice działają | IP-01–03 |
+
+W kolumnie wymagań pominięto wspólny prefiks `M2-`. Podstawowy odbiór wymaga M2-AC-01–12; M2-AC-13 dotyczy rozszerzenia. Po E8–E9 M2-AC-01–07 mają wynik PASS automatyczny. Integrację z rzeczywistym widgetem i kluczami potwierdzono w T053; M2-AC-08–09 potwierdzono rzeczywistymi alertami i zrzutami w E10. M2-AC-10–11 potwierdzono w E11 kontrolowanym testem HTTP i pełną regresją. M2-AC-13 potwierdzono testami limitu IP i kontrolowanym laboratorium HTTP w E12. M2-AC-12 potwierdzono końcowym 12-stronicowym dokumentem w T054, a T055 zamknęło macierz po 437 pytest i 8 JavaScript PASS. Bieżące dowody zawiera [macierz odbioru](../../docs/module-2/acceptance.md). Plan lub sam test jednostkowy integracji nie oznacza zakończenia modułu.
+
+M2-AC-12 potwierdzono instrukcją instalacji, kontrolą odsyłaczy i protokołami weryfikacji. Wszystkie kryteria M2-AC-01–13 mają wyniki w macierzy odbioru.

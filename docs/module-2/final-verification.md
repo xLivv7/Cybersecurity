@@ -6,6 +6,7 @@ Stan 2026-11-12: **PASS, T052–T055 i E13 ukończone lokalnie**. Moduł 2 ma 18
 |---|---|
 | Pełny pytest | 437 PASS w 76,31 s |
 | JavaScript obu rzeczywistych skryptów | 8 PASS |
+| Ruff i formatowanie | PASS |
 | Django check, lokalna konfiguracja | PASS |
 | Zgodność modeli i migracji | PASS, brak nowych migracji |
 | Workflow Windows/Linux, actionlint 1.7.12 | PASS lokalnie; zdalnego CI nie uruchamiano |
@@ -24,3 +25,5 @@ Testy automatyczne i bot używają kontrolowanego transportu CAPTCHA; rzeczywist
 W QA ustawiono 60 minut bezczynności na czas ręcznych operacji. Właściwa baza aplikacji, jej domyślne 15 minut, konta i hasła użytkowniczki nie zostały zmienione. Dodatkowy limit IP pozostaje domyślnie wyłączony. Nie uruchamiano ponownie alertów Canarytokens. Nowych haseł QA użytkowniczki nie odczytywano.
 
 Każde zadanie E13 ma logiczny lokalny commit. Nie wykonywano push ani wdrożenia. Skonfigurowany link do repozytorium wymaga osobnego wysłania lokalnych commitów, aby udostępnić aktualny stan. Zachowano wcześniejsze zmiany README i .vscode; do commitów dołączono tylko własne nowe informacje w README.
+
+Dokumentacja techniczna obejmuje konfigurację, obsługę awarii, retencję i odtwarzalne testy. Wszystkie lokalne odsyłacze zweryfikowano; kod aplikacji i jego testy zachowały poprzedni stan.
