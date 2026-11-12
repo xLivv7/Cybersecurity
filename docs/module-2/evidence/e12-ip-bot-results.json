@@ -1,0 +1,215 @@
+{
+  "profile": "isolated-loopback-controlled-provider",
+  "started_at": "2026-11-12T15:01:41.787406+00:00",
+  "clock": "controlled; advanced at lock boundaries",
+  "clock_advance_seconds": 1800,
+  "ip_protection": true,
+  "ip_spraying_threshold": 2,
+  "provider": "offline transport fixture; real adapter and HTTP",
+  "threshold": 2,
+  "lock_seconds": 900,
+  "requests": 19,
+  "interval_seconds": 0.25,
+  "rows": [
+    {
+      "scenario": "csrf",
+      "expected_layer": "csrf",
+      "actual_layer": "csrf",
+      "http_status": 403,
+      "response": "odmowa CSRF",
+      "events": [],
+      "failure_count": 0,
+      "ip_failure_count": 0,
+      "result": "PASS"
+    },
+    {
+      "scenario": "honeypot",
+      "expected_layer": "honeypot",
+      "actual_layer": "honeypot",
+      "http_status": 200,
+      "response": "odmowa logowania",
+      "events": [
+        "honeypot"
+      ],
+      "failure_count": 0,
+      "ip_failure_count": 0,
+      "result": "PASS"
+    },
+    {
+      "scenario": "missing_token",
+      "expected_layer": "captcha_rejected",
+      "actual_layer": "captcha_rejected",
+      "http_status": 200,
+      "response": "odmowa CAPTCHA",
+      "events": [
+        "captcha_rejected"
+      ],
+      "failure_count": 0,
+      "ip_failure_count": 0,
+      "result": "PASS"
+    },
+    {
+      "scenario": "invalid_token",
+      "expected_layer": "captcha_rejected",
+      "actual_layer": "captcha_rejected",
+      "http_status": 200,
+      "response": "odmowa CAPTCHA",
+      "events": [
+        "captcha_rejected"
+      ],
+      "failure_count": 0,
+      "ip_failure_count": 0,
+      "result": "PASS"
+    },
+    {
+      "scenario": "replay_first_use",
+      "expected_layer": "credential_failure",
+      "actual_layer": "credential_failure",
+      "http_status": 200,
+      "response": "odmowa logowania",
+      "events": [
+        "credential_failure"
+      ],
+      "failure_count": 1,
+      "ip_failure_count": 1,
+      "result": "PASS"
+    },
+    {
+      "scenario": "replay_second_use",
+      "expected_layer": "captcha_rejected",
+      "actual_layer": "captcha_rejected",
+      "http_status": 200,
+      "response": "odmowa CAPTCHA",
+      "events": [
+        "captcha_rejected"
+      ],
+      "failure_count": 1,
+      "ip_failure_count": 1,
+      "result": "PASS"
+    },
+    {
+      "scenario": "account_failure_1",
+      "expected_layer": "credential_failure",
+      "actual_layer": "credential_failure",
+      "http_status": 200,
+      "response": "odmowa logowania",
+      "events": [
+        "credential_failure"
+      ],
+      "failure_count": 1,
+      "ip_failure_count": 2,
+      "result": "PASS"
+    },
+    {
+      "scenario": "account_failure_2",
+      "expected_layer": "account_locked",
+      "actual_layer": "account_locked",
+      "http_status": 200,
+      "response": "odmowa logowania",
+      "events": [
+        "credential_failure",
+        "account_locked"
+      ],
+      "failure_count": 2,
+      "ip_failure_count": 3,
+      "result": "PASS"
+    },
+    {
+      "scenario": "correct_password_during_lock",
+      "expected_layer": "active_lock",
+      "actual_layer": "active_lock",
+      "http_status": 200,
+      "response": "odmowa logowania",
+      "events": [],
+      "failure_count": 2,
+      "ip_failure_count": 3,
+      "result": "PASS"
+    },
+    {
+      "scenario": "exact_end_of_lock",
+      "expected_layer": "authenticated",
+      "actual_layer": "authenticated",
+      "http_status": 302,
+      "response": "przekierowanie po poprawnym logowaniu",
+      "events": [],
+      "failure_count": 0,
+      "ip_failure_count": 3,
+      "result": "PASS"
+    },
+    {
+      "scenario": "canary_before_other_gates",
+      "expected_layer": "canary_used",
+      "actual_layer": "canary_used",
+      "http_status": 200,
+      "response": "odmowa logowania",
+      "events": [
+        "canary_used"
+      ],
+      "failure_count": 0,
+      "ip_failure_count": 3,
+      "result": "PASS",
+      "queued_signals": 1
+    },
+    {
+      "scenario": "ip_first_login",
+      "expected_layer": "credential_failure",
+      "actual_layer": "credential_failure",
+      "http_status": 200,
+      "response": "odmowa logowania",
+      "events": [
+        "credential_failure"
+      ],
+      "failure_count": 1,
+      "ip_failure_count": 1,
+      "result": "PASS"
+    },
+    {
+      "scenario": "ip_success_keeps_counter",
+      "expected_layer": "authenticated",
+      "actual_layer": "authenticated",
+      "http_status": 302,
+      "response": "przekierowanie po poprawnym logowaniu",
+      "events": [],
+      "failure_count": 0,
+      "ip_failure_count": 1,
+      "result": "PASS"
+    },
+    {
+      "scenario": "ip_second_login_threshold",
+      "expected_layer": "ip_locked",
+      "actual_layer": "ip_locked",
+      "http_status": 200,
+      "response": "odmowa logowania",
+      "events": [
+        "credential_failure",
+        "ip_locked"
+      ],
+      "failure_count": 1,
+      "ip_failure_count": 2,
+      "result": "PASS"
+    },
+    {
+      "scenario": "ip_third_login_blocked",
+      "expected_layer": "active_ip_lock",
+      "actual_layer": "active_ip_lock",
+      "http_status": 200,
+      "response": "odmowa logowania",
+      "events": [],
+      "failure_count": 0,
+      "ip_failure_count": 2,
+      "result": "PASS"
+    },
+    {
+      "scenario": "ip_exact_end_of_lock",
+      "expected_layer": "authenticated",
+      "actual_layer": "authenticated",
+      "http_status": 302,
+      "response": "przekierowanie po poprawnym logowaniu",
+      "events": [],
+      "failure_count": 0,
+      "ip_failure_count": 0,
+      "result": "PASS"
+    }
+  ],
+  "passed": true
+}

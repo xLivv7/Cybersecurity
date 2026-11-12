@@ -535,3 +535,13 @@ T047–T049 zamykają E11. E12 obejmuje opcjonalne T050–T051. Dalszy podstawow
 2026-11-12. SecuritySettings otrzymało ip_limit_enabled=False i ip_failure_limit=20 z walidacją w modelu, bazie i panelu. IPAttemptState jest odrębnym licznikiem o kluczu HMAC-SHA256, bez surowych adresów. Funkcja bierze tylko REMOTE_ADDR, normalizuje IPv6 oraz IPv4-mapped IPv6 i odrzuca adresy niepoprawne lub ze strefą. Specyfikacja i plan 0.3 opisują odmowę dla niepoprawnego adresu oraz zachowanie stanu przy przełączaniu opcji. Egzekwowanie HTTP jest zakresem T051.
 
 44 testy polityki, panelu i migracji PASS. Test migracji 0006→0007 porównuje dotychczasowe pola polityki, konta, incydenty, rejestr pułapek i kolejkę. Dostęp panelu sprawdzono dla ADMIN i czterech pozostałych ról oraz z kontrolą CSRF. Odrzucane są błędne progi, a zapis IPv4 i IPv4-mapped IPv6 daje wspólny klucz odrębny od klucza konta.
+
+## T051 Integracja limitu IP — zakończenie E12
+
+2026-11-12. Bramka używa REMOTE_ADDR przed CAPTCHA, a finalizacja ponownie sprawdza aktualną politykę i obie blokady we wspólnej transakcji, w kolejności IP → konto. Sukces zeruje tylko licznik konta. Zmiana loginu lub X-Forwarded-For nie omija limitu. Aktywne blokady nie są przedłużane; formularz pokazuje późniejszy termin, a istniejące sesje działają dalej według modułu 1.
+
+15 testów integracji IP i 13 testów CLI PASS. Obejmują granice ±1 mikrosekunda, wiele loginów, kanonizację, błędny adres, zmiany polityki, zachowanie istniejącej sesji, inkrementacje z dwóch połączeń SQLite i blokadę wobec trwającego poprawnego logowania. Laboratorium --ip-protection wykonało 16 scenariuszy i 19 żądań HTTP, wszystkie PASS. Transport Siteverify jest kontrolowany, a zegar przesuwany jawnie; nie zastępuje to T053. Dowód: docs/module-2/evidence/e12-ip-bot-results.json; raport i ryzyko wspólnego IP: docs/module-2/ip-limit.md.
+
+Pełna regresja **435 pytest PASS w 107,66 s**, **8 JavaScript PASS**. Ruff, formatowanie 93 plików, Django check, makemigrations --check --dry-run i actionlint 1.7.12 PASS. Workflow Windows/Linux obejmuje nowe testy przez pełny pytest; zdalnego CI nie uruchamiano.
+
+Migrację 0007 zastosowano w lokalnej bazie po wykonaniu kopii w ignorowanym .tools/backups/. Porównano wszystkie dotychczasowe kolumny i wiersze poza rejestrem migracji; dopuszczono jedynie nowe typy treści i uprawnienia Django. Konta, hasła, dokumenty, sesje, polityka oraz dane pułapek i kolejki zachowane. Nowe ustawienia pozostają ip_limit_enabled=False oraz ip_failure_limit=20. E12 ukończono; dalsze zadania T052–T055 należą do E13.

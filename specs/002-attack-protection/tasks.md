@@ -1,7 +1,7 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E12 w realizacji; 15/20 wykonanych, w tym 14/18 obowiązkowych i 1/2 dodatkowych
-Wersja: 0.16
+Status: E8–E12 ukończone; 16/20 wykonanych, w tym 14/18 obowiązkowych i 2/2 dodatkowe
+Wersja: 0.17
 Data: 2026-11-12
 Podstawa: [specyfikacja 0.3](spec.md), [plan 0.3](plan.md), [źródło wymagań](source.md).
 
@@ -189,7 +189,7 @@ Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, n
 
 ## E12 Dodatkowy limit według IP
 
-Ten etap jest opcjonalny zgodnie z załącznikiem. Jego pominięcie nie blokuje odbioru podstawowego; zadania zachowują puste pola z adnotacją „pominięto zakres dodatkowy”.
+Ten etap jest opcjonalny zgodnie z załącznikiem. Użytkowniczka wybrała jego wykonanie; T050–T051 ukończono. Ochrona IP pozostaje domyślnie wyłączona i wymaga włączenia przez ADMIN.
 
 ### T050 Stan i polityka niezależnego limitu IP
 
@@ -205,13 +205,17 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Jego pominięcie nie blokuje 
 
 ### T051 Integracja limitu IP i test spraying
 
-- [ ] Dodatkowe: egzekwować limit dla prób na wielu loginach i udokumentować wynik.
+- [x] Dodatkowe: egzekwować limit dla prób na wielu loginach i udokumentować wynik.
 
 **Zakres:** bramka IP przed CAPTCHA, atomowa aktualizacja po błędnych poświadczeniach, brak przesuwania blokady, późniejszy termin przy dwóch blokadach, scenariusz wielu kont spod jednego adresu. Uzupełnić skrypt, macierz, opis ryzyka wspólnego IP i testy regresyjne.
 
 **Zależności:** T050.
 **Wymagania:** M2-IP-01–03, M2-TEST-02–04; M2-AC-13.
 **Gotowe, gdy:** zmiana loginu ani nagłówka nie omija limitu, dokładna granica działa, istniejące sesje pozostają zgodne z modułem 1 i pełny zestaw testów przechodzi.
+
+**Wykonano 2026-11-12:** bramka IP działa przed CAPTCHA, a atomowa finalizacja blokuje IP przed stanem konta. Testy sprawdzają spraying, spoofing, obie blokady, granice, przełączanie polityki i równoległość. Laboratorium `--ip-protection`: 16 scenariuszy i 19 żądań PASS. Pełna regresja: 435 pytest i 8 JavaScript PASS, kontrole kodu i migracji PASS. Lokalna migracja 0007 zachowała dane po kopii zapasowej. Raport: `docs/module-2/ip-limit.md`.
+
+**Zakończenie E12:** T050–T051 ukończono. Dodatkowy limit jest dostępny dla ADMIN i domyślnie wyłączony. Następny etap to E13.
 
 ## E13 Dokumentacja i odbiór
 
@@ -243,5 +247,3 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Jego pominięcie nie blokuje 
 **Wymagania:** M2-AC-01–12; opcjonalnie M2-AC-13.
 
 ## Najbliższy krok
-
-Następny etap to **E12 — dodatkowy limit według IP**, zaczynający się od T050. Jest zakresem opcjonalnym zgodnie z załącznikiem. Dla zakresu podstawowego dalsza praca zaczyna się w E13 od T052.

@@ -79,18 +79,37 @@ class LocalBrowser:
             return response.code, raw.decode("utf-8"), response.headers.get("Location")
 
 
-def run_scenarios(browser, attempts, now, advance, issue_token, password):
+def run_scenarios(
+    browser, attempts, now, advance, issue_token, password, ip_protection
+):
     from apps.security.captcha import CAPTCHA_ERROR
-    from apps.security.models import CanarySignal, LoginAttemptState, SecurityEvent
+    from apps.security.login_keys import login_identity_key
+    from apps.security.models import (
+        CanarySignal,
+        IPAttemptState,
+        LoginAttemptState,
+        SecurityEvent,
+    )
     from apps.security.selectors import get_security_settings
 
     rows = []
 
-    def counter():
-        state = LoginAttemptState.objects.first()
+    def counter(login):
+        state = LoginAttemptState.objects.filter(
+            identity_key=login_identity_key(login)
+        ).first()
         return state.failure_count if state else 0
 
-    def submit(name, fields, expected, expected_events, expected_count, *, csrf=True):
+    def submit(
+        name,
+        fields,
+        expected,
+        expected_events,
+        expected_count,
+        *,
+        csrf=True,
+        expected_ip_count=None,
+    ):
         previous = (
             SecurityEvent.objects.order_by("-pk").values_list("pk", flat=True).first()
             or 0
@@ -101,12 +120,23 @@ def run_scenarios(browser, attempts, now, advance, issue_token, password):
                 "category", flat=True
             )
         )
-        state = LoginAttemptState.objects.first()
+        state = LoginAttemptState.objects.filter(
+            identity_key=login_identity_key(fields["login"])
+        ).first()
+        ip_state = IPAttemptState.objects.first()
+        ip_count = ip_state.failure_count if ip_state else 0
         actual = events[-1] if events else "unclassified"
         if status == 403:
             actual = "csrf"
         elif status == 302 and location == "/":
             actual = "authenticated"
+        elif (
+            not events
+            and ip_state
+            and ip_state.blocked_until
+            and ip_state.blocked_until > now()
+        ):
+            actual = "active_ip_lock"
         elif (
             not events and state and state.blocked_until and state.blocked_until > now()
         ):
@@ -121,7 +151,8 @@ def run_scenarios(browser, attempts, now, advance, issue_token, password):
         passed = (
             actual == expected
             and events == expected_events
-            and counter() == expected_count
+            and counter(fields["login"]) == expected_count
+            and (expected_ip_count is None or ip_count == expected_ip_count)
             and status
             == (
                 302
@@ -139,7 +170,8 @@ def run_scenarios(browser, attempts, now, advance, issue_token, password):
                 "http_status": status,
                 "response": label,
                 "events": events,
-                "failure_count": counter(),
+                "failure_count": counter(fields["login"]),
+                "ip_failure_count": ip_count,
                 "result": "PASS" if passed else "FAIL",
             }
         )
@@ -225,6 +257,60 @@ def run_scenarios(browser, attempts, now, advance, issue_token, password):
     rows[-1]["queued_signals"] = queued
     if queued != 1:
         rows[-1]["result"] = "FAIL"
+    if ip_protection:
+        # Separate spraying fixture, retaining one IP across every HTTP request.
+        LoginAttemptState.objects.all().delete()
+        IPAttemptState.objects.all().delete()
+        policy = get_security_settings()
+        policy.login_failure_limit = 10
+        policy.ip_failure_limit = 2
+        policy.save()
+        submit(
+            "ip_first_login",
+            {**wrong, "login": "spray-a", "cf-turnstile-response": issue_token()},
+            "credential_failure",
+            ["credential_failure"],
+            1,
+            expected_ip_count=1,
+        )
+        submit(
+            "ip_success_keeps_counter",
+            {**wrong, "password": password, "cf-turnstile-response": issue_token()},
+            "authenticated",
+            [],
+            0,
+            expected_ip_count=1,
+        )
+        browser.cookies.clear()
+        browser.request()
+        submit(
+            "ip_second_login_threshold",
+            {**wrong, "login": "spray-b", "cf-turnstile-response": issue_token()},
+            "ip_locked",
+            ["credential_failure", "ip_locked"],
+            1,
+            expected_ip_count=2,
+        )
+        deadline = IPAttemptState.objects.get().blocked_until
+        submit(
+            "ip_third_login_blocked",
+            {**wrong, "login": "spray-c", "cf-turnstile-response": issue_token()},
+            "active_ip_lock",
+            [],
+            0,
+            expected_ip_count=2,
+        )
+        if IPAttemptState.objects.get().blocked_until != deadline:
+            rows[-1]["result"] = "FAIL"
+        advance(timedelta(seconds=900))
+        submit(
+            "ip_exact_end_of_lock",
+            {**wrong, "password": password, "cf-turnstile-response": issue_token()},
+            "authenticated",
+            [],
+            0,
+            expected_ip_count=0,
+        )
     return rows
 
 
@@ -259,6 +345,7 @@ def run_lab(options):
         policy = get_security_settings()
         attempts_limit = options.attempts - 1
         policy.login_failure_limit = max(2, attempts_limit)
+        policy.ip_limit_enabled = options.ip_protection
         policy.save()
         password = secrets.token_urlsafe(24)
         get_user_model().objects.create_user(
@@ -305,12 +392,21 @@ def run_lab(options):
                 f"http://{options.host}:{server.server_port}", options.interval
             )
             rows = run_scenarios(
-                browser, options.attempts, now, advance, issue_token, password
+                browser,
+                options.attempts,
+                now,
+                advance,
+                issue_token,
+                password,
+                options.ip_protection,
             )
             return {
                 "profile": "isolated-loopback-controlled-provider",
                 "started_at": started_at,
-                "clock": "controlled; advanced 900 seconds at lock boundary",
+                "clock": "controlled; advanced at lock boundaries",
+                "clock_advance_seconds": 1800 if options.ip_protection else 900,
+                "ip_protection": options.ip_protection,
+                "ip_spraying_threshold": 2 if options.ip_protection else None,
                 "provider": "offline transport fixture; real adapter and HTTP",
                 "threshold": attempts_limit,
                 "lock_seconds": 900,
@@ -333,6 +429,7 @@ def arguments(argv=None):
     parser.add_argument("--host", choices=["127.0.0.1"], default="127.0.0.1")
     parser.add_argument("--attempts", type=int, choices=range(2, 11), default=3)
     parser.add_argument("--interval", type=float, default=0.25)
+    parser.add_argument("--ip-protection", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     options = parser.parse_args(argv)
     if not 0.2 <= options.interval <= 2:

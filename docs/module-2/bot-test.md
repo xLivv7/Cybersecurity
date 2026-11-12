@@ -53,3 +53,7 @@ Konto-pułapka daje canary_used oraz jeden oczekujący sygnał, mimo wypełnione
 | Alert dokumentu Word | Odbiór potwierdzony w E10 | [MS Word, 15:18 CET](evidence/e10-word-alert.png) |
 
 Dowody alertów pochodzą z autoryzowanej demonstracji E10 z 2026-11-12. Bieżący przebieg bota używa osobnej kolejki laboratoryjnej. Datę i opis poprzednich zdarzeń zawiera [protokół E10](evidence/README.md).
+
+## Rozszerzenie E12
+
+Profil `--ip-protection` dodaje pięć scenariuszy wspólnego limitu IP. Wynik z 2026-11-12 to 16 scenariuszy PASS i 19 żądań HTTP. Odrębny [raport E12](ip-limit.md) opisuje progi, reset danych laboratorium, zachowanie po poprawnym logowaniu i granicę blokady. [Dowód JSON](evidence/e12-ip-bot-results.json). Powyższe wyniki E11 zachowują swój historyczny profil.

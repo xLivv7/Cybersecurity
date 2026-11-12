@@ -11,8 +11,13 @@ from django.views.decorators.debug import sensitive_variables
 from apps.accounts.backends import authenticate_login
 
 from .constants import LOGIN_LOCK_SECONDS
-from .login_keys import login_identity_key
-from .models import LoginAttemptState, SecurityEvent, TemporaryCredential
+from .login_keys import login_identity_key, request_ip_key
+from .models import (
+    IPAttemptState,
+    LoginAttemptState,
+    SecurityEvent,
+    TemporaryCredential,
+)
 from .selectors import get_security_settings
 from .services import (
     SecurityConflict,
@@ -27,6 +32,7 @@ from .sessions import start_session
 class LoginAttempt:
     context: dict | None = field(default=None, repr=False)
     blocked_until: datetime | None = None
+    invalid_address: bool = False
 
 
 def get_login_block(login):
@@ -38,6 +44,24 @@ def get_login_block(login):
         .values_list("blocked_until", flat=True)
         .first()
     )
+
+
+def get_login_gate(request, login):
+    deadline = get_login_block(login)
+    if get_security_settings().ip_limit_enabled:
+        key = request_ip_key(request)
+        if key is None:
+            return LoginAttempt(invalid_address=True)
+        ip_deadline = (
+            IPAttemptState.objects.filter(
+                identity_key=key, blocked_until__gt=timezone.now()
+            )
+            .values_list("blocked_until", flat=True)
+            .first()
+        )
+        if ip_deadline is not None:
+            deadline = max(deadline, ip_deadline) if deadline else ip_deadline
+    return LoginAttempt(blocked_until=deadline)
 
 
 @sensitive_variables()
@@ -61,48 +85,72 @@ def _event(category, key):
     SecurityEvent.objects.create(category=category, identity_key=key)
 
 
-def _lock(state, now):
+def _lock(state, now, category):
     state.blocked_until = now + timedelta(seconds=LOGIN_LOCK_SECONDS)
-    _event(SecurityEvent.Category.ACCOUNT_LOCKED, state.identity_key)
+    _event(category, state.identity_key)
 
 
 @database_operation
 @sensitive_variables()
 def attempt_login(request, login, password):
-    blocked_until = get_login_block(login)
-    if blocked_until is not None:
-        return LoginAttempt(blocked_until=blocked_until)
+    gate = get_login_gate(request, login)
+    if gate.blocked_until is not None or gate.invalid_address:
+        return gate
     signature, credential = _snapshot(login)
     result = authenticate_login(login, password)
     key = login_identity_key(login)
     with transaction.atomic():
+        policy = get_security_settings()
+        entries = []
+        if policy.ip_limit_enabled:
+            ip_key = request_ip_key(request)
+            if ip_key is None:
+                return LoginAttempt(invalid_address=True)
+            ip_state, _ = IPAttemptState.objects.select_for_update().get_or_create(
+                identity_key=ip_key
+            )
+            entries.append(
+                (ip_state, policy.ip_failure_limit, SecurityEvent.Category.IP_LOCKED)
+            )
         state, _ = LoginAttemptState.objects.select_for_update().get_or_create(
             identity_key=key
         )
+        entries.append(
+            (state, policy.login_failure_limit, SecurityEvent.Category.ACCOUNT_LOCKED)
+        )
         now = timezone.now()
-        if state.blocked_until is not None:
-            if now < state.blocked_until:
-                return LoginAttempt(blocked_until=state.blocked_until)
-            state.blocked_until = None
-            state.failure_count = 0
-        limit = get_security_settings().login_failure_limit
-        # Lowering the policy cannot be bypassed by a concurrent correct password.
-        if state.failure_count >= limit:
-            _lock(state, now)
-        else:
+        active = [
+            item.blocked_until
+            for item, _, _ in entries
+            if item.blocked_until and item.blocked_until > now
+        ]
+        if active:
+            return LoginAttempt(blocked_until=max(active))
+        for item, limit, category in entries:
+            if item.blocked_until is not None:
+                item.blocked_until = None
+                item.failure_count = 0
+            # A lowered threshold takes effect before accepting another result.
+            if item.failure_count >= limit:
+                _lock(item, now, category)
+        if not any(item.blocked_until for item, _, _ in entries):
             if _snapshot(login)[0] != signature:
                 raise SecurityConflict()
             if result is None:
-                state.failure_count += 1
                 _event(SecurityEvent.Category.CREDENTIAL_FAILURE, key)
-                if state.failure_count >= limit:
-                    _lock(state, now)
-            else:
-                state.failure_count = 0
-        state.version += 1
-        state.save()
-        if state.blocked_until is not None or result is None:
-            return LoginAttempt(blocked_until=state.blocked_until)
+            for item, limit, category in entries:
+                if result is None:
+                    item.failure_count += 1
+                elif item is state:
+                    item.failure_count = 0
+                if item.failure_count >= limit:
+                    _lock(item, now, category)
+        for item, _, _ in entries:
+            item.version += 1
+            item.save()
+        deadlines = [item.blocked_until for item, _, _ in entries if item.blocked_until]
+        if deadlines or result is None:
+            return LoginAttempt(blocked_until=max(deadlines) if deadlines else None)
         context = start_session(
             request, result, password, _verified_credential=credential
         )

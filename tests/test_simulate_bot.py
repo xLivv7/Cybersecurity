@@ -88,3 +88,16 @@ def test_request_budget_cannot_be_exceeded():
 def test_lab_refuses_a_process_with_existing_django_configuration():
     with pytest.raises(RuntimeError, match="osobnym procesie"):
         run_lab(None)
+
+
+def test_spraying_uses_shared_ip_after_successful_login(tmp_path):
+    report = tmp_path / "ip-results.json"
+    result = command("--output", str(report), "--ip-protection", "--interval", "0.2")
+    assert result.returncode == 0, result.stderr
+    data = json.loads(report.read_text(encoding="utf-8"))
+    assert data["passed"] and data["ip_protection"]
+    scenarios = {row["scenario"]: row for row in data["rows"]}
+    assert scenarios["ip_success_keeps_counter"]["ip_failure_count"] == 1
+    assert scenarios["ip_second_login_threshold"]["actual_layer"] == "ip_locked"
+    assert scenarios["ip_third_login_blocked"]["failure_count"] == 0
+    assert scenarios["ip_exact_end_of_lock"]["ip_failure_count"] == 0

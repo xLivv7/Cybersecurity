@@ -14,7 +14,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from apps.security import captcha
 from apps.security.canaries import record_canary_attempt
 from apps.security.login_keys import login_identity_key
-from apps.security.login_limits import attempt_login, get_login_block
+from apps.security.login_limits import attempt_login, get_login_gate
 from apps.security.models import SecurityEvent
 from apps.security.sessions import access_required, get_access
 
@@ -25,7 +25,7 @@ from .forms import LoginForm
 def _login_context(request, form):
     context = {"form": form, **captcha.widget_context(request, "login")}
     login = getattr(form, "cleaned_data", {}).get("login")
-    deadline = get_login_block(login) if login else None
+    deadline = get_login_gate(request, login).blocked_until if login else None
     if deadline is not None:
         seconds = max(0, ceil((deadline - timezone.now()).total_seconds()))
         context.update(
@@ -64,7 +64,8 @@ def login_view(request):
             )
             form.add_error(None, LOGIN_ERROR)
             return render(request, "accounts/login.html", _login_context(request, form))
-        if get_login_block(login) is not None:
+        gate = get_login_gate(request, login)
+        if gate.blocked_until is not None or gate.invalid_address:
             form.add_error(None, LOGIN_ERROR)
             return render(request, "accounts/login.html", _login_context(request, form))
         if not captcha.validate_request(request, "login"):

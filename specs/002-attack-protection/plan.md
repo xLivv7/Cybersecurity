@@ -1,9 +1,9 @@
 # Plan techniczny ochrony przed botami i wyciekiem danych
 
-Status: E12 w realizacji; rozpoczęto T050
+Status: E8–E12 ukończone; następny etap E13
 Wersja: 0.3
 Data: 2026-10-29
-Podstawa: [specyfikacja 0.1](spec.md), [decyzje i źródła](source.md).
+Podstawa: [specyfikacja 0.3](spec.md), [decyzje i źródła](source.md).
 
 ## 1. Stan wejściowy i sposób rozbudowy
 
@@ -112,3 +112,5 @@ T049 dodało Node.js 24 i testy skryptów do workflow Windows/Linux. Pełny wyni
 ## Realizacja E12
 
 SecuritySettings otrzymuje ip_limit_enabled=False i ip_failure_limit=20. Osobny IPAttemptState przechowuje HMAC-SHA256 kanonicznego adresu z własnym przeznaczeniem klucza, licznik, termin i wersję. IPv4-mapped IPv6 jest sprowadzany do IPv4. Brak i niepoprawne REMOTE_ADDR, w tym adres ze strefą, powodują odmowę przy włączonej ochronie. Nagłówki proxy są pomijane. Blokada IP oraz konta jest sprawdzana przed CAPTCHA i ponownie w atomowej finalizacji. Zapis blokad używa kolejności IP, następnie konto. Przy blokadzie dowolnego zakresu wyświetlany jest późniejszy termin. Wyłączenie opcji zachowuje dane licznika, a włączenie ponownie stosuje bieżącą politykę i pierwotny termin.
+
+T050–T051 ukończono. Profil `--ip-protection` potwierdził 16 scenariuszy w 19 żądaniach HTTP, w tym spraying z zachowaniem licznika po sukcesie. Wyniki i ryzyko współdzielonego adresu opisuje [raport E12](../../docs/module-2/ip-limit.md). Następny etap to E13 od T052.
