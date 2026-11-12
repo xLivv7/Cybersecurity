@@ -1,5 +1,13 @@
 # Cybersecurity Identity Access
 
+## Aktualna aplikacja — moduły 1 i 2
+
+Aplikacja Django obsługuje konta, role, dokumenty, politykę haseł i sesji, limit błędnych logowań, Turnstile, honeypot oraz Canarytokens. Dodatkowy limit IP jest dostępny i domyślnie wyłączony.
+
+**Aktualna instrukcja uruchomienia:** [instalacja i obsługa modułu 2](docs/module-2/setup.md). Obejmuje migracje, inicjalizację ADMIN, wymaganą konfigurację CAPTCHA przed pierwszym logowaniem, testy, pułapki i retencję. [Stan SDD](specs/README.md), [wyniki testów](docs/module-2/regression.md), [odbiór modułu 2](docs/module-2/acceptance.md).
+
+Poniżej zachowano wcześniejsze notatki z przygotowania środowiska; ich opis etapu początkowego ma charakter historyczny.
+
 Edukacyjna aplikacja Django do zarządzania kontami, hasłami i dokumentami. Obejmuje logowanie, cykl życia haseł, sesje, panel administratora oraz pięć ról z kontrolą dostępu po stronie serwera. Interfejs jest w języku polskim i działa na komputerze oraz telefonie. Projekt jest przeznaczony do uruchomienia lokalnego; publikacja kodu i publiczne wdrożenie są osobnymi działaniami.
 
 ## Środowisko

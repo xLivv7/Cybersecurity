@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "migrations": "all applied on empty database",
+  "admin": "synthetic INITIAL; hash verified",
+  "policy": {
+    "account_limit": 5,
+    "ip_enabled": false,
+    "ip_limit": 20
+  },
+  "login_without_captcha": "rejected, no session",
+  "canary": "registered; empty queue; no delivery",
+  "retention": "preview checked",
+  "isolation": "fresh venv and database; no user .env copied",
+  "date": "2026-11-12T15:11:05.172998+00:00",
+  "dependency_restore": "uv sync --locked --offline; fresh .venv using local cache",
+  "uv_lock_sha256": "e73e1eb645b0109fcf62649595d7549d8c5b78c301d3e7a31c3f79b601ac80ed"
+}

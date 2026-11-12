@@ -545,3 +545,7 @@ T047–T049 zamykają E11. E12 obejmuje opcjonalne T050–T051. Dalszy podstawow
 Pełna regresja **435 pytest PASS w 107,66 s**, **8 JavaScript PASS**. Ruff, formatowanie 93 plików, Django check, makemigrations --check --dry-run i actionlint 1.7.12 PASS. Workflow Windows/Linux obejmuje nowe testy przez pełny pytest; zdalnego CI nie uruchamiano.
 
 Migrację 0007 zastosowano w lokalnej bazie po wykonaniu kopii w ignorowanym .tools/backups/. Porównano wszystkie dotychczasowe kolumny i wiersze poza rejestrem migracji; dopuszczono jedynie nowe typy treści i uprawnienia Django. Konta, hasła, dokumenty, sesje, polityka oraz dane pułapek i kolejki zachowane. Nowe ustawienia pozostają ip_limit_enabled=False oraz ip_failure_limit=20. E12 ukończono; dalsze zadania T052–T055 należą do E13.
+
+## T052 Instalacja i odtworzenie modułu 2
+
+2026-11-12. Nowa instrukcja docs/module-2/setup.md obejmuje konfigurację lokalną i publiczną, ADMIN, Turnstile, pułapki, bot, progi, awarie i retencję. README otrzymało odsyłacz z zachowaniem zastanych notatek. Przykład .env nie zawiera kluczy. Komenda purge_security_events domyślnie tylko wyświetla kandydatów; --execute usuwa stare bezpieczne zdarzenia oraz wygasłe skróty CAPTCHA, zachowuje pending/error i liczniki. Dwa testy podglądu, usuwania i dokładnej granicy 7 dni PASS.

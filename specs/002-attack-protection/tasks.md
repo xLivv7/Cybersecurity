@@ -1,7 +1,7 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E8–E12 ukończone; 16/20 wykonanych, w tym 14/18 obowiązkowych i 2/2 dodatkowe
-Wersja: 0.17
+Status: E13 w realizacji; 17/20 wykonanych, w tym 15/18 obowiązkowych i 2/2 dodatkowe
+Wersja: 0.18
 Data: 2026-11-12
 Podstawa: [specyfikacja 0.3](spec.md), [plan 0.3](plan.md), [źródło wymagań](source.md).
 
@@ -221,13 +221,15 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Użytkowniczka wybrała jego 
 
 ### T052 Instrukcja konfiguracji i odtworzenie środowiska
 
-- [ ] Opisać instalację modułu 2 i sprawdzić ją na pustej bazie.
+- [x] Opisać instalację modułu 2 i sprawdzić ją na pustej bazie.
 
 **Zakres:** README, `.env.example`, prawdziwe/testowe klucze i hosty, inicjalizacja ADMIN, ustawienie progu, pułapki i komenda dostarczania, skrypt bota, retencja zdarzeń, awaria CAPTCHA i procedura lokalnego operatora. Odtworzyć zależności i migracje w izolowanej kopii. Nie wkładać aktywnych tokenów do repozytorium.
 
 **Zależności:** T043–T045, T047, T049; T051 tylko gdy wybrano zakres dodatkowy.
 **Wymagania:** M2-CAP-05–06, M2-CAN-03–05, M2-TEST-01, M2-DOC-01.
 **Gotowe, gdy:** nowy operator może odtworzyć aplikację z instrukcji, a kroki zewnętrzne i potrzebne dane są jawne; konta użytkowniczki pozostają nietknięte.
+
+**Wykonano 2026-11-12:** instrukcja `docs/module-2/setup.md` obejmuje pełną konfigurację, inicjalizację ADMIN, progi, pułapki, awarie i retencję. Nowa komenda retencji ma podgląd i zachowuje pending/error; dwa testy granic PASS. Odtworzono zależności offline z uv.lock w świeżej venv i wykonano migracje na pustej bazie. Sprawdzono syntetyczny ADMIN, domyślną politykę i odmowę bez CAPTCHA. Dowód: `docs/module-2/evidence/e13-setup.json`.
 
 ### T053 Odbiór interfejsu i komplet dowodów
 

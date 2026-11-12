@@ -1,6 +1,6 @@
 # Plan techniczny ochrony przed botami i wyciekiem danych
 
-Status: E8–E12 ukończone; następny etap E13
+Status: E13 w realizacji; T052
 Wersja: 0.3
 Data: 2026-10-29
 Podstawa: [specyfikacja 0.3](spec.md), [decyzje i źródła](source.md).
@@ -114,3 +114,7 @@ T049 dodało Node.js 24 i testy skryptów do workflow Windows/Linux. Pełny wyni
 SecuritySettings otrzymuje ip_limit_enabled=False i ip_failure_limit=20. Osobny IPAttemptState przechowuje HMAC-SHA256 kanonicznego adresu z własnym przeznaczeniem klucza, licznik, termin i wersję. IPv4-mapped IPv6 jest sprowadzany do IPv4. Brak i niepoprawne REMOTE_ADDR, w tym adres ze strefą, powodują odmowę przy włączonej ochronie. Nagłówki proxy są pomijane. Blokada IP oraz konta jest sprawdzana przed CAPTCHA i ponownie w atomowej finalizacji. Zapis blokad używa kolejności IP, następnie konto. Przy blokadzie dowolnego zakresu wyświetlany jest późniejszy termin. Wyłączenie opcji zachowuje dane licznika, a włączenie ponownie stosuje bieżącą politykę i pierwotny termin.
 
 T050–T051 ukończono. Profil `--ip-protection` potwierdził 16 scenariuszy w 19 żądaniach HTTP, w tym spraying z zachowaniem licznika po sukcesie. Wyniki i ryzyko współdzielonego adresu opisuje [raport E12](../../docs/module-2/ip-limit.md). Następny etap to E13 od T052.
+
+## Realizacja E13 — retencja operatora
+
+T052 udostępnia komendę `purge_security_events`: domyślnie pokazuje liczbę kandydatów, a dopiero `--execute` usuwa zdarzenia starsze niż 7 dni bez sygnału lub z sygnałem sent oraz wygasłe skróty CAPTCHA. Pending/error pozostają do ręcznego wyjaśnienia. Komenda nie usuwa liczników loginów/IP, kont, haseł ani sesji. Granica retencji jest ścisła (`created_at < teraz - 7 dni`). Nie uruchamia się automatycznie. Instalację sprawdzamy w osobnym katalogu, nowej venv i nowej bazie; odczyt danych użytkowniczki nie służy do demonstracji.
