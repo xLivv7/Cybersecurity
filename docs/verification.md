@@ -511,3 +511,11 @@ Dokument wywołano przez Eksplorator. Word udostępnił okno pliku z tytułem ws
 2026-11-12 dołączono oryginalne zrzuty przekazane przez użytkowniczkę. Web bug wskazuje odbiór o 15:12, MS Word o 15:18. Zrzuty pokazują typ tokenu i godzinę wiadomości. Data demonstracji i strefa Europe/Warsaw wynikają z przebiegu testu. Dokładna godzina otwarcia dokumentu pozostaje nieustalona. Zrzuty kończą się przed wartościami adresów IP i nie ujawniają odbiorcy, aktywnych URL-i ani identyfikatorów tokenów. Publiczny adres nadawcy dostawcy pozostaje widoczny. Kopie PNG porównano bajtowo ze źródłami. Dowody znajdują się w `docs/module-2/evidence/`.
 
 T046 ukończono, a kryteria M2-AC-08–09 mają wynik PASS dla rzeczywistego odbioru. E10 zamknięto po czterech zadaniach. Najbliższe zadanie to T047 w E11. Zakres końcowej zmiany obejmuje dokumentację i dowody, kod aplikacji zachowuje wynik ostatniej regresji 386 pytest i 8 JavaScript PASS.
+
+## T047 Ograniczony skrypt symulujący bota
+
+2026-11-12. Dodano scripts/simulate_bot.py. Własna instancja WSGI wiąże losowy port wyłącznie 127.0.0.1 i korzysta z tymczasowej bazy oraz syntetycznych kont. Skrypt wymusza osobny proces przed konfiguracją Django i używa config.settings.test. Scenariusze wykonują prawdziwe GET/POST z cookies i CSRF. Transport Siteverify jest kontrolowaną atrapą w procesie laboratorium, a adapter, rejestr zużycia i usługi aplikacji pozostają rzeczywiste. Tokeny i hasła występują wyłącznie w pamięci testu.
+
+CLI ogranicza próby konta do 2–10, przerwę do 0,2–2 sekund, timeout do 3 sekund, całość do 40 żądań. Proxy otoczenia są wyłączone dla transportu loopback, przekierowania zatrzymane. Przebieg domyślny obejmuje 11 scenariuszy i 13 żądań, w tym replay i dokładną granicę 900 sekund z kontrolowanym zegarem. Raport zawiera rzeczywiste statusy, kategorie zdarzeń i stan licznika.
+
+Weryfikacja T047 obejmuje 12 testów CLI/transportu, granice 2 i 10 prób, błędne parametry, obcy host, budżet żądań i odmowę uruchomienia przy istniejącej konfiguracji Django. Dane laboratorium usuwane są po jego zakończeniu. Powtarzalny przebieg i zestawienie wyników są zakresem T048.

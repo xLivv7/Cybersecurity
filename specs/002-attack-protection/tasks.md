@@ -1,7 +1,7 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E10 ukończone; 11/20 wykonanych, w tym 11/18 obowiązkowych i 0/2 dodatkowych
-Wersja: 0.12
+Status: E11 w realizacji; 12/20 wykonanych, w tym 12/18 obowiązkowych i 0/2 dodatkowych
+Wersja: 0.13
 Data: 2026-11-12
 Podstawa: [specyfikacja 0.2](spec.md), [plan 0.2](plan.md), [źródło wymagań](source.md).
 
@@ -151,13 +151,15 @@ Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, n
 
 ### T047 Ograniczony skrypt symulujący bota
 
-- [ ] Napisać narzędzie demonstracyjne dla własnej lokalnej instancji.
+- [x] Napisać narzędzie demonstracyjne dla własnej lokalnej instancji.
 
 **Zakres:** pętla żądań z CSRF/cookies, twarda lista loopback, limit liczby prób i tempa, timeout oraz zakaz przekierowania do obcego hosta. Scenariusze z honeypotem, brakiem/niepoprawnym tokenem i loginem-pułapką; scenariusz limitu konta uruchamiany osobno w izolowanym profilu testowym z kontrolowanym adapterem. Brak łamania CAPTCHA, cudzych haseł i dowolnych celów sieciowych.
 
 **Zależności:** T042, T044. Faktyczne otrzymanie alertu T046 nie blokuje napisania skryptu.
 **Wymagania:** M2-TEST-01–02.
 **Gotowe, gdy:** skrypt działa na odrębnej bazie/kontach testowych, odmawia obcego celu i nadmiarowych prób, nie wypisuje sekretów i nie wprowadza furtki do zwykłej aplikacji.
+
+**Wykonano 2026-11-12:** `scripts/simulate_bot.py` uruchamia własną tymczasową instancję WSGI i bazę. Skrypt obsługuje cookies/CSRF, zatrzymuje przekierowania, ma ograniczenia prób i tempa, generuje raport bez sekretów i korzysta z kontrolowanego transportu CAPTCHA. Testy uruchamiają go w osobnym procesie dla obu granic liczby prób. Szczegóły w `docs/verification.md`.
 
 ### T048 Wyniki testu bota i macierz zabezpieczeń
 
@@ -234,4 +236,4 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Jego pominięcie nie blokuje 
 
 ## Najbliższy krok
 
-Następne zadanie to **T047 — ograniczony skrypt symulujący bota** w E11.
+Następne zadanie to **T048 — wyniki testu bota i macierz zabezpieczeń** w E11.

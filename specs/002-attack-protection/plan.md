@@ -1,6 +1,6 @@
 # Plan techniczny ochrony przed botami i wyciekiem danych
 
-Status: E8–E10 ukończone lokalnie; E11 nierozpoczęte
+Status: E11 w realizacji; rozpoczęto T047
 Wersja: 0.2
 Data: 2026-10-29
 Podstawa: [specyfikacja 0.1](spec.md), [decyzje i źródła](source.md).
@@ -102,3 +102,7 @@ Nowe testy korzystają z kontrolowanego zegara i rzeczywistego Argon2. Współbi
 Sprawdzamy także bezpośredni POST bez JS, CSRF, brak tokenu w każdym kontekście, błędy sieci, poprawność odliczania, odnowienie widgetu oraz niezmienione hashe/historię/wersje po odmowie. Regresja obejmuje ADMIN, reset i jednorazowość poświadczeń, role dokumentów oraz licznik bezczynności modułu 1. Istniejące testy formularzy dostaną kontrolowaną fixture CAPTCHA, a nowe testy odmowy pozostaną bez niej.
 
 Przy zakończeniu zadania zapisujemy właściwe testy i wynik w `docs/verification.md`; M2-AC-01–13 otrzymają macierz dowodów w `docs/module-2/acceptance.md`. Po przejściu kontroli zapisujemy logiczny commit. Przed końcowym odbiorem wykonujemy pełne CI lokalnie i start na pustej bazie, bez naruszania lokalnych kont użytkowniczki.
+
+## Realizacja laboratorium E11
+
+Skrypt T047 uruchamia tymczasową instancję WSGI na 127.0.0.1 z losowym portem i osobną bazą SQLite. Profil bazuje na config.settings.test, z syntetycznymi kontami, kontrolowanym zegarem i podmienionym wyłącznie transportem Siteverify w procesie laboratorium. Scenariusze wykorzystują rzeczywiste żądania HTTP, cookies i CSRF. Parametry ograniczają próby do 2–10, przerwę między żądaniami do 0,2–2 sekund, timeout do 3 sekund i cały przebieg do 40 żądań. Przekierowania są zatrzymywane. Wynik JSON zawiera kategorie zdarzeń, liczniki i etykiety odpowiedzi. Oddzielny profil aplikacji testowej powstaje tylko wewnątrz procesu skryptu.
