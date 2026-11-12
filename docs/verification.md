@@ -519,3 +519,5 @@ T046 ukończono, a kryteria M2-AC-08–09 mają wynik PASS dla rzeczywistego odb
 CLI ogranicza próby konta do 2–10, przerwę do 0,2–2 sekund, timeout do 3 sekund, całość do 40 żądań. Proxy otoczenia są wyłączone dla transportu loopback, przekierowania zatrzymane. Przebieg domyślny obejmuje 11 scenariuszy i 13 żądań, w tym replay i dokładną granicę 900 sekund z kontrolowanym zegarem. Raport zawiera rzeczywiste statusy, kategorie zdarzeń i stan licznika.
 
 Weryfikacja T047 obejmuje 12 testów CLI/transportu, granice 2 i 10 prób, błędne parametry, obcy host, budżet żądań i odmowę uruchomienia przy istniejącej konfiguracji Django. Dane laboratorium usuwane są po jego zakończeniu. Powtarzalny przebieg i zestawienie wyników są zakresem T048.
+
+## T048 Wyniki bota i macierz zabezpieczeń

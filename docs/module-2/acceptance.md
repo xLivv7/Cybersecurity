@@ -13,7 +13,7 @@ Stan na 2026-11-12. E8–E9 ukończone lokalnie. W E10 zakończono T043–T046. 
 | M2-AC-07 | PASS automatyczny, odbiór klawiaturą w T053 | pole HiddenInput poza nawigacją; kolejność bramek w HTTP; test rzeczywistego skryptu widgetu w symulowanym DOM |
 | M2-AC-08 | PASS, rzeczywisty odbiór | Kontrolowana próba e10-proba, dostarczenie sent o 15:09:41 CET, wiadomość Web bug o 15:12. [Dowód](evidence/e10-http-alert.png) |
 | M2-AC-09 | PASS, rzeczywisty odbiór | Zweryfikowany dokument bez makr i wiadomość MS Word o 15:18. [Dowód](evidence/e10-word-alert.png) |
-| M2-AC-10 | Niezweryfikowane | E11: skrypt bota i rzeczywiste wyniki |
+| M2-AC-10 | PASS w kontrolowanym profilu | 11 scenariuszy i 13 żądań. [Macierz wyników](bot-test.md) |
 | M2-AC-11 | Częściowo | Regresja po E9: 374 pytest i 8 JavaScript PASS; pełna regresja modułu 2 w T049 i T055 |
 | M2-AC-13 | Nierozpoczęte, dodatkowe | E12: limit IP |
 

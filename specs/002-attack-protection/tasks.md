@@ -1,7 +1,7 @@
 # Zadania modułu ochrony przed botami i wyciekiem danych
 
-Status: E11 w realizacji; 12/20 wykonanych, w tym 12/18 obowiązkowych i 0/2 dodatkowych
-Wersja: 0.13
+Status: E11 w realizacji; 13/20 wykonanych, w tym 13/18 obowiązkowych i 0/2 dodatkowych
+Wersja: 0.14
 Data: 2026-11-12
 Podstawa: [specyfikacja 0.2](spec.md), [plan 0.2](plan.md), [źródło wymagań](source.md).
 
@@ -163,13 +163,15 @@ Kontynuujemy numerację po T035. Pole wyboru oznacza wykonanie i weryfikację, n
 
 ### T048 Wyniki testu bota i macierz zabezpieczeń
 
-- [ ] Uruchomić scenariusze i zapisać faktyczne wyniki.
+- [x] Uruchomić scenariusze i zapisać faktyczne wyniki.
 
 **Zakres:** oczekiwana/uruchomiona warstwa, status i bezpieczna odpowiedź, zdarzenie, PASS/FAIL/niezweryfikowane. Oddzielić wyniki z atrapą, testowymi kluczami i rzeczywistym dostawcą. Nie twierdzić, że licznik zadziałał, gdy żądanie odrzucono już na CAPTCHA.
 
 **Zależności:** T047; dowody T046 dla wierszy otrzymanych alertów.
 **Wymagania:** M2-TEST-02–03, M2-DOC-03; M2-AC-10.
 **Gotowe, gdy:** zapisane polecenia i syntetyczne dane pozwalają powtórzyć test, a raport zawiera rzeczywiste wyniki i jawne braki zewnętrznego odbioru.
+
+**Wykonano 2026-11-12:** 11 scenariuszy i 13 rzeczywistych żądań HTTP zakończyło się PASS. Raport opisuje profil, tokeny, zegar, reset stanu, zdarzenia i liczniki. Zestawienie usług odróżnia kontrolowany transport CAPTCHA, oczekujący odbiór widgetu i wcześniej potwierdzone alerty E10. Dowody w `docs/module-2/bot-test.md` oraz JSON.
 
 ### T049 Pełne testy integracyjne i regresja
 
@@ -236,4 +238,4 @@ Ten etap jest opcjonalny zgodnie z załącznikiem. Jego pominięcie nie blokuje 
 
 ## Najbliższy krok
 
-Następne zadanie to **T048 — wyniki testu bota i macierz zabezpieczeń** w E11.
+Następne zadanie to **T049 — pełne testy integracyjne i regresja** w E11.
