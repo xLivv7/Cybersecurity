@@ -1,6 +1,6 @@
 # Odbiór modułu 2
 
-Stan na 2026-11-12. E8–E12 oraz T052–T053 ukończone lokalnie; E13 w realizacji. PASS automatyczny potwierdza opisane testy, a nie pełny odbiór modułu lub rzeczywistych usług zewnętrznych.
+Stan na 2026-11-12. E8–E12 oraz T052–T054 ukończone lokalnie; E13 w realizacji. PASS automatyczny potwierdza opisane testy, a nie pełny odbiór modułu lub rzeczywistych usług zewnętrznych.
 
 | Kryterium | Stan | Dowody |
 |---|---|---|
