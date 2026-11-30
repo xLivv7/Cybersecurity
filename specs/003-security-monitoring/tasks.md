@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E16 w realizacji, 8/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.7
+Status: E16 w realizacji, 9/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.8
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -116,13 +116,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T064 Eksport filtrowanego dziennika
 
-- [ ] Dodać bezpieczny eksport CSV zgodny z widocznymi filtrami.
+- [x] Dodać bezpieczny eksport CSV zgodny z widocznymi filtrami.
 
 **Zakres:** wspólny selektor, snapshot do ID, format UTC/UTF-8, dokumentowane kolumny, POST z CSRF i limit 10 000. Zbyt duży eksport wymaga zawężenia, bez cichego obcięcia. Neutralizować formuły, CR/LF i poprawnie cytować komórki. Zapisać audyt eksportu przed wydaniem pliku, bez obejmowania go własnym snapshotem.
 
 **Zależności:** T063.
 **Wymagania:** M3-VIEW-01–04, M3-LOG-04–05; M3-AC-03, M3-AC-07, M3-AC-10.
 **Gotowe, gdy:** zawartość CSV odpowiada filtrowi/snapshotowi, nie zawiera sekretów ani aktywnych formuł, a błędny CSRF/rola/zakres nie wydaje pliku. Nie powstaje stała publiczna kopia eksportu.
+
+**Wykonano 2026-11-30:** POST `/management/audit/export/`, wymagany podpisany zakres i CSRF, wspólny selektor, limit 10 000 bez obcinania. CSV UTF-8/BOM, średnik, cytowanie wszystkich komórek i neutralizacja formuł jawnym prefiksem. Audyt powstaje przed wydaniem i poza plikiem; nie ma serwerowych kopii eksportu. 27 nowych testów eksportu PASS, wspólny zestaw 53 PASS, w tym rzeczywiste 10 000/10 001 rekordów. Instrukcja: `docs/module-3/journal.md`.
 
 ### T065 Regresja uprawnień i bezpieczeństwa interfejsu
 

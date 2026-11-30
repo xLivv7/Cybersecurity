@@ -1,6 +1,6 @@
 # Plan techniczny monitorowania zdarzeń bezpieczeństwa
 
-Status: E16 w realizacji; T063 ukończone, następne T064
+Status: E16 w realizacji; T063–T064 ukończone, następne T065
 Wersja: 0.1
 Data: 2026-11-30
 Wariant: 7
@@ -67,6 +67,8 @@ Wspólny selektor waliduje filtry i zwraca snapshot z górną granicą ID. Lista
 T063 używa podpisanego zakresu ważnego godzinę, związanego z filtrem, identyfikatorem i wersją konta ADMIN. Linki paginacji zachowują ten zakres; „Wczytaj najnowsze” lub ponowne zastosowanie filtrów otwiera nowy. Wykonawca jest ponownie sprawdzany w transakcji wyboru danych. Listy użytkowników obejmują bieżące konta i historyczne snapshoty, także po technicznym usunięciu konta.
 
 Eksport POST z CSRF wykorzystuje ten sam selektor i limit 10 000. Zbyt szeroki zakres daje błąd formularza. CSV powstaje przez standardowy writer, z bezpieczną obsługą komórek zaczynających się po białych znakach od `=`, `+`, `-`, `@`, tabulatora lub CR. Exportowane etykiety są oczyszczone wcześniej; format, UTF-8 i kolumny są opisane. Nie kopiować plików eksportu na serwer na stałe. Odpowiedzi mają prywatne/no-store cache headers.
+
+T064 wymaga podpisanego zakresu wybranego na liście. CSV ma UTF-8/BOM, separator średnik i cytowanie wszystkich komórek. Niebezpieczne początki, również po normalizacji pełnej szerokości i usunięciu maskujących znaków, otrzymują widoczny prefiks `Tekst: `. CR/LF i inne znaki sterujące w wartościach stają się spacjami. Metadane przechodzą allowlistę również przy odczycie. Całość jest przygotowywana w pamięci i audytowana przed wydaniem, bez kopii dyskowej. To decyzje formatu projektu; nie zmieniają danych bazowych.
 
 Wpis operacji na dzienniku zawiera zakres snapshotu, bez surowych parametrów URL. Lista rejestruje odczyt po wybraniu snapshotu, a eksport przed wydaniem pliku. Pobranie pliku nie obejmuje własnego wpisu eksportu. Weryfikacja POST sprawdza stan sprzed własnego wpisu wyniku. Mechanizmy nie logują ponownie każdego wewnętrznego zapytania SQL.
 

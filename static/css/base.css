@@ -71,3 +71,4 @@ td.actions { min-width: 12rem; }
 .audit-metadata { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
 .audit-failure { color: #8b2020; background: #fff0f0; border-color: #d9abab; }
 .audit-pagination { margin: 1rem 0; justify-content: flex-start; gap: 1.5rem; }
+.audit-export-form { max-width: 65ch; margin: 1rem 0; }

@@ -631,3 +631,11 @@ T059–T062 zamykają E15, każdy z osobnym commitem. Następne zadanie: T063/E1
 Wybranie i materializacja strony oraz `journal_viewed` mają wspólną transakcję z powtórną kontrolą aktora. Własny wpis jest poza snapshotem. Wadliwe filtry, duplikaty, strona i zakres dają walidację/400 i jeden bezpieczny wynik błędu; awaria audytu nie wydaje danych. HTML jest escapowany, metadane sprawdzane allowlistą, odpowiedzi prywatne/no-store.
 
 **26 nowych testów listy PASS; wspólny zestaw z logowaniem i odmowami 63 PASS.** Testy potwierdzają granice UTC, actor/target, paginację z nowym wpisem, błędny podpis, zmianę wersji konta, puste wyniki, brak dostępu innych ról i rollback odczytu przy awarii. Ruff, Django check i zgodność migracji PASS. Brak nowych migracji. Eksport należy do T064, ręczna kontrola interfejsu do T065.
+
+## T064 Eksport filtrowanego zakresu
+
+2026-11-30. POST `/management/audit/export/` wymaga pełnej sesji ADMIN, CSRF i podpisanego zakresu z listy. Korzysta z tego samego selektora i ponownej kontroli aktora w transakcji. Eksportuje wszystkie pasujące strony do 10 000 rekordów; większy wynik odrzuca bez pliku i bez obcinania. `journal_exported` jest zatwierdzany przed wydaniem CSV i poza jego snapshotem. Błąd audytu nie zwraca danych. Nie są tworzone pliki serwerowe.
+
+CSV ma UTF-8/BOM, średnik, cytowanie każdej komórki, stałe 16 kolumn i czasy UTC ISO 8601 z mikrosekundami. Wartości ryzykowne dla arkusza dostają widoczny prefiks `Tekst: `, także dla inicjatorów pełnej szerokości i maskujących białych znaków/cudzysłowów. Znaki sterujące w danych są zamieniane na spacje; poprawne separatory/cudzysłowy i polskie znaki zachowują wartość komórki. Niepoprawne metadane nie są ujawniane. Instrukcja i kolumny: `docs/module-3/journal.md`.
+
+**27 nowych testów eksportu PASS; z listą 53 PASS.** Sprawdzono rzeczywistą granicę 10 000/10 001, zgodność ID/snapshotu, eksport wszystkich stron, POST/CSRF, inne role, awarię audytu, formuły ASCII/Unicode i cytowanie. Ruff PASS. Odbiór pobrania w przeglądarce oraz pełna regresja pozostają w T065.

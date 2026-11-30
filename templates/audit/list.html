@@ -15,6 +15,11 @@
   </section>
   {% if selection %}
     <div class="summary-strip" role="status"><span>Wyników: <strong>{{ page_obj.paginator.count }}</strong></span><span>Zakres do wpisu #{{ selection.upper_id }}</span><span>Najnowsze zdarzenia najpierw</span></div>
+    <form method="post" action="{% url 'audit:export' %}" class="audit-export-form">
+      {% csrf_token %}{% for name, value in export_parameters.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <button type="submit" aria-describedby="audit-export-help">Eksportuj wyniki do CSV</button>
+      <p class="helptext" id="audit-export-help">Cały wybrany zakres, do 10 000 wpisów. UTF-8, separator średnik. Ryzykowne wartości mają prefiks „Tekst:”, który zapobiega odczytaniu ich jako formuły.</p>
+    </form>
     <div class="table-wrap audit-table-wrap" role="region" aria-label="Tabela zdarzeń bezpieczeństwa" tabindex="0">
       <table class="audit-table"><caption>Zdarzenia pasujące do filtrów. Wąską tabelę możesz przewijać poziomo.</caption>
         <thead><tr><th scope="col">ID</th><th scope="col">Czas UTC</th><th scope="col">Wykonawca</th><th scope="col">Konto docelowe</th><th scope="col">Adres IP</th><th scope="col">Zdarzenie i opis</th><th scope="col">Wynik</th></tr></thead>

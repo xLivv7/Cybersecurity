@@ -40,4 +40,6 @@ Podstawa: załącznik „Moduł 3 – Monitorowanie i rejestrowanie zdarzeń bez
 
 Sprawdzono 2026-11-30: [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html). Stosujemy wskazówki dotyczące doboru pól, wykluczania sekretów, oczyszczania niezaufanych danych i ochrony dostępu. Źródłem zakresu ćwiczeń pozostaje załącznik i wariant 7.
 
+Sprawdzono 2026-11-30: [OWASP CSV Injection](https://community.owasp.org/attacks/CSV_Injection). Uwzględniono inicjatory formuł, warianty pełnej szerokości, separatory i ograniczenia polegania na apostrofach przy ponownym zapisie arkusza. Projekt stosuje jawny prefiks `Tekst: ` dla ryzykownych komórek oraz standardowe cytowanie CSV; dokładny format opisuje [instrukcja dziennika](../../docs/module-3/journal.md).
+
 Repozytorium zawiera specyfikację, kod, instrukcje operatora oraz zanonimizowane dowody kontroli. Rzeczywiste logi, pliki dziennych sum, konfiguracja lokalna i dane użytkowników pozostają poza wersjonowaniem.
