@@ -1,6 +1,6 @@
 # Plan techniczny monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E19 ukończone; T056–T073 i M3-AC-01–14 odebrane; E20 opcjonalne
+Status: E14–E19 ukończone; T056–T073 i M3-AC-01–14 odebrane; E20 pominięte decyzją użytkowniczki
 Wersja: 0.1
 Data: 2026-11-30
 Wariant: 7
@@ -108,9 +108,9 @@ Pierwsza reguła bierze wyłącznie wynik błędnych poświadczeń, również ni
 | E17 — integralność wariantu 7 | T066–T068 | Dzienne sumy, odporny zapis, weryfikacja i recovery |
 | E18 — reguły i komunikaty | T069–T071 | Detekcja 5/300 s i 3/600 s, alerty w panelu |
 | E19 — demonstracja i odbiór | T072–T073 | Izolowane dowody, instrukcje, regresja i macierz podstawy |
-| E20 — webhook Canarytokens | T074–T075 | Opcjonalne uwierzytelnione przyjmowanie rzeczywistych alertów |
+| E20 — webhook Canarytokens | T074–T075 | Pominięte decyzją użytkowniczki z 2026-11-30 |
 
-Podstawa to **18 zadań T056–T073**. E20 to **2 zadania dodatkowe**, wymagające osobnej konfiguracji i odbioru. Ukończenie podstawy nie oznacza ukończenia E20. W czasie realizacji po każdym zadaniu wykonujemy odpowiednie kontrole, zapisujemy dowód i osobny logiczny commit; samo planowanie nie uruchamia implementacji ani commitowania.
+Podstawa to **18 zadań T056–T073**. E20 obejmowało **2 zadania dodatkowe**, pominięte decyzją użytkowniczki z 2026-11-30. Nie zostały wykonane i nie stanowią zaległych prac. W czasie realizacji po każdym zadaniu wykonujemy odpowiednie kontrole, zapisujemy dowód i osobny logiczny commit; samo planowanie nie uruchamia implementacji ani commitowania.
 
 ## 9. Strategia weryfikacji
 
@@ -120,7 +120,7 @@ Kontrola integralności obejmuje wiele dni, granicę północy UTC, równoległe
 
 Przeglądarka/CSV: pełna macierz istniejących ról i kontekstów, POST bez CSRF, injection w etykietach, paginacja/snapshot, limit eksportu i niesekretna zawartość. Macierz zdarzeń sprawdza skutki w bazie oraz liczbę wpisów, nie tylko status HTTP.
 
-Końcowe kontrole: Ruff, format, `manage.py check`, migracje dry-run, pełny pytest, istniejące testy JavaScript, CI Windows/Linux i start na pustej oraz istniejącej syntetycznej bazie. Wyniki wpisujemy dopiero po wykonaniu. `docs/module-3/acceptance.md` powstanie w T072 i zostanie zamknięte w T073. Rzeczywisty webhook ma oddzielny stan oczekujący, jeśli brak usługi lub konfiguracji.
+Końcowe kontrole: Ruff, format, `manage.py check`, migracje dry-run, pełny pytest, istniejące testy JavaScript, CI Windows/Linux i start na pustej oraz istniejącej syntetycznej bazie. Wyniki wpisujemy dopiero po wykonaniu. `docs/module-3/acceptance.md` powstanie w T072 i zostanie zamknięte w T073. Opcjonalny webhook oznaczono jako pominięty decyzją użytkowniczki.
 
 ## Realizacja E14
 
@@ -168,4 +168,4 @@ ADMIN ma trzy ostatnie komunikaty na pulpicie oraz stronicowaną listę (20) z p
 
 25 testów logowania, 21 detekcji haseł i 20 widoków alertów PASS. Pełna regresja **832 pytest PASS w 202,03 s; 8 JavaScript PASS**. Po korekcie etykiety licznika ponownie 20 testów widoków i odbiór przeglądarki PASS. Ruff/format 196 plików, Django check i migracje dry-run PASS. [Instrukcja detekcji](../../docs/module-3/detection.md), [protokół UI](../../docs/module-3/ui-acceptance.md). Nie dodano zależności ani zewnętrznych wysyłek. Zdalnego CI i push nie uruchamiano.
 
-Lokalna aktualizacja po spójnej kopii bazy i katalogu sum zachowała wszystkie 18 wcześniejszych tabel danych, poza oczekiwanymi dodatkami rejestru migracji/typów/uprawnień. Po migracji kontrola intact, bez tworzenia prawdziwych alertów lub zmiany kont/polityki. Zachowano także kopię gotowej bazy i katalogu z kluczem poza Git. E19 pozostaje osobnym odbiorem całego modułu; opcjonalny webhook E20 nadal niewykonany.
+Lokalna aktualizacja po spójnej kopii bazy i katalogu sum zachowała wszystkie 18 wcześniejszych tabel danych, poza oczekiwanymi dodatkami rejestru migracji/typów/uprawnień. Po migracji kontrola intact, bez tworzenia prawdziwych alertów lub zmiany kont/polityki. Zachowano także kopię gotowej bazy i katalogu z kluczem poza Git. E19 zamknęło odbiór całego modułu; opcjonalne E20 pominięto decyzją użytkowniczki.

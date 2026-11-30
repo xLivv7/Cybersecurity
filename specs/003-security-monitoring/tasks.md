@@ -1,12 +1,12 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E19 ukończone, 18/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.18
+Status: E14–E19 ukończone, 18/18 podstawowych wykonanych; 2 opcjonalne pominięte
+Wersja: 0.19
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
 
-Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i weryfikację. Po wykonaniu zadania zapisujemy dowód w `docs/verification.md` i osobny logiczny commit, a następnie przechodzimy do kolejnego. Niezaznaczone zadania pozostają planem; ich ścieżki kodu i dowodów są docelowe.
+Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i weryfikację. Po wykonaniu zadania zapisujemy dowód w `docs/verification.md` i osobny logiczny commit, a następnie przechodzimy do kolejnego. Niezaznaczone zadania pozostają planem, chyba że wyraźnie oznaczono je jako pominięte decyzją użytkowniczki. T074–T075 nie należą do dalszego zakresu i nie są zadaniami wykonanymi.
 
 ## E14 Fundament i ochrona dziennika
 
@@ -242,11 +242,11 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ## E20 Opcjonalny webhook Canarytokens
 
-Ten etap jest dodatkowy i nie stanowi warunku zamknięcia T073. Realizujemy jedną z dopuszczonych form rozszerzenia: odbiór alertów Canarytokens. Nie dodajemy równolegle integracji Wazuh/Loki.
+**Status: pominięty decyzją użytkowniczki z 2026-11-30.** T074–T075 nie zostały wykonane i nie są planem dalszych prac. Nie blokują zamkniętego T073 ani modułu 3. Poniższe definicje zachowujemy jako opis niewybranego rozszerzenia; ich ponowne podjęcie wymaga nowej decyzji o zakresie.
 
 ### T074 Uwierzytelniony odbiornik webhooka
 
-- [ ] Przygotować bezpieczny endpoint i konfigurację odbioru alertów dostawcy.
+- [ ] **Pominięte:** przygotować bezpieczny endpoint i konfigurację odbioru alertów dostawcy.
 
 **Zakres:** najpierw sprawdzić aktualną dokumentację Canarytokens i dostępne uwierzytelnienie/payload. Następnie endpoint HTTPS bez sesji użytkownika, walidacja nadawcy, limity rozmiaru, allowlista pól, deduplikacja/replay protection, audyt i komunikat panelu. Sekrety w otoczeniu, bez ich umieszczania w logach/URL dowodów; brak połączeń pod URL z payloadu i brak ponownego wyzwalania tokenu.
 
@@ -256,7 +256,7 @@ Ten etap jest dodatkowy i nie stanowi warunku zamknięcia T073. Realizujemy jedn
 
 ### T075 Rzeczywisty odbiór webhooka
 
-- [ ] Potwierdzić przepływ Canarytokens → aplikacja → dziennik i panel ADMIN.
+- [ ] **Pominięte:** potwierdzić przepływ Canarytokens → aplikacja → dziennik i panel ADMIN.
 
 **Zakres:** skonfigurowany publiczny HTTPS, właściwy odbiorca i autoryzowana demonstracja. Powiązać prawdziwy alert z wpisem i komunikatem, sprawdzić ponowienie/deduplikację, zanonimizować dowody i uzupełnić M3-AC-15. Poprzednia zgoda na dawne alerty modułu 2 nie zastępuje zgody na nową demonstrację.
 
@@ -268,4 +268,4 @@ Ten etap jest dodatkowy i nie stanowi warunku zamknięcia T073. Realizujemy jedn
 
 Kolejność podstawowa: **T056 → T057 → T058 → T059 → T060 → T061 → T062 → T063 → T064 → T065 → T066 → T067 → T068 → T069 → T070 → T071 → T072 → T073**.
 
-Kolejność dodatkowa po podstawie: **T074 → T075**. Plan uwzględnia techniczne zależności między etapami; nie wymaga od użytkowniczki nowych kluczy dostawców do wykonania E14–E19.
+Niewybrana kolejność dodatkowa: **T074 → T075** (oba zadania pominięte). Plan uwzględnia techniczne zależności między etapami; nie wymaga od użytkowniczki nowych kluczy dostawców do wykonania E14–E19.

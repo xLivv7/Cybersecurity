@@ -1,6 +1,6 @@
 # Specyfikacja monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E19 ukończone; T056–T073 i M3-AC-01–14 odebrane; E20 opcjonalne
+Status: E14–E19 ukończone; T056–T073 i M3-AC-01–14 odebrane; E20 pominięte decyzją użytkowniczki
 Wersja: 0.1
 Data: 2026-11-30
 Wariant indywidualny: **7**
@@ -74,6 +74,8 @@ Konfiguracja E14: lokalny domyślny katalog to `.runtime/audit-integrity`, produ
 
 ## 7. Rozszerzenie opcjonalne
 
+**Decyzja 2026-11-30:** nie realizujemy webhooka. M3-EXT-01–03 i M3-AC-15 pozostają opisem niewybranego rozszerzenia, poza przyjętym zakresem. T074–T075 są pominięte, nie wykonane.
+
 **M3-EXT-01.** Przyjmować rzeczywiste alerty Canarytokens przez osobny endpoint HTTPS, bez wymogu sesji/CSRF przeglądarki, ale z uwierzytelnieniem właściwym dla dostawcy i konfiguracją po stronie operatora. Przed implementacją potwierdzić dostępne zabezpieczenia i format; nie wymyślać nieobsługiwanego podpisu.
 
 **M3-EXT-02.** Ograniczać rozmiar, czas i typ danych, walidować dozwolone pola, zapewnić deduplikację/replay protection i stały rezultat ponowienia. Brak sekretu lub niepoprawny komunikat daje odmowę bez ujawnienia tokenu. Webhook nie ma prawa zlecać połączeń pod adres z payloadu ani ponownie wyzwalać Canarytokens.
@@ -98,6 +100,6 @@ Konfiguracja E14: lokalny domyślny katalog to `.runtime/audit-integrity`, produ
 | M3-AC-12 | Reguła 3/600 s obejmuje wszystkie konteksty i izoluje użytkowników | T070 |
 | M3-AC-13 | Deduplikacja, równoległość i komunikaty panelu są potwierdzone | T069–T071 |
 | M3-AC-14 | Izolowana demonstracja, instalacja i regresja modułów 1–3 przechodzą | T072–T073 |
-| M3-AC-15 | Opcjonalny webhook ma uwierzytelnienie, deduplikację i rzeczywisty odbiór | T074–T075, opcjonalne |
+| M3-AC-15 | Opcjonalny webhook ma uwierzytelnienie, deduplikację i rzeczywisty odbiór | T074–T075, pominięte |
 
 Pole wyboru zadania można zaznaczyć dopiero po implementacji i właściwej weryfikacji. Samo sporządzenie dokumentacji nie oznacza spełnienia kryteriów. Dla T072–T073 powstanie `docs/module-3/acceptance.md` z dowodami oraz jawnym stanem opcjonalnego M3-AC-15.

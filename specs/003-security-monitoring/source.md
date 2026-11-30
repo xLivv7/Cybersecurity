@@ -1,6 +1,6 @@
 # Źródło wymagań i decyzje modułu 3
 
-Data: 2026-11-30. Status: wymagania rozpisane, E14–E18 ukończone; dalszy odbiór od E19.
+Data: 2026-11-30. Status: E14–E19 i cała podstawa modułu 3 ukończone; E20 pominięte decyzją użytkowniczki.
 
 Podstawa: załącznik „Moduł 3 – Monitorowanie i rejestrowanie zdarzeń bezpieczeństwa”, rozdziały 2–3, oraz wskazany przez użytkowniczkę numer indywidualny **7**. SHA-256 załącznika: `75ffb08d41618a6b37eb2173a4fef10bcbfc865c55ab29d83440ce2fb3300a72`.
 
@@ -34,7 +34,7 @@ Podstawa: załącznik „Moduł 3 – Monitorowanie i rejestrowanie zdarzeń bez
 5. **Nieudana zmiana hasła obejmuje formularz i bramki.** Jeden POST z prawidłowym CSRF i rozpoznanym kontekstem zmiany hasła daje najwyżej jeden wynik: sukces albo błąd. Do błędów należą walidacja pól/polityki, błędne stare hasło oraz odrzucona CAPTCHA. GET, brak sesji, CSRF 403 i awaria infrastruktury nie zwiększają tej reguły.
 6. **Sumy również dla bieżącego dnia.** Zamknięte dni pozostają zapieczętowane; po nowych wpisach aktualizujemy sumę dnia UTC. Nie wolno przeliczyć sumy zmienionych starych danych i uznać jej za nową poprawną bazę. Brak pliku, niezakończony zapis lub błąd I/O nie oznacza wyniku „nienaruszony”.
 7. **Ograniczenie mechanizmu wariantu.** SHA-256 w osobnym pliku wykrywa zmianę względem zaufanej sumy. Osoba mogąca zmienić jednocześnie bazę i sumy może obejść kontrolę. Nie deklarujemy podpisu cyfrowego ani ochrony przed administratorem systemu operacyjnego.
-8. **Rozszerzenie osobno.** Opcjonalnie wybieramy webhook Canarytokens, zgodnie z integracją z modułu 2. Wysyłka do SIEM nie jest drugim równoległym obowiązkiem. Publiczny adres HTTPS i wiarygodne uwierzytelnienie dostawcy są warunkami rzeczywistego odbioru; nie blokują ukończenia podstawy.
+8. **Pominięcie rozszerzenia.** Decyzją użytkowniczki z 2026-11-30 nie realizujemy opcjonalnego webhooka Canarytokens ani integracji SIEM. T074–T075 i M3-AC-15 są poza przyjętym zakresem. Nie oznaczamy ich jako wykonanych; podstawa E14–E19 pozostaje w całości odebrana.
 
 ## Sprawdzona dokumentacja techniczna
 

@@ -2,7 +2,7 @@
 
 Stan 2026-11-30: T072–T073 wykonane, E14–E19 i podstawowy moduł 3 odebrane.
 Lokalne kontrole oraz GitHub Actions Windows/Linux: PASS. Kryteria M3-AC-01–14: PASS.
-Zakres podstawowy to M3-AC-01–14. Opcjonalne M3-AC-15 pozostaje poza podstawą.
+Zakres podstawowy to M3-AC-01–14. Opcjonalne E20/M3-AC-15 pominięto decyzją użytkowniczki z 2026-11-30; nie stanowi zaległego zadania.
 
 ## Powtarzalna demonstracja
 
@@ -113,7 +113,7 @@ obu rzeczywistych jobów i liczniki z logów zapisano poniżej.
 | M3-AC-12 | test_password_detection: 2/3/4, otwarta granica 600 s, cztery konteksty i odrębne osoby | PASS |
 | M3-AC-13 | test_login_detection, test_password_detection: dwa procesy; test_alert_views i rzeczywiste alerty E18/E19 | PASS |
 | M3-AC-14 | test_demonstrate_audit, dowody E19 i instrukcje; lokalna instalacja/regresja i oba joby GitHub Actions PASS | PASS |
-| M3-AC-15 | Opcjonalny uwierzytelniony webhook i rzeczywisty odbiór T074–T075 | Niewykonane, poza podstawą |
+| M3-AC-15 | Opcjonalny uwierzytelniony webhook i rzeczywisty odbiór T074–T075 | Pominięte decyzją użytkowniczki, poza zakresem |
 
 ## Utrzymanie i granice ochrony
 
@@ -186,4 +186,4 @@ oraz zgodność migracji. [Dowód maszynowy](evidence/e19-ci.json) obejmuje ID/U
 SHA, wyniki poszczególnych kontroli i digest logów; surowe logi pozostają poza Git.
 Kod aplikacji, testy, zależności i workflow nie zmieniły się po tym przebiegu;
 commit T073 zapisuje wyłącznie dowody i aktualizację dokumentacji. T073, E19
-oraz M3-AC-01–14 są zamknięte. Opcjonalne E20/M3-AC-15 pozostaje niewykonane.
+oraz M3-AC-01–14 są zamknięte. Opcjonalne E20/T074–T075 i M3-AC-15 pominięto decyzją użytkowniczki; nie zostały wykonane i nie są planem dalszych prac.
