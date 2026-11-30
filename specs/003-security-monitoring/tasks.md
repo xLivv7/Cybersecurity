@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E18 w realizacji, 14/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.13
+Status: E18 w realizacji, 15/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.14
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -192,13 +192,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T070 Trzy nieudane zmiany hasła w dziesięć minut
 
-- [ ] Wdrożyć indywidualną regułę wariantu 7, 3/600 s per użytkownik.
+- [x] Wdrożyć indywidualną regułę wariantu 7, 3/600 s per użytkownik.
 
 **Zakres:** wykorzystać wspólny detektor i zdarzenia T060, łącząc standardowy formularz z INITIAL/RESET/EXPIRED dla tej samej tożsamości. Obejmować kwalifikujące błędy walidacji, polityki, starego hasła i CAPTCHA; awarie infrastruktury, CSRF, GET i brak kontekstu pozostają poza licznikiem. Każdy POST liczyć najwyżej raz.
 
 **Zależności:** T060, T069.
 **Wymagania:** M3-DET-02–04; M3-AC-12–13.
 **Gotowe, gdy:** testy 2/3/4, dokładnej granicy 600 s, czterech kontekstów, różnych użytkowników i równoległości potwierdzają regułę. Sukces po dwóch błędach nie usuwa ich z okna. Alert nie zawiera podanych wartości i nie uruchamia sam siebie.
+
+**Wykonano 2026-11-30:** wspólny detektor ma regułę 3/600 dla stabilnego ID użytkownika, łącząc full/INITIAL/RESET/EXPIRED. Kwalifikują się jawne błędy formularza, starego hasła, polityki i CAPTCHA, bez infrastruktury, braku kontekstu, GET i CSRF. 21 nowych testów PASS, z dotychczasowym audytem haseł 63 PASS: granice, realne formularze i przejścia kontekstów z sukcesem/resetem, brak sekretów, odrębne osoby, rollback oraz dwa procesy. Ruff/format i zgodność migracji PASS; brak nowej migracji. Panel i końcowa regresja pozostają w T071.
 
 ### T071 Komunikaty alertów w panelu administratora
 

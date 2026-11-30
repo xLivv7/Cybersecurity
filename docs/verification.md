@@ -678,3 +678,9 @@ Dodatkowa kontrola recovery w T068: pending ma HMAC prywatnym kluczem poza bazą
 2026-11-30. Migracje 0005–0006 dodają DetectionState/SecurityAlert, unikalność tożsamości i trwałych relacji oraz SQL protection alertów. Stała reguła 5/300 liczy wyłącznie zweryfikowane błędne poświadczenia z historii, normalizuje nieznane konta przez dotychczasowy HMAC i zachowuje okno po sukcesie. Recorder tworzy alert i stan w tej samej transakcji; checkpoint obejmuje zdarzenie źródłowe, alert i blokady. Model operacyjny jest poza retencją modułu 2.
 
 **25 nowych testów PASS**: 4/5/6 prób, otwarta granica 300 sekund, sukces, rearm, oddzielne konta, przyszły czas/północ UTC, restart, dwa procesy, idempotencja, rzeczywiste limity 2/5/8, rollback i ochrona SQL/ORM. Wspólny zestaw istniejącego logowania/listy 48 PASS. Ruff, format 192 plików, Django check i migracje dry-run PASS. Lokalnej bazy jeszcze nie aktualizowano; konfiguracja i nowe modele zostaną zastosowane po odbiorze E18. Instrukcja: docs/module-3/detection.md.
+
+## T070 Detekcja nieudanych zmian hasła
+
+2026-11-30. Wspólny detektor realizuje wariant 7: 3/600 s po stabilnym ID użytkownika, łącząc full/INITIAL/RESET/EXPIRED. Jawna allowlista powodów wyklucza infrastrukturę i konflikt; wymaga znanego aktora działającego na swoim koncie. Nie liczy osobno zdarzenia CAPTCHA dla tego samego POST. Sukces i reset nie czyszczą historii. Nowa reguła nie wymaga migracji ani ustawienia progu w panelu.
+
+**21 nowych testów PASS; wspólny zestaw 63 PASS.** Granice 2/3/4 i 600 s, cztery rzeczywiste formularze, przejścia kontekstów jednego konta z udanymi zmianami/resetem, osobne osoby, wyłączenie GET/CSRF/niedostępności, brak haseł/hashów/tokenów, rollback oraz równoległość dwóch procesów. Ruff, format 194 plików i migracje dry-run PASS. Demonstracja panelu oraz pełna regresja pozostają w T071.

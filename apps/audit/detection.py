@@ -5,8 +5,17 @@ from datetime import UTC, timedelta
 from django.db import connection
 from django.db.models import Min
 
-from .catalog import Action, ActorKind, Reason, Result
+from .catalog import Action, ActorKind, Reason, Result, Scope
 from .models import AuditEvent, DetectionRule, DetectionState, SecurityAlert
+
+PASSWORD_REASONS = (
+    Reason.FORM_INVALID,
+    Reason.OLD_SECRET_INVALID,
+    Reason.POLICY_REJECTED,
+    Reason.CAPTCHA_INVALID,
+    Reason.VALIDATION_REJECTED,
+)
+PASSWORD_SCOPES = (Scope.FULL, Scope.INITIAL, Scope.RESET, Scope.EXPIRED)
 
 
 def rule_for(event):
@@ -26,6 +35,30 @@ def rule_for(event):
                 "result": Result.FAILURE,
                 "reason": Reason.INVALID_CREDENTIALS,
                 "identity_key": event.identity_key,
+            },
+        )
+    if (
+        event.action == Action.PASSWORD_CHANGE
+        and event.result == Result.FAILURE
+        and event.reason in PASSWORD_REASONS
+        and event.scope in PASSWORD_SCOPES
+        and event.actor_kind == ActorKind.USER
+        and event.target_id is not None
+        and event.actor_id == event.target_id
+    ):
+        return (
+            DetectionRule.PASSWORD_FAILURES,
+            3,
+            600,
+            f"user:{event.target_id}",
+            {
+                "action": Action.PASSWORD_CHANGE,
+                "result": Result.FAILURE,
+                "reason__in": PASSWORD_REASONS,
+                "scope__in": PASSWORD_SCOPES,
+                "actor_kind": ActorKind.USER,
+                "actor_id": event.target_id,
+                "target_id": event.target_id,
             },
         )
     return None
