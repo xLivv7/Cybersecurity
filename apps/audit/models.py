@@ -179,3 +179,117 @@ class AuditCheckpoint(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(id=1), name="audit_single_checkpoint")
         ]
+
+
+class DetectionRule(models.TextChoices):
+    LOGIN_FAILURES = "login_failures", "Błędne logowania"
+    PASSWORD_FAILURES = "password_failures", "Nieudane zmiany hasła"
+
+
+class DetectionState(models.Model):
+    """Mutable per-rule/identity state, serialized by the outer SQLite lock."""
+
+    rule = models.CharField(max_length=32, choices=DetectionRule.choices)
+    subject_key = models.CharField(max_length=72)
+    active = models.BooleanField(default=False)
+    last_event_id = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["rule", "subject_key"], name="audit_detection_subject"
+            ),
+            models.CheckConstraint(
+                condition=Q(rule__in=DetectionRule.values), name="audit_detection_rule"
+            ),
+        ]
+
+
+class SecurityAlert(models.Model):
+    """Immutable link between a threshold event and its audited notification."""
+
+    rule = models.CharField(max_length=32, choices=DetectionRule.choices)
+    source_event = models.OneToOneField(
+        AuditEvent, on_delete=models.PROTECT, related_name="triggered_alert"
+    )
+    audit_event = models.OneToOneField(
+        AuditEvent, on_delete=models.PROTECT, related_name="security_alert"
+    )
+    count = models.PositiveIntegerField()
+    window_seconds = models.PositiveSmallIntegerField()
+    first_at = models.DateTimeField()
+    last_at = models.DateTimeField()
+    objects = AuditQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-last_at", "-id"]
+        base_manager_name = "objects"
+        default_manager_name = "objects"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(
+                    rule=DetectionRule.LOGIN_FAILURES, count__gte=5, window_seconds=300
+                )
+                | Q(
+                    rule=DetectionRule.PASSWORD_FAILURES,
+                    count__gte=3,
+                    window_seconds=600,
+                ),
+                name="audit_alert_rule_threshold",
+            ),
+            models.CheckConstraint(
+                condition=Q(first_at__lte=models.F("last_at")),
+                name="audit_alert_window",
+            ),
+            models.CheckConstraint(
+                condition=Q(source_event_id__lt=models.F("audit_event_id")),
+                name="audit_alert_after_source",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if (
+            not self.first_at
+            or not self.last_at
+            or timezone.is_naive(self.first_at)
+            or timezone.is_naive(self.last_at)
+        ):
+            raise ValidationError("Nieprawidłowy czas alertu.")
+        source, audit = self.source_event, self.audit_event
+        expected = {
+            "rule": self.rule,
+            "count": self.count,
+            "window_seconds": self.window_seconds,
+            "first_at": self.first_at.astimezone(UTC).isoformat(),
+            "last_at": self.last_at.astimezone(UTC).isoformat(),
+            "source_event_id": source.pk,
+        }
+        if (
+            audit.action != Action.ALERT
+            or audit.result != Result.SUCCESS
+            or audit.reason != Reason.THRESHOLD
+            or audit.metadata != expected
+            or source.result != Result.FAILURE
+            or self.last_at != source.occurred_at
+        ):
+            raise ValidationError("Nieprawidłowe powiązanie alertu.")
+
+    def save(self, *args, **kwargs):
+        if (
+            self.pk is not None
+            or not self._state.adding
+            or kwargs.get("force_update")
+            or kwargs.get("update_fields") is not None
+        ):
+            raise ImmutableAuditError()
+        self.full_clean()
+        from .checkpoints import require_writable
+
+        with transaction.atomic():
+            require_writable()
+            kwargs["force_insert"] = True
+            return super().save(*args, **kwargs)
+
+    def delete(self, using=None, keep_parents=False):
+        raise ImmutableAuditError()

@@ -26,6 +26,7 @@ def audit_test_database_cleanup():
     """
     original = DatabaseOperations.sql_flush
     protection = import_module("apps.audit.migrations.0003_append_only")
+    alert_protection = import_module("apps.audit.migrations.0006_alert_protection")
 
     def sql_flush(self, style, tables, *, reset_sequences=False, allow_cascade=False):
         statements = original(
@@ -40,9 +41,13 @@ def audit_test_database_cleanup():
         return [
             "DROP TRIGGER IF EXISTS audit_no_update;",
             "DROP TRIGGER IF EXISTS audit_no_delete;",
+            "DROP TRIGGER IF EXISTS alert_no_update;",
+            "DROP TRIGGER IF EXISTS alert_no_delete;",
             *statements,
             protection.UPDATE_TRIGGER,
             protection.DELETE_TRIGGER,
+            alert_protection.UPDATE_TRIGGER,
+            alert_protection.DELETE_TRIGGER,
         ]
 
     with pytest.MonkeyPatch.context() as patch:

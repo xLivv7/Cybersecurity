@@ -672,3 +672,9 @@ Lokalnie wykonano spójny backup SQLite, migrację audit.0004 oraz porównanie h
 T066–T068 zamykają E17. Następne T069/E18; końcowy odbiór modułu pozostaje w E19.
 
 Dodatkowa kontrola recovery w T068: pending ma HMAC prywatnym kluczem poza bazą, powiązanie ze starym manifestem i znanymi publikacjami. Odrzucane są podrobienie w samej SQLite, replay starego prawidłowego pending względem nowszych plików i brak klucza. Testy potwierdzają również recovery pierwszego bootstrapu oraz kontrolę i odtworzenie po częściowej publikacji. Klucz powstał lokalnie po sprawdzeniu bazy i istniejących plików; wykonano ponowną kontrolę intact i spójną prywatną kopię całego katalogu wraz z kluczem.
+
+## T069 Detekcja błędnych logowań
+
+2026-11-30. Migracje 0005–0006 dodają DetectionState/SecurityAlert, unikalność tożsamości i trwałych relacji oraz SQL protection alertów. Stała reguła 5/300 liczy wyłącznie zweryfikowane błędne poświadczenia z historii, normalizuje nieznane konta przez dotychczasowy HMAC i zachowuje okno po sukcesie. Recorder tworzy alert i stan w tej samej transakcji; checkpoint obejmuje zdarzenie źródłowe, alert i blokady. Model operacyjny jest poza retencją modułu 2.
+
+**25 nowych testów PASS**: 4/5/6 prób, otwarta granica 300 sekund, sukces, rearm, oddzielne konta, przyszły czas/północ UTC, restart, dwa procesy, idempotencja, rzeczywiste limity 2/5/8, rollback i ochrona SQL/ORM. Wspólny zestaw istniejącego logowania/listy 48 PASS. Ruff, format 192 plików, Django check i migracje dry-run PASS. Lokalnej bazy jeszcze nie aktualizowano; konfiguracja i nowe modele zostaną zastosowane po odbiorze E18. Instrukcja: docs/module-3/detection.md.

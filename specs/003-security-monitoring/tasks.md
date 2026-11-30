@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E17 ukończone, 13/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.12
+Status: E18 w realizacji, 14/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.13
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -180,13 +180,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T069 Pięć błędnych logowań w pięć minut
 
-- [ ] Wdrożyć wspólną regułę 5/300 s i trwałą deduplikację alertów.
+- [x] Wdrożyć wspólną regułę 5/300 s i trwałą deduplikację alertów.
 
 **Zakres:** modele alertu/stanu, okno `(t − 300 s, t]`, normalizacja/HMAC konta, zapis alertu i zdarzenia w tej samej transakcji. Ponowne uzbrojenie po spadku liczby wcześniejszych prób poniżej progu, bez resetu historii po sukcesie. Nie liczyć bramek CAPTCHA/honeypotu i odmów podczas blokady jako błędnych poświadczeń.
 
 **Zależności:** T059, T067–T068.
 **Wymagania:** M3-DET-01, M3-DET-03–04; M3-AC-11, M3-AC-13.
 **Gotowe, gdy:** testy 4/5/6 prób, dokładnej granicy 300 s, różnych kont, restartu i równoległości potwierdzają jeden alert na serię. Zmiana progu blokady nie zmienia progu reguły; przy domyślnym limicie piąta próba daje blokadę i alert bez utraty zdarzeń/sumy.
+
+**Wykonano 2026-11-30:** DetectionState, SecurityAlert i migracje 0005–0006, ochrona trwałych powiązań także triggerami SQL. Recorder uruchamia stałą regułę 5/300 w transakcji źródła; alert i checkpoint obejmują wszystkie wpisy. Sukces nie czyści historii, bramki nie liczą się jako błędne hasło. 25 nowych testów PASS (granice, normalizacja, restart, rollback, rzeczywiste logowanie i dwa procesy); 48 testów logowania/listy PASS. Ruff/format, Django check i zgodność migracji PASS. Reguła hasła pozostaje w T070, panel w T071.
 
 ### T070 Trzy nieudane zmiany hasła w dziesięć minut
 

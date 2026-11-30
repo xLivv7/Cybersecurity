@@ -18,9 +18,17 @@ def ensure_schema(connection):
         "audit_no_delete": protection.DELETE_TRIGGER,
         "audit_no_replace": protection.INSERT_TRIGGER,
     }
+    alert_protection = import_module("apps.audit.migrations.0006_alert_protection")
+    expected.update(
+        {
+            "alert_no_update": alert_protection.UPDATE_TRIGGER,
+            "alert_no_delete": alert_protection.DELETE_TRIGGER,
+            "alert_no_replace": alert_protection.INSERT_TRIGGER,
+        }
+    )
     with connection.cursor() as cursor:
         cursor.execute(
-            "SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'audit_auditevent'"
+            "SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name IN ('audit_auditevent','audit_securityalert')"
         )
         present = dict(cursor.fetchall())
     if any(

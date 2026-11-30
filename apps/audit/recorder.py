@@ -139,6 +139,9 @@ def record_event(context, action, result, reason, *, metadata=None):
 
             require_writable()
             event.save(force_insert=True)
+            from .detection import evaluate
+
+            evaluate(event)
     except AuditUnavailable:
         raise
     except ValidationError:
