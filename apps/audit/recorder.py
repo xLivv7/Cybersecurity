@@ -131,7 +131,12 @@ def record_event(context, action, result, reason, *, metadata=None):
         # A savepoint lets callers handle a storage failure without a broken transaction.
         with transaction.atomic():
             ensure_schema(connections["default"])
+            from .checkpoints import require_writable
+
+            require_writable()
             event.save(force_insert=True)
+    except AuditUnavailable:
+        raise
     except ValidationError:
         raise invalid_payload() from None
     except DatabaseError:
@@ -154,7 +159,7 @@ def audited_operation(
     """Rollback a rejected operation, then retain one safe failure event.
 
     Callers must handle an expected ValidationError outside their domain savepoint.
-    E17 will extend the outer transaction boundary with checkpoint coordination.
+    The SQLite backend coordinates the outer commit with durable checkpoints.
     """
     try:
         with transaction.atomic():

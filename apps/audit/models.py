@@ -4,7 +4,7 @@ from datetime import UTC
 
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -52,7 +52,11 @@ class AuditQuerySet(models.QuerySet):
             if obj.pk is not None or not obj._state.adding:
                 raise ImmutableAuditError()
             obj.full_clean()
-        return super().bulk_create(objs, batch_size=batch_size)
+        from .checkpoints import require_writable
+
+        with transaction.atomic():
+            require_writable()
+            return super().bulk_create(objs, batch_size=batch_size)
 
 
 class AuditEvent(models.Model):
@@ -154,7 +158,24 @@ class AuditEvent(models.Model):
             raise ImmutableAuditError()
         self.full_clean()
         kwargs["force_insert"] = True
-        return super().save(*args, **kwargs)
+        from .checkpoints import require_writable
+
+        with transaction.atomic():
+            require_writable()
+            return super().save(*args, **kwargs)
 
     def delete(self, using=None, keep_parents=False):
         raise ImmutableAuditError()
+
+
+class AuditCheckpoint(models.Model):
+    """Operational recovery state, never part of immutable event content."""
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    confirmed = models.JSONField(default=dict)
+    pending = models.JSONField(null=True, default=None)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(id=1), name="audit_single_checkpoint")
+        ]

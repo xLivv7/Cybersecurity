@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E17 w realizacji, 11/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.10
+Status: E17 w realizacji, 12/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.11
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -154,13 +154,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T067 Trwałe checkpointy i odtworzenie po awarii
 
-- [ ] Połączyć dopisywanie z bezpieczną aktualizacją plików bez ukrywania ingerencji.
+- [x] Połączyć dopisywanie z bezpieczną aktualizacją plików bez ukrywania ingerencji.
 
 **Zakres:** blokada między procesami, stała kolejność blokad, kontrola chronionego prefiksu, atomowa publikacja sum/inwentarza, trwały pending i jawna komenda recovery. Objąć zapisem wszystkie zdarzenia jednej transakcji, także późniejsze alerty. Nie przeliczać zaufanej sumy po rozbieżności; nierozstrzygnięta awaria nie daje PASS. Uzupełnić instrukcję pierwszej inicjalizacji i kopii bazy wraz z sumami.
 
 **Zależności:** T066.
 **Wymagania:** M3-INT-02, M3-INT-04–05, M3-PROT-02–04; M3-AC-08–09.
 **Gotowe, gdy:** dwa procesy nie gubią checkpointów, rollback nie publikuje sumy, a testy awarii przed/po commit i rename zostawiają rozpoznawalny stan. Recovery zatwierdza wyłącznie dokładnie oczekiwany snapshot; nowy legalny wpis nie maskuje wcześniejszej ingerencji.
+
+**Wykonano 2026-11-30:** AuditCheckpoint/pending, migracja 0004 i obowiązkowy backend SQLite koordynują blokadę plikową przed zewnętrzną transakcją oraz publikację po commit. Komendy jawnej inicjalizacji i dokładnego recovery, bez resetu po rozbieżności. 13 testów commit/rollback, dwóch procesów, nagłych awarii i odmowy maskowania ingerencji PASS. Instrukcja: `docs/module-3/integrity.md`.
 
 ### T068 Weryfikacja całego dziennika dla ADMIN
 

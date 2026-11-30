@@ -16,7 +16,7 @@ def validate_runtime():
         )
     if settings.USE_TZ is not True:
         raise ImproperlyConfigured("Audyt wymaga USE_TZ=True.")
-    if settings.DATABASES["default"]["ENGINE"] != "django.db.backends.sqlite3":
+    if settings.DATABASES["default"]["ENGINE"] != "apps.audit.db":
         raise ImproperlyConfigured("Obecna ochrona dziennika wymaga SQLite.")
     if settings.DATABASE_ROUTERS:
         raise ImproperlyConfigured(

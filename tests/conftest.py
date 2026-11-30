@@ -10,10 +10,11 @@ from uuid import uuid4
 import pytest
 from django.core.management import call_command
 from django.db import connections
-from django.db.backends.sqlite3.base import DatabaseWrapper
 from django.db.backends.sqlite3.operations import DatabaseOperations
 from django.test import Client
 from django.utils import timezone
+
+from apps.audit.db.base import DatabaseWrapper
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -144,7 +145,7 @@ def admin(admin_factory):
 
 
 @pytest.fixture
-def file_database(transactional_db, tmp_path):
+def file_database(transactional_db, tmp_path, settings):
     """Keep pytest's original in-memory wrapper open and restore it afterwards."""
     original_connection = connections["default"]
     original_config = connections.databases["default"]
@@ -156,8 +157,34 @@ def file_database(transactional_db, tmp_path):
     connections["default"] = file_connection
     try:
         call_command("migrate", verbosity=0, interactive=False)
-        yield configuration["NAME"]
+        from apps.audit.checkpoints import initialize
+
+        previous_directory = settings.AUDIT_INTEGRITY_DIR
+        settings.AUDIT_INTEGRITY_DIR = tmp_path / "file-audit"
+        initialize()
+        try:
+            yield configuration["NAME"]
+        finally:
+            settings.AUDIT_INTEGRITY_DIR = previous_directory
     finally:
         file_connection.close()
         connections["default"] = original_connection
         connections.databases["default"] = original_config
+
+
+@pytest.fixture(autouse=True)
+def isolated_audit_checkpoints(db, settings, tmp_path):
+    """Explicitly bootstrap only disposable test data; never the local baseline."""
+    from apps.audit.checkpoints import publish
+    from apps.audit.integrity import daily_manifest
+    from apps.audit.models import AuditCheckpoint
+
+    settings.AUDIT_INTEGRITY_DIR = tmp_path / "audit-integrity"
+    settings.AUDIT_INTEGRITY_DIR.mkdir()
+    manifest = daily_manifest()
+    AuditCheckpoint.objects.update_or_create(
+        pk=1, defaults={"confirmed": manifest, "pending": None}
+    )
+    publish(manifest)
+    connections["default"].audit_baseline = None
+    yield

@@ -651,3 +651,9 @@ Zestaw listy/eksportu: **64 PASS**. Pełna regresja: **701 pytest PASS w 117,74 
 ## T066 Kanonizacja dziennych SHA-256
 
 2026-11-30. Wersja 1 obejmuje wszystkie 15 pól AuditEvent, JSON UTF-8 z sortowaniem kluczy i bez NaN, UTC z mikrosekundami oraz ramkę 8-bajtowej długości. Każdy dzień ma count/last_id/SHA-256, inwentarz zachowuje zbiór dni. Brak automatycznej inicjalizacji plików. **19 testów PASS**, literalny niezależny wektor bajtów/digest, każda kolumna, Unicode/null, kolejność metadanych i granice UTC. Trwała publikacja należy do T067.
+
+## T067 Trwałe checkpointy i recovery
+
+2026-11-30. Dodano operacyjny AuditCheckpoint (migracja 0004), obowiązkowy backend SQLite z blokadą między procesami przed BEGIN, walidację chronionego prefiksu oraz publikację wszystkich zdarzeń zewnętrznej transakcji. Pending powstaje przed commit, pliki i inwentarz po nim, a potwierdzenie jest ostatnią instrukcją. Jawne init/recover nie przyjmują automatycznie dowolnej historii. Szczegóły i ograniczenia: docs/module-3/integrity.md.
+
+**13 testów rzeczywistych transakcji i procesów PASS**: rollback, awaria przed commit, po commit, po podmianie dnia i inwentarza, nagłe zakończenie trzech procesów, równoległy zapis dwóch procesów, brak pliku, ingerencja w chroniony prefiks, odmowa ponownej inicjalizacji i dokładne recovery. Wspólny zestaw audytu, komend i wcześniejszej współbieżności: **307 PASS** przed dodaniem tych 13 testów. Ruff i format PASS. Baza użytkowniczki na tym kroku nie była zmieniana. Panel weryfikacji i pełna regresja pozostają w T068.

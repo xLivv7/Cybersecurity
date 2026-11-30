@@ -60,7 +60,7 @@ TEMPLATES = [
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
+        "ENGINE": "apps.audit.db",
         "NAME": BASE_DIR / "db.sqlite3",
         "ATOMIC_REQUESTS": False,
         "OPTIONS": {
