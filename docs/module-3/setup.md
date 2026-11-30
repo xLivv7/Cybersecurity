@@ -1,6 +1,6 @@
 # Konfiguracja dziennika bezpieczeństwa
 
-Stan: E14–E15, moduł 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe; logowanie, sesje, hasła, administracja i odmowy dostępu zapisują zdarzenia. [Katalog zdarzeń](events.md) wskazuje źródła i testy. Przeglądarka powstaje w E16, dzienne sumy SHA-256 w E17, detekcja i komunikaty w E18. Obecny etap nie potwierdza jeszcze integralności kryptograficznej.
+Stan: E14–E16, moduł 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe; logowanie, sesje, hasła, administracja i odmowy dostępu zapisują zdarzenia. [Katalog zdarzeń](events.md) wskazuje źródła i testy. Pełna sesja ADMIN udostępnia „Dziennik” pod `/management/audit/`: listę, filtry i eksport CSV. [Instrukcja przeglądania i eksportu](journal.md), [odbiór interfejsu](ui-acceptance.md). Dzienne sumy SHA-256 należą do E17, detekcja i komunikaty do E18. Obecny etap nie potwierdza jeszcze integralności kryptograficznej.
 
 ## Aktualizacja lokalnej instalacji
 

@@ -1,6 +1,6 @@
 # Katalog zdarzeń i pokrycie audytu
 
-Stan: E15, wariant 7. Zdarzenia źródłowe z poniższej pierwszej tabeli są podłączone do aplikacji. Dziennik jest osobną tabelą `audit_auditevent`; nie jest czyszczony razem z incydentami modułu 2. Przeglądanie i eksport przez panel pozostają zakresem E16.
+Stan: E16, wariant 7. Wszystkie 26 kodów z pierwszej tabeli jest podłączonych do aplikacji. Dziennik jest osobną tabelą `audit_auditevent`; nie jest czyszczony razem z incydentami modułu 2. Przeglądanie i eksport przez panel ADMIN zapisują również własne wyniki.
 
 ## Zdarzenia wdrożone
 
@@ -32,6 +32,8 @@ Stan: E15, wariant 7. Zdarzenia źródłowe z poniższej pierwszej tabeli są po
 | `admin_initialized` | `apps/accounts/management/commands/init_admin.py` | Inicjalizacja lub odmowa; operator systemowy z IP null/local | `tests/audit/test_administration.py`, `tests/accounts/test_management.py` |
 | `admin_recovered` | `apps/accounts/management/commands/recover_admin.py` | Odzyskanie ADMIN wraz z transakcyjnym wydaniem poświadczenia albo odmowa | `tests/audit/test_administration.py`, `tests/accounts/test_management.py` |
 | `canary_registered` | `apps/security/management/commands/register_canary.py` | Rezerwacja lub odmowa; w audycie wyłącznie HMAC nazwy pułapki | `tests/audit/test_administration.py`, `tests/security/test_canaries.py` |
+| `journal_viewed` | `apps/audit/views.py` | Odczyt albo błąd filtrów; sukces po wybraniu snapshotu, bez podpisanego tokenu w metadanych | `tests/audit/test_journal.py`, `tests/audit/test_journal_regression.py` |
+| `journal_exported` | `apps/audit/views.py` | Sukces przed wydaniem CSV lub bezpieczna odmowa; własny wpis poza snapshotem | `tests/audit/test_export.py`, `tests/audit/test_journal_regression.py` |
 
 Lokalne `seed_demo` korzysta z tych samych serwisów tworzenia i resetowania kont, więc ich zmiany również przechodzą przez recorder. Samo `check_audit` kontroluje schemat i triggery, nie czyta treści dziennika ani nie potwierdza kryptograficznej integralności.
 
@@ -39,8 +41,6 @@ Lokalne `seed_demo` korzysta z tych samych serwisów tworzenia i resetowania kon
 
 | Kod | Etap | Stan |
 |---|---|---|
-| `journal_viewed` | E16/T063 | Dopisanie po wybraniu snapshotu listy; jeszcze niewdrożone |
-| `journal_exported` | E16/T064 | Dopisanie przed wydaniem eksportu; jeszcze niewdrożone |
 | `integrity_checked` | E17/T068 | Wynik pełnej kontroli dziennych sum; jeszcze niewdrożone |
 | `alert` | E18/T069–T071 | Przekroczenie progu i komunikat ADMIN; jeszcze niewdrożone |
 
@@ -50,7 +50,7 @@ Samo istnienie kodu w modelu nie oznacza ukończenia funkcji. Pełny odbiór mod
 
 Wpis rozróżnia aktora od celu. Uwierzytelniony aktor ma stabilny identyfikator i minimalną etykietę loginu; nieudana próba logowania ma aktora anonimowego i ewentualnie rozpoznany cel. Nieistniejące nazwy nie trafiają do etykiet. Operator jest systemowy; IP pochodzi wyłącznie z kanonicznego `REMOTE_ADDR`, bez zaufania do proxy. Daty są UTC, a scope opisuje pełny albo ograniczony kontekst, bez klucza sesji.
 
-Opis generuje zamknięty katalog akcji/powodów. Żaden wpis nie pobiera całego formularza, tekstu wyjątku, URL, parametrów query, treści dokumentu, nazwiska, hasła, hasha hasła, cookie ani tokenu dostawcy. Zmiany ról i ustawień przyjmują wartości z jawnej listy; etykiety są oczyszczane ze znaków sterujących. HTML pozostaje zwykłym tekstem przeznaczonym do escaping w przyszłej przeglądarce.
+Opis generuje zamknięty katalog akcji/powodów. Żaden wpis nie pobiera całego formularza, tekstu wyjątku, URL, parametrów query, treści dokumentu, nazwiska, hasła, hasha hasła, cookie ani tokenu dostawcy. Zmiany ról i ustawień przyjmują wartości z jawnej listy; etykiety są oczyszczane ze znaków sterujących. HTML jest escapowany w przeglądarce, a eksport ponownie sprawdza metadane i neutralizuje formuły CSV.
 
 Odmowa dostępu przechowuje wyłącznie kod zasobu, operacji i opcjonalny liczbowy identyfikator. Nieznany tekst operacji jest zastępowany stałym kodem `access`. Odmowa z serwisu oznacza wyjątek jako zarejestrowany, więc middleware nie dopisuje jej ponownie. Odmowa dekoratora lub ograniczonego kontekstu również daje najwyżej jeden wpis danej prośby.
 

@@ -1,6 +1,6 @@
 # Plan techniczny monitorowania zdarzeń bezpieczeństwa
 
-Status: E16 w realizacji; T063–T064 ukończone, następne T065
+Status: E14–E16 ukończone; następne T066/E17
 Wersja: 0.1
 Data: 2026-11-30
 Wariant: 7
@@ -137,3 +137,9 @@ T059–T062 ukończono 2026-11-30. Logowanie, bramki, blokady, pułapka i cykl s
 Odmowy HTTP oraz serwisów dokumentów mają ograniczone metadane i oznaczenie zapobiegające powieleniu przez middleware. Nie zmieniono ról, odpowiedzi 403/404 ani zasad dostępu. CAPTCHA zachowuje bool API i odróżnia wewnętrznie błąd tokenu od niedostępności sieci/dostawcy/konfiguracji. [Katalog zdarzeń](../../docs/module-3/events.md) wskazuje 24 aktywne kody i jawnie oddziela cztery przyszłe: odczyt, eksport, weryfikację kryptograficzną i alerty.
 
 Pełna regresja: **637 Python i 8 JavaScript PASS**; Ruff, formatowanie, Django check i zgodność migracji PASS. Nie dodano migracji ani zależności. Zdalnego CI/push nie uruchamiano; testy korzystały z izolowanych baz i kontrolowanego transportu CAPTCHA. Dalsza realizacja zaczyna się od T063, bez deklarowania gotowości przeglądarki, sum SHA-256 lub detekcji.
+
+## Realizacja E16
+
+T063–T065 ukończono 2026-11-30. ADMIN ma listę z filtrami, podpisanym zakresem, paginacją i eksportem CSV do 10 000 rekordów. Obie operacje używają wspólnego selektora i ponownej kontroli wersji konta w transakcji. Odczyt oraz eksport mają własny audyt poza wybranym snapshotem. Niepoprawne metadane nie są ujawniane, HTML podlega escapingowi, CSV neutralizuje formuły, a błędy odczytu i CSRF zachowują prywatne odpowiedzi bez cache.
+
+Pełna regresja: **701 Python i 8 JavaScript PASS**; Ruff, format 172 plików, Django check i zgodność migracji PASS. Rzeczywista przeglądarka na syntetycznej bazie potwierdziła strony 50/17, łączne filtry, zgodność pobranego CSV, klawiaturę, walidację i widok telefonu. [Protokół interfejsu](../../docs/module-3/ui-acceptance.md) rozróżnia tę kontrolę od odbioru dostawcy CAPTCHA. Brak nowych migracji i zależności; nie zmieniano rzeczywistych kont ani nie wysyłano alertów. Następne T066/E17 dotyczy dziennych sum SHA-256, potem E18 detekcji.

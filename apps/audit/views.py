@@ -1,10 +1,12 @@
 """Full-session ADMIN audit views; reading the journal is itself audited."""
 
+import logging
+from functools import wraps
 from urllib.parse import urlencode
 
 from django.core.exceptions import ValidationError
 from django.core.paginator import InvalidPage, Paginator
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.cache import add_never_cache_headers
@@ -18,6 +20,20 @@ from .forms import AuditFilterForm
 from .presentation import metadata_text
 from .recorder import AuditUnavailable, record_event, request_context
 from .selectors import PAGE_SIZE, select_audit
+
+logger = logging.getLogger(__name__)
+
+
+def storage_errors(view):
+    @wraps(view)
+    def guarded(request, *args, **kwargs):
+        try:
+            return view(request, *args, **kwargs)
+        except DatabaseError:
+            logger.error("audit_read_failed")
+            raise AuditUnavailable() from None
+
+    return guarded
 
 
 def audit_context(request):
@@ -61,6 +77,7 @@ def list_page(request, form, *, selection=None, page=None, rows=None, status=200
 
 @administrator_required
 @require_GET
+@storage_errors
 def journal_list(request):
     form = AuditFilterForm(request.GET)
     if not form.is_valid():
@@ -107,6 +124,7 @@ def journal_list(request):
 
 @administrator_required
 @require_POST
+@storage_errors
 def journal_export(request):
     form = AuditFilterForm(request.POST)
     if form.is_valid() and not form.cleaned_data["snapshot"]:

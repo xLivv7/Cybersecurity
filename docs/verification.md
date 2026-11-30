@@ -639,3 +639,11 @@ Wybranie i materializacja strony oraz `journal_viewed` mają wspólną transakcj
 CSV ma UTF-8/BOM, średnik, cytowanie każdej komórki, stałe 16 kolumn i czasy UTC ISO 8601 z mikrosekundami. Wartości ryzykowne dla arkusza dostają widoczny prefiks `Tekst: `, także dla inicjatorów pełnej szerokości i maskujących białych znaków/cudzysłowów. Znaki sterujące w danych są zamieniane na spacje; poprawne separatory/cudzysłowy i polskie znaki zachowują wartość komórki. Niepoprawne metadane nie są ujawniane. Instrukcja i kolumny: `docs/module-3/journal.md`.
 
 **27 nowych testów eksportu PASS; z listą 53 PASS.** Sprawdzono rzeczywistą granicę 10 000/10 001, zgodność ID/snapshotu, eksport wszystkich stron, POST/CSRF, inne role, awarię audytu, formuły ASCII/Unicode i cytowanie. Ruff PASS. Odbiór pobrania w przeglądarce oraz pełna regresja pozostają w T065.
+
+## T065 Odbiór interfejsu i zakończenie E16
+
+2026-11-30. Dodano 11 testów łączących wszystkie filtry i granice UTC z eksportem, wszystkie ograniczone konteksty ADMIN, wygaśnięcie podpisu, zmianę wersji konta po budowie formularza, escaping HTML i niepoprawne metadane. Awaria bazy podczas budowy/odczytu listy lub eksportu daje ogólne 503 bez danych SQL. Odmowa CSRF na chronionym widoku ma również prywatne no-store, nawet gdy wcześniejszy middleware przerwał obsługę.
+
+W rzeczywistej przeglądarce, na osobnej syntetycznej bazie i sesji, sprawdzono paginację 50/17, sześć filtrów razem, puste wyniki, walidację dat, szczegóły wpisu, Tab/Enter oraz własne przewijanie tabeli na 390 px. Pobrany przyciskiem CSV dla snapshotu #69 zawiera cztery oczekiwane ID i 16 kolumn UTF-8/BOM. Wpis eksportu #71 potwierdza count 4 i pozostaje poza tym zakresem. Protokół i zrzuty: `docs/module-3/ui-acceptance.md`, `docs/module-3/evidence/e16-*`. Transport CAPTCHA był kontrolowany, nie deklarujemy nowego odbioru dostawcy.
+
+Zestaw listy/eksportu: **64 PASS**. Pełna regresja: **701 pytest PASS w 117,74 s; 8 JavaScript PASS**. Ruff, format 172 plików, Django check i zgodność migracji PASS. Nie dodano migracji ani zależności; rzeczywistych kont i polityki nie zmieniano, alertów nie wysyłano. Zdalnego CI/push nie uruchamiano. T063–T065 zamykają E16, następne T066/E17.

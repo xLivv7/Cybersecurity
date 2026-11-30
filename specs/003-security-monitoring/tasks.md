@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E16 w realizacji, 9/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.8
+Status: E14–E16 ukończone, 10/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.9
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -128,13 +128,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T065 Regresja uprawnień i bezpieczeństwa interfejsu
 
-- [ ] Zweryfikować listę i eksport przez rzeczywiste żądania HTTP oraz przeglądarkę.
+- [x] Zweryfikować listę i eksport przez rzeczywiste żądania HTTP oraz przeglądarkę.
 
 **Zakres:** role i konteksty, bezpośrednie URL, puste/błędne filtry, actor versus target, północ UTC, paginacja, limit eksportu, injection HTML/CSV/CRLF. Kontrola klawiatury, opisów filtrów, wyników pustych i ukrycia nawigacji dla innych ról. Powiązanie odmów z audytem.
 
 **Zależności:** T063–T064.
 **Wymagania:** M3-LOG-04–05, M3-VIEW-01–04; M3-AC-03, M3-AC-06–07, M3-AC-10.
 **Gotowe, gdy:** testy sprawdzają treść i skutki w dzienniku, a ręczny odbiór pokazuje poprawny filtr, listę i pobrany plik na danych syntetycznych. Dowody nie zawierają danych użytkowniczki ani sekretów.
+
+**Wykonano 2026-11-30:** 11 dodatkowych testów regresji; wspólny zestaw listy/eksportu 64 PASS. Pełny pytest 701 PASS, JavaScript 8 PASS, Ruff/format, Django check i zgodność migracji PASS. Rzeczywista przeglądarka na odrębnej bazie potwierdziła strony 50/17, wszystkie filtry, pusty wynik, walidację dat, klawiaturę i widoki 1280/390 px. Pobrany CSV zawiera dokładnie cztery oczekiwane ID, a wpis eksportu pozostaje poza snapshotem. Awaria odczytu daje ogólne 503, także odmowa CSRF ma prywatne no-store. Dowody: `docs/module-3/ui-acceptance.md` i `docs/module-3/evidence/e16-*`. T063–T065 zamykają E16; następne T066/E17.
 
 ## E17 Dzienne SHA-256 i weryfikacja integralności
 

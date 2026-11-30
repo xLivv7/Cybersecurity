@@ -116,12 +116,18 @@ class SecurityContextMiddleware(MiddlewareMixin):
         return None
 
     def process_response(self, request, response):
-        if request.path in (
-            "/login/",
-            "/logout/",
-            "/password/change/",
-            "/password/required/",
-            "/session/status/",
-        ) or getattr(request, "security_private_response", False):
+        resolved_view = getattr(getattr(request, "resolver_match", None), "func", None)
+        if (
+            request.path
+            in (
+                "/login/",
+                "/logout/",
+                "/password/change/",
+                "/password/required/",
+                "/session/status/",
+            )
+            or getattr(request, "security_private_response", False)
+            or getattr(resolved_view, "requires_security_context", False)
+        ):
             add_never_cache_headers(response)
         return response
