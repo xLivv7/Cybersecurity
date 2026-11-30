@@ -4,6 +4,7 @@ from math import ceil
 
 from django.contrib import auth
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.middleware.csrf import rotate_token
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -11,12 +12,15 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.audit.catalog import Action, Reason, Result
+from apps.audit.integration import login_context
+from apps.audit.recorder import AuditUnavailable, record_event, request_context
 from apps.security import captcha
 from apps.security.canaries import record_canary_attempt
 from apps.security.login_keys import login_identity_key
-from apps.security.login_limits import attempt_login, get_login_gate
+from apps.security.login_limits import attempt_login, get_login_gate, record_login_gate
 from apps.security.models import SecurityEvent
-from apps.security.sessions import access_required, get_access
+from apps.security.sessions import access_required, end_session, get_access
 
 from .backends import LOGIN_ERROR
 from .forms import LoginForm
@@ -49,7 +53,7 @@ def login_view(request):
         # Django bounds the request body. Form cleaning bounds the login itself.
         form.full_clean()
         login = form.cleaned_data.get("login")
-        if login and record_canary_attempt(login):
+        if login and record_canary_attempt(login, request=request):
             form.add_error(None, LOGIN_ERROR)
             return render(
                 request,
@@ -59,27 +63,51 @@ def login_view(request):
     if request.method == "POST" and form.is_valid():
         login = form.cleaned_data["login"]
         if form.cleaned_data["website"]:
-            SecurityEvent.objects.create(
-                category="honeypot", identity_key=login_identity_key(login)
-            )
+            with transaction.atomic():
+                SecurityEvent.objects.create(
+                    category="honeypot", identity_key=login_identity_key(login)
+                )
+                record_event(
+                    login_context(request, login),
+                    Action.HONEYPOT,
+                    Result.FAILURE,
+                    Reason.HONEYPOT,
+                )
             form.add_error(None, LOGIN_ERROR)
             return render(request, "accounts/login.html", _login_context(request, form))
         gate = get_login_gate(request, login)
         if gate.blocked_until is not None or gate.invalid_address:
+            record_login_gate(request, login, gate)
             form.add_error(None, LOGIN_ERROR)
             return render(request, "accounts/login.html", _login_context(request, form))
         if not captcha.validate_request(request, "login"):
-            SecurityEvent.objects.create(
-                category="captcha_rejected", identity_key=login_identity_key(login)
-            )
+            with transaction.atomic():
+                SecurityEvent.objects.create(
+                    category="captcha_rejected", identity_key=login_identity_key(login)
+                )
+                record_event(
+                    login_context(request, login),
+                    Action.CAPTCHA_REJECTED,
+                    Result.FAILURE,
+                    Reason.CAPTCHA_INVALID,
+                )
             form.add_error(None, captcha.CAPTCHA_ERROR)
             return render(request, "accounts/login.html", _login_context(request, form))
         try:
             attempt = attempt_login(
                 request, form.cleaned_data["login"], form.cleaned_data["password"]
             )
+        except AuditUnavailable as error:
+            auth.logout(request)
+            form.add_error(None, error)
         except ValidationError:
             auth.logout(request)
+            record_event(
+                login_context(request, login),
+                Action.LOGIN,
+                Result.FAILURE,
+                Reason.CONFLICT,
+            )
             form.add_error(None, LOGIN_ERROR)
         else:
             context = attempt.context
@@ -101,6 +129,13 @@ def login_view(request):
             return redirect(
                 "home" if context["scope"] == "full" else "security:password_required"
             )
+    elif request.method == "POST":
+        record_event(
+            request_context(request, login=form.cleaned_data.get("login")),
+            Action.LOGIN,
+            Result.FAILURE,
+            Reason.FORM_INVALID,
+        )
     return render(request, "accounts/login.html", _login_context(request, form))
 
 
@@ -125,6 +160,6 @@ def dashboard(request):
 
 @require_POST
 def logout_view(request):
-    auth.logout(request)
+    end_session(request, Reason.EXPLICIT_LOGOUT, explicit=True)
     rotate_token(request)
     return redirect("/login/?logged_out=1")

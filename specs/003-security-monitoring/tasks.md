@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E14 ukończone, 3/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.2
+Status: E15 w realizacji, 4/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.3
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -52,13 +52,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T059 Audyt logowania i cyklu sesji
 
-- [ ] Podłączyć logowanie, bramki, blokady i zakończenia sesji do dziennika.
+- [x] Podłączyć logowanie, bramki, blokady i zakończenia sesji do dziennika.
 
 **Zakres:** udane/błędne logowanie, ograniczone konteksty, blokada konta/IP i próby podczas blokady, CAPTCHA/honeypot, pułapka Canarytokens, wylogowanie i zakończenie dostępu przez bezczynność/unieważnienie. Aktora ustalić przed usunięciem sesji. Zachować kolejność bramek i atomowość poświadczeń/utworzenia kontekstu. Przy rotacji nie tworzyć fikcyjnego świadomego wylogowania.
 
 **Zależności:** T057–T058.
 **Wymagania:** M3-LOG-02, M3-LOG-05, M3-PROT-02; M3-AC-02–05.
 **Gotowe, gdy:** testy pełnego/ograniczonego kontekstu, nieznanego loginu, wszystkich bramek i wygaśnięcia potwierdzają właściwe kategorie, aktora/IP oraz brak duplikatów przy pollingu. Istniejąca sesja nie przeżywa błędu zapisu jej zakończenia.
+
+**Wykonano 2026-11-30:** audyt logowania i bramek, atomowe blokady i utworzenie pełnej/ograniczonej sesji, transakcyjny incydent pułapki, wylogowanie, bezczynność i unieważnienie. Techniczna rotacja nie udaje świadomego wylogowania; zakończenie dostępu ma pierwszeństwo przed zapisem audytu. 22 nowe testy HTTP PASS oraz celowana regresja logowania/sesji/IP/pułapek PASS. Szczegóły w `docs/verification.md`.
 
 ### T060 Audyt zmian hasła i poświadczeń
 

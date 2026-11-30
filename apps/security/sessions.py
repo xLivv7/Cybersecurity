@@ -6,12 +6,16 @@ from functools import wraps
 from django.contrib import auth
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.middleware.csrf import rotate_token
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.views.decorators.debug import sensitive_variables
 
 from apps.accounts.backends import BACKEND_PATH, password_expired
+from apps.audit.catalog import Action, Reason, Result
+from apps.audit.integration import session_scope
+from apps.audit.recorder import AuditUnavailable, record_event, request_context
 
 from .models import TemporaryCredential
 from .selectors import get_security_settings
@@ -26,6 +30,7 @@ CONTEXT_KEY = "security_context"
 
 
 @sensitive_variables()
+@transaction.atomic
 def start_session(request, result, password, *, _verified_credential=None):
     User = get_user_model()
     user = User.objects.get(pk=result.user_id)
@@ -58,6 +63,12 @@ def start_session(request, result, password, *, _verified_credential=None):
         )
     else:
         raise ValidationError("Nieprawidłowy kontekst logowania.")
+    record_event(
+        request_context(request, actor=user, target=user, scope=reason or "full"),
+        Action.LIMITED_LOGIN if reason else Action.LOGIN,
+        Result.SUCCESS,
+        Reason.ACCEPTED,
+    )
     auth.logout(request)
     request.session.cycle_key()
     if reason is None:
@@ -73,7 +84,32 @@ def start_session(request, result, password, *, _verified_credential=None):
         "expires_at": expires_at,
         "last_activity": timezone.now().isoformat(),
     }
+    request.session.save()
     return request.session[CONTEXT_KEY]
+
+
+def end_session(request, reason, *, user=None, context=None, explicit=False):
+    """Revoke access first; failed auditing must never preserve a session."""
+    data = context if context is not None else request.session.get(CONTEXT_KEY)
+    had_session = data is not None or request.user.is_authenticated
+    if user is None and isinstance(data, dict) and type(data.get("user_id")) is int:
+        user = get_user_model().objects.filter(pk=data["user_id"]).first()
+    auth.logout(request)
+    if not had_session or getattr(request, "audit_session_ended", False):
+        return
+    request.audit_session_ended = True
+    try:
+        record_event(
+            request_context(
+                request, actor=user, target=user, scope=session_scope(data)
+            ),
+            Action.LOGOUT if explicit else Action.SESSION_ENDED,
+            Result.SUCCESS,
+            reason,
+        )
+    except AuditUnavailable:
+        # The recorder already emitted a fixed diagnostic without exception data.
+        pass
 
 
 def get_access(request):
@@ -133,7 +169,7 @@ def get_access(request):
             raise ValueError
         return user, data
     except (KeyError, TypeError, ValueError, get_user_model().DoesNotExist):
-        auth.logout(request)
+        end_session(request, Reason.SESSION_REVOKED, context=data)
         return None
 
 

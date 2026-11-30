@@ -4,6 +4,8 @@ from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.contrib import auth
+from django.db import transaction
+from django.http import HttpResponse
 from django.middleware.csrf import rotate_token
 from django.shortcuts import redirect
 from django.utils import timezone
@@ -11,10 +13,12 @@ from django.utils.cache import add_never_cache_headers
 from django.utils.deprecation import MiddlewareMixin
 
 from apps.accounts.backends import password_expired
+from apps.audit.catalog import Action, Reason, Result, Scope
+from apps.audit.recorder import AuditUnavailable, record_event, request_context
 
 from .selectors import get_security_settings
 from .services import ChangeReason
-from .sessions import CONTEXT_KEY, get_access
+from .sessions import CONTEXT_KEY, end_session, get_access
 
 
 def passive_view(view):
@@ -32,7 +36,7 @@ class SecurityContextMiddleware(MiddlewareMixin):
         access = get_access(request)
         if access is None:
             if request.user.is_authenticated:
-                auth.logout(request)
+                end_session(request, Reason.SESSION_REVOKED, user=request.user)
             return None
         user, data = access
         policy = get_security_settings()
@@ -46,16 +50,30 @@ class SecurityContextMiddleware(MiddlewareMixin):
             ) >= policy.idle_timeout_minutes:
                 raise ValueError
         except (KeyError, TypeError, ValueError):
-            auth.logout(request)
+            end_session(request, Reason.IDLE_EXPIRED, user=user, context=data)
             if request.resolver_match.view_name == "security:session_status":
                 return None
             return redirect("accounts:login")
         if data["scope"] == "full" and password_expired(user, policy, now):
             data = {**data, "scope": "limited", "reason": ChangeReason.EXPIRED}
-            auth.logout(request)
-            request.session.cycle_key()
-            rotate_token(request)
-            request.session[CONTEXT_KEY] = data
+            try:
+                with transaction.atomic():
+                    record_event(
+                        request_context(
+                            request, actor=user, target=user, scope=Scope.EXPIRED
+                        ),
+                        Action.LIMITED_LOGIN,
+                        Result.SUCCESS,
+                        Reason.ACCEPTED,
+                    )
+                    auth.logout(request)
+                    request.session.cycle_key()
+                    rotate_token(request)
+                    request.session[CONTEXT_KEY] = data
+                    request.session.save()
+            except AuditUnavailable as error:
+                auth.logout(request)
+                return self.process_exception(request, error)
         # Limited contexts cannot reach future application views accidentally.
         if data["scope"] == "limited" and request.resolver_match.view_name not in (
             "security:password_required",
@@ -69,6 +87,16 @@ class SecurityContextMiddleware(MiddlewareMixin):
             and request.method in ("GET", "POST")
         ):
             request.session[CONTEXT_KEY] = {**data, "last_activity": now.isoformat()}
+        return None
+
+    def process_exception(self, request, exception):
+        if isinstance(exception, AuditUnavailable):
+            request.security_private_response = True
+            return HttpResponse(
+                "Nie można zapisać zdarzenia bezpieczeństwa. Ponów operację.",
+                status=503,
+                content_type="text/plain; charset=utf-8",
+            )
         return None
 
     def process_response(self, request, response):

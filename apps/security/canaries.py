@@ -1,5 +1,6 @@
 """Durable Canarytokens delivery using operator configuration."""
 
+from dataclasses import replace
 from datetime import timedelta
 from urllib.parse import urlsplit
 from urllib.request import build_opener
@@ -10,6 +11,9 @@ from django.db.models import F
 from django.utils import timezone
 from django.views.decorators.debug import sensitive_variables
 
+from apps.audit.catalog import Action, Reason, Result
+from apps.audit.recorder import operator_context, record_event, request_context
+
 from .captcha import NoRedirect
 from .login_keys import login_identity_key
 from .models import CanaryIdentity, CanarySignal, SecurityEvent
@@ -17,7 +21,7 @@ from .models import CanaryIdentity, CanarySignal, SecurityEvent
 MAX_ATTEMPTS = 3
 
 
-def record_canary_attempt(login):
+def record_canary_attempt(login, *, request=None):
     if not CanaryIdentity.objects.filter(login_key=login.casefold()).exists():
         return False
     with transaction.atomic():
@@ -26,6 +30,12 @@ def record_canary_attempt(login):
             identity_key=login_identity_key(login),
         )
         CanarySignal.objects.create(event=event)
+        context = (
+            request_context(request, login=login)
+            if request is not None
+            else replace(operator_context(), identity_key=login_identity_key(login))
+        )
+        record_event(context, Action.CANARY_USED, Result.FAILURE, Reason.FORBIDDEN)
     return True
 
 

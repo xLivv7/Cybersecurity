@@ -589,3 +589,11 @@ Końcowy wynik: **528 pytest PASS w 91,66 s; 8 JavaScript PASS**. Ruff, format 1
 W lokalnej bazie zastosowano audit 0001–0003 po spójnej kopii przez SQLite backup API w ignorowanym `.tools/backups/`. Porównanie wszystkich 19 dotychczasowych tabel potwierdziło zachowanie danych; rejestr migracji, typy treści i uprawnienia dostały wyłącznie nowe pozycje. Nowy dziennik ma jeden systemowy wpis rozpoczęcia historii. `showmigrations audit` oraz `check_audit` PASS. Prywatne skróty porównawcze i kopia pozostają lokalnie, poza Git.
 
 Instrukcja operatora: `docs/module-3/setup.md`. T056–T058 zamykają E14; następne zadanie to T059 w E15. Przeglądarka, dzienne sumy i reguły detekcji nie są częścią wykonanego etapu.
+
+## T059 Audyt uwierzytelniania i sesji
+
+2026-11-30. Zapisano wynik logowania, uzyskanie INITIAL/RESET/EXPIRED, odmowy formularza/CAPTCHA/honeypotu, blokady konta/IP i próby w blokadzie oraz incydent pułapki. HMAC koreluje nieznany login bez jego nazwy; znane konto jest celem nieudanej próby, nie uwierzytelnionym aktorem. Sukces i zapis sesji oraz konsumpcja poświadczenia mają wspólną transakcję z audytem. Incydent Canarytokens i kolejka również wycofują się przy błędzie audytu, bez wysyłania rzeczywistych alertów.
+
+Wylogowanie i unieważnienie najpierw usuwają dostęp. Niepowodzenie audytu nie przywraca sesji. Powtórny polling po zakończeniu nie tworzy kolejnych zakończeń. Rotacja klucza przy logowaniu albo przejściu do wygasłego hasła nie tworzy fikcyjnego wylogowania. Awaria audytu przy degradacji sesji do EXPIRED daje kontrolowane 503 i odbiera dostęp.
+
+`tests/audit/test_authentication.py`: **22 PASS**; celowane testy dawnych przepływów logowania, sesji, CAPTCHA, IP i pułapek PASS. Sprawdzono rollback sesji/zużycia poświadczenia przy awarii, rozdzielenie bramek od błędnych poświadczeń i brak sekretów w wpisach. Ruff, Django check i zgodność migracji PASS. Nie ma nowych migracji. Hasła i inne operacje administracyjne należą do T060–T062.

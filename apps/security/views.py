@@ -11,6 +11,8 @@ from django.utils import timezone
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.audit.catalog import Reason
+
 from . import captcha
 from .constants import (
     MIN_LEVENSHTEIN_DISTANCE,
@@ -22,7 +24,7 @@ from .login_keys import login_identity_key
 from .middleware import passive_view
 from .models import SecurityEvent
 from .selectors import get_security_settings
-from .sessions import access_required, get_access
+from .sessions import access_required, end_session, get_access
 
 
 @passive_view
@@ -44,7 +46,7 @@ def session_status(request):
             (datetime.fromisoformat(context["expires_at"]) - now).total_seconds(),
         )
     if remaining <= 0:
-        auth.logout(request)
+        end_session(request, Reason.IDLE_EXPIRED)
         return JsonResponse({"active": False})
     return JsonResponse(
         {
