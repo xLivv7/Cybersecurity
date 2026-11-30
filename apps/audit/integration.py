@@ -4,9 +4,10 @@ from contextlib import contextmanager
 from dataclasses import replace
 
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.management.base import CommandError
 
-from .catalog import Reason, Result, Scope
+from .catalog import Action, Reason, Result, Scope
 from .recorder import AuditUnavailable, operator_context, record_event, request_context
 
 
@@ -74,18 +75,44 @@ def password_failure_reason(error):
 
 
 @contextmanager
-def audit_rejections(context, action, *, reason=validation_reason):
+def audit_rejections(context, action, *, reason=validation_reason, metadata=None):
     """Use outside the domain transaction, never around expensive hashing locks."""
     try:
         yield
     except AuditUnavailable:
         raise
+    except PermissionDenied as error:
+        record_event(context, Action.ACCESS_DENIED, Result.FAILURE, Reason.FORBIDDEN)
+        error.audit_recorded = True
+        raise
     except ValidationError as error:
         try:
-            record_event(context, action, Result.FAILURE, reason(error))
+            record_event(
+                context, action, Result.FAILURE, reason(error), metadata=metadata
+            )
         except AuditUnavailable:
             if getattr(error, "code", None) != "security_conflict":
                 raise
             # A locked database cannot record its own outage. Preserve the
             # established conflict result; the recorder emitted safe diagnostics.
         raise error
+
+
+@contextmanager
+def command_rejections(context, action):
+    try:
+        yield
+    except AuditUnavailable:
+        raise CommandError(
+            "Nie można zapisać zdarzenia bezpieczeństwa. Ponów operację."
+        ) from None
+    except (CommandError, ValidationError) as error:
+        try:
+            record_event(context, action, Result.FAILURE, Reason.VALIDATION_REJECTED)
+        except AuditUnavailable:
+            raise CommandError(
+                "Nie można zapisać zdarzenia bezpieczeństwa. Ponów operację."
+            ) from None
+        if isinstance(error, CommandError):
+            raise
+        raise CommandError("; ".join(error.messages)) from None

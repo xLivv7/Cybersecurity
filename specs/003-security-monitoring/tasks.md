@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E15 w realizacji, 5/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.4
+Status: E15 w realizacji, 6/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.5
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -76,13 +76,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T061 Audyt zarządzania kontami i ustawieniami
 
-- [ ] Rejestrować operacje ADMIN i lokalnego operatora.
+- [x] Rejestrować operacje ADMIN i lokalnego operatora.
 
 **Zakres:** tworzenie/edycja/blokowanie/odblokowanie/logiczne usuwanie użytkowników, zmiany ról, ustawienia przed/po z allowlisty oraz komendy `init_admin`, `recover_admin`, `register_canary`. Rozróżnić aktora i cel; przechować minimalną identyfikację po usunięciu konta. Odmowy walidacji/uprawnień również mają bezpieczny wynik, bez zmiany zasady jednego ADMIN.
 
 **Zależności:** T059–T060.
 **Wymagania:** M3-LOG-01, M3-LOG-03, M3-LOG-05, M3-PROT-02; M3-AC-02–05.
 **Gotowe, gdy:** macierz operacji sukces/błąd potwierdza atomowość i tożsamość aktora/celu. Snapshot ustawień nie zawiera konfiguracji sekretnej. Komendy mają aktora operatora i IP null; wygenerowane hasło nie trafia do audytu.
+
+**Wykonano 2026-11-30:** serwisy i formularze kont, ról i ustawień oraz komendy init/recover/register zapisują bezpieczne wyniki. Zmiany nazwisk/imion obejmują tylko nazwy pól; role i ustawienia mają jawnie dozwolone wartości przed/po. 19 nowych testów audytu administracji PASS, zestaw z zarządzaniem i polityką IP 49 PASS; osobna regresja komend/modeli/ustawień/pułapek 85 PASS. Awaria zapisu wycofuje zmianę i nie wydaje nowego sekretu. Integracja pozostałych odmów HTTP jest w T062.
 
 ### T062 Audyt odmów dostępu i kontrola kompletności
 

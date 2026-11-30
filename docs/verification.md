@@ -605,3 +605,11 @@ Wylogowanie i unieważnienie najpierw usuwają dostęp. Niepowodzenie audytu nie
 Adapter CAPTCHA zachowuje dotychczasowy bool API, ale rozróżnia wewnętrznie accepted/invalid/unavailable. Odrzucony token jest błędem kwalifikującym, awaria sieci/dostawcy/konfiguracji ma kod `captcha_unavailable`. Ani błąd audytu, ani konflikt infrastruktury nie udaje udanej operacji lub zwykłego błędu użytkownika. GET i odrzucony CSRF nie tworzą `password_change`.
 
 **38 nowych testów audytu haseł PASS**; wspólny zestaw z audytem logowania i CAPTCHA: **68 PASS**. Regresja usług haseł, poświadczeń, formularzy, adaptera i współbieżności: **90 PASS**. Testy czterech kontekstów porównują pełny stan konta/historii/poświadczeń po odmowie i awarii oraz sprawdzają brak hashy, haseł i tokenów w audycie. Ruff, Django check i makemigrations --check --dry-run PASS; brak nowych migracji.
+
+## T061 Audyt administracji i operatora
+
+2026-11-30. Konta, role i ustawienia mają transakcyjne wpisy sukcesu oraz bezpieczne wpisy walidacji po rollback. Wykonawca i konto docelowe są oddzielne, także po logicznym usunięciu. Zmiany danych osobowych zapisują jedynie nazwy pól, role — wartości z katalogu, a ustawienia — tylko allowlistę niesekretnych wartości przed/po. Niedozwolone role i wadliwe formularze nie zapisują surowych danych. Odmowy serwisów są oznaczane na wyjątku, aby T062 nie powieliło ich na poziomie HTTP.
+
+Komendy `init_admin`, `recover_admin`, `register_canary` zapisują operatora systemowego z IP null/local. Sukces odzyskania i wydanie poświadczenia są wspólną transakcją; nowy sekret pojawia się na wyjściu dopiero po jej zatwierdzeniu. Rejestr pułapek używa w audycie tylko HMAC. Odmowa/awaria nie pozostawia nowego konta, zmienionej roli, blokady, poświadczenia ani ustawienia.
+
+**19 nowych testów audytu administracji PASS; 49 PASS** we wspólnym zestawie z panelem i polityką IP. Regresja komend/modeli/ustawień/pułapek: **85 PASS**. Sprawdzono aktora/cel, typy diffów, zakaz nadania ADMIN, błąd każdego formularza oraz rollback pięciu klas operacji i trzech komend przy awarii audytu. Ruff, format 159 plików i zgodność migracji PASS. Nie wykonywano komend na rzeczywistych kontach użytkowniczki ani wysyłki alertów.

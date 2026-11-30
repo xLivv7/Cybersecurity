@@ -9,6 +9,9 @@ from django.db import transaction
 from django.views.decorators.debug import sensitive_variables
 
 from apps.accounts.models import User
+from apps.audit.catalog import Action, Reason, Result
+from apps.audit.integration import command_rejections
+from apps.audit.recorder import operator_context, record_event
 
 
 class Command(BaseCommand):
@@ -16,6 +19,14 @@ class Command(BaseCommand):
 
     @sensitive_variables()
     def handle(self, *args, **options):
+        context = operator_context(
+            target=User.objects.filter(login_key="admin").first()
+        )
+        with command_rejections(context, Action.ADMIN_INITIALIZED):
+            self.initialize()
+
+    @sensitive_variables()
+    def initialize(self):
         if User.objects.filter(login_key="admin").exists():
             raise CommandError("Konto ADMIN już istnieje. Użyj recover_admin.")
         secret = getpass("Hasło początkowe ADMIN: ")
@@ -32,6 +43,12 @@ class Command(BaseCommand):
             user.set_password(secret)
             with transaction.atomic():
                 user.save()
+                record_event(
+                    operator_context(target=user),
+                    Action.ADMIN_INITIALIZED,
+                    Result.SUCCESS,
+                    Reason.OPERATOR,
+                )
         except ValidationError as error:
             raise CommandError("; ".join(error.messages)) from None
         self.stdout.write("Utworzono ADMIN. Pierwsze logowanie wymaga zmiany hasła.")

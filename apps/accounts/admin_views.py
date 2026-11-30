@@ -9,10 +9,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.debug import sensitive_variables
 from django.views.decorators.http import require_http_methods
 
+from apps.audit.catalog import Action, Reason, Result
+from apps.audit.recorder import record_event, request_context
 from apps.security.sessions import access_required
 
 from .models import User
 from .services import (
+    ACCOUNT_ACTIONS,
     account_action,
     create_account,
     edit_account,
@@ -80,13 +83,31 @@ def account_create(request):
     form = CreateAccountForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
-            user, issued = create_account(request.access_user, **form.cleaned_data)
+            user, issued = create_account(
+                request.access_user,
+                audit_context=request_context(
+                    request, actor=request.access_user, scope="full"
+                ),
+                **form.cleaned_data,
+            )
         except ValidationError as error:
             add_errors(form, error)
         else:
             return render(
                 request, "accounts/issued.html", {"account": user, "issued": issued}
             )
+    elif request.method == "POST":
+        record_event(
+            request_context(
+                request,
+                actor=request.access_user,
+                login=form.cleaned_data.get("username"),
+                scope="full",
+            ),
+            Action.ACCOUNT_CREATED,
+            Result.FAILURE,
+            Reason.FORM_INVALID,
+        )
     return render(request, "shared/form.html", {"form": form, "title": "Nowe konto"})
 
 
@@ -107,12 +128,33 @@ def account_edit(request, pk):
         form.fields["role"].disabled = True
     if request.method == "POST" and form.is_valid():
         try:
-            edit_account(request.access_user, user.pk, **form.cleaned_data)
+            edit_account(
+                request.access_user,
+                user.pk,
+                audit_context=request_context(
+                    request, actor=request.access_user, target=user, scope="full"
+                ),
+                **form.cleaned_data,
+            )
         except ValidationError as error:
             add_errors(form, error)
         else:
             messages.success(request, "Zapisano dane konta.")
             return redirect("accounts:list")
+    elif request.method == "POST":
+        role_attempt = (
+            "role" in form.errors
+            or form.cleaned_data.get("role", user.role) != user.role
+        )
+        record_event(
+            request_context(
+                request, actor=request.access_user, target=user, scope="full"
+            ),
+            Action.ROLE_CHANGED if role_attempt else Action.ACCOUNT_EDITED,
+            Result.FAILURE,
+            Reason.FORM_INVALID,
+            metadata={"previous_role": user.role} if role_attempt else None,
+        )
     return render(
         request,
         "shared/form.html",
@@ -150,7 +192,14 @@ def account_confirm(request, pk, action):
     form = ConfirmationForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
-            issued = account_action(request.access_user, pk, action)
+            issued = account_action(
+                request.access_user,
+                pk,
+                action,
+                audit_context=request_context(
+                    request, actor=request.access_user, target=user, scope="full"
+                ),
+            )
         except ValidationError as error:
             add_errors(form, error)
         else:
@@ -160,6 +209,15 @@ def account_confirm(request, pk, action):
                 )
             messages.success(request, "Operacja została wykonana.")
             return redirect("accounts:list")
+    elif request.method == "POST":
+        record_event(
+            request_context(
+                request, actor=request.access_user, target=user, scope="full"
+            ),
+            ACCOUNT_ACTIONS[action],
+            Result.FAILURE,
+            Reason.FORM_INVALID,
+        )
     return render(
         request,
         "shared/form.html",

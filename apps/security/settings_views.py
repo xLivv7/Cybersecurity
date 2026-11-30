@@ -9,6 +9,9 @@ from django.views.decorators.http import require_http_methods
 
 from apps.accounts.admin_views import add_errors, administrator_required
 from apps.accounts.services import require_administrator
+from apps.audit.catalog import Action, Reason, Result
+from apps.audit.integration import audit_rejections, domain_context
+from apps.audit.recorder import record_event, request_context
 
 from .models import SecuritySettings
 from .selectors import get_security_settings
@@ -36,14 +39,35 @@ class SecuritySettingsForm(forms.ModelForm):
 
 
 @database_operation
-def update_security_settings(actor, **values):
+def _update_security_settings(actor, *, audit_context, **values):
     with transaction.atomic():
         require_administrator(actor)
         policy = get_security_settings()
+        before = {
+            name: getattr(policy, name) for name in SecuritySettingsForm.Meta.fields
+        }
         for name in SecuritySettingsForm.Meta.fields:
             setattr(policy, name, values[name])
         policy.save()
+        changes = {
+            name: {"before": value, "after": getattr(policy, name)}
+            for name, value in before.items()
+            if value != getattr(policy, name)
+        }
+        record_event(
+            audit_context,
+            Action.SETTINGS_CHANGED,
+            Result.SUCCESS,
+            Reason.ACCEPTED,
+            metadata={"changes": changes},
+        )
         return policy
+
+
+def update_security_settings(actor, *, audit_context=None, **values):
+    context = domain_context(actor, context=audit_context)
+    with audit_rejections(context, Action.SETTINGS_CHANGED):
+        return _update_security_settings(actor, audit_context=context, **values)
 
 
 @administrator_required
@@ -55,12 +79,25 @@ def security_settings(request):
     )
     if request.method == "POST" and form.is_valid():
         try:
-            update_security_settings(request.access_user, **form.cleaned_data)
+            update_security_settings(
+                request.access_user,
+                audit_context=request_context(
+                    request, actor=request.access_user, scope="full"
+                ),
+                **form.cleaned_data,
+            )
         except ValidationError as error:
             add_errors(form, error)
         else:
             messages.success(request, "Zmieniono ustawienia bezpieczeństwa.")
             return redirect("security:settings")
+    elif request.method == "POST":
+        record_event(
+            request_context(request, actor=request.access_user, scope="full"),
+            Action.SETTINGS_CHANGED,
+            Result.FAILURE,
+            Reason.FORM_INVALID,
+        )
     return render(
         request,
         "shared/form.html",
