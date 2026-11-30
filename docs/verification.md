@@ -647,3 +647,7 @@ CSV ma UTF-8/BOM, średnik, cytowanie każdej komórki, stałe 16 kolumn i czasy
 W rzeczywistej przeglądarce, na osobnej syntetycznej bazie i sesji, sprawdzono paginację 50/17, sześć filtrów razem, puste wyniki, walidację dat, szczegóły wpisu, Tab/Enter oraz własne przewijanie tabeli na 390 px. Pobrany przyciskiem CSV dla snapshotu #69 zawiera cztery oczekiwane ID i 16 kolumn UTF-8/BOM. Wpis eksportu #71 potwierdza count 4 i pozostaje poza tym zakresem. Protokół i zrzuty: `docs/module-3/ui-acceptance.md`, `docs/module-3/evidence/e16-*`. Transport CAPTCHA był kontrolowany, nie deklarujemy nowego odbioru dostawcy.
 
 Zestaw listy/eksportu: **64 PASS**. Pełna regresja: **701 pytest PASS w 117,74 s; 8 JavaScript PASS**. Ruff, format 172 plików, Django check i zgodność migracji PASS. Nie dodano migracji ani zależności; rzeczywistych kont i polityki nie zmieniano, alertów nie wysyłano. Zdalnego CI/push nie uruchamiano. T063–T065 zamykają E16, następne T066/E17.
+
+## T066 Kanonizacja dziennych SHA-256
+
+2026-11-30. Wersja 1 obejmuje wszystkie 15 pól AuditEvent, JSON UTF-8 z sortowaniem kluczy i bez NaN, UTC z mikrosekundami oraz ramkę 8-bajtowej długości. Każdy dzień ma count/last_id/SHA-256, inwentarz zachowuje zbiór dni. Brak automatycznej inicjalizacji plików. **19 testów PASS**, literalny niezależny wektor bajtów/digest, każda kolumna, Unicode/null, kolejność metadanych i granice UTC. Trwała publikacja należy do T067.

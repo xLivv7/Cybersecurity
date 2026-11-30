@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E16 ukończone, 10/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.9
+Status: E17 w realizacji, 11/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.10
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -142,13 +142,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T066 Kanonizacja i format dziennych sum
 
-- [ ] Zdefiniować i zaimplementować SHA-256 wszystkich wpisów dnia UTC.
+- [x] Zdefiniować i zaimplementować SHA-256 wszystkich wpisów dnia UTC.
 
 **Zakres:** wersjonowana, jednoznaczna serializacja wszystkich niezmiennych pól, sortowanie po ID, granice dni i format `YYYY-MM-DD.sha256.json`. Suma, liczba, granica ID i wersja są poza bazą w katalogu operatora; inwentarz pamięta także całe dni. Brak pliku nie inicjalizuje automatycznie nowej bazy zaufania.
 
 **Zależności:** T057–T058, T062.
 **Wymagania:** M3-INT-01–02, M3-PROT-04; M3-AC-08–09.
 **Gotowe, gdy:** niezależne wektory wzorcowe potwierdzają bajty i digest dla Unicode/null/czasów; zmiana każdego chronionego pola zmienia sumę. Test północy i wielu dni wyklucza pomijanie wpisów i różnice Windows/Linux.
+
+**Wykonano 2026-11-30:** kanoniczny JSON UTF-8 wszystkich 15 pól, ramka długości big endian, UTC z mikrosekundami, dzienny SHA-256 rosnąco po ID i format inwentarza. 19 testów PASS, w tym literalny wektor bajtów/digest i wpływ każdego pola. Kontrakt: `docs/module-3/integrity.md`. Trwały zapis pozostaje w T067.
 
 ### T067 Trwałe checkpointy i odtworzenie po awarii
 
