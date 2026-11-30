@@ -1,6 +1,6 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E14 w realizacji, 1/18 podstawowych i 0/2 dodatkowych wykonanych
+Status: E14 w realizacji, 2/18 podstawowych i 0/2 dodatkowych wykonanych
 Wersja: 0.1
 Data: 2026-11-30
 Wariant indywidualny: **7**
@@ -24,13 +24,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T057 Wspólny bezpieczny zapis zdarzeń
 
-- [ ] Wprowadzić obowiązkowy serwis dopisywania i ochronę wpisów przed zmianą.
+- [x] Wprowadzić obowiązkowy serwis dopisywania i ochronę wpisów przed zmianą.
 
 **Zakres:** `recorder.py`, jawny kontekst aktora/celu/IP, allowlista metadanych, kody opisów, ograniczenia długości i znaków sterujących. Ochrona modelu, QuerySet i SQLite przed edycją/usuwaniem/kaskadami; brak przełącznika wyłączenia. Wspólna transakcja sukcesu i wpisu, odrębny zapis oczekiwanego błędu po rollback, kontrolowana awaria audytu. Przygotować integrację checkpointów z E17, bez deklarowania integralności przed jego ukończeniem.
 
 **Zależności:** T056.
 **Wymagania:** M3-LOG-01, M3-LOG-05, M3-PROT-01–02; M3-AC-03–05.
 **Gotowe, gdy:** testy obejmują rollback, niedostępny zapis, CR/LF/HTML, brak sekretów oraz zakaz `.save()` nad istniejącym wpisem, aktualizacji masowej, usunięcia i kaskady. Nie ma cichego sukcesu operacji chronionej po błędzie audytu.
+
+**Wykonano 2026-11-30:** recorder z jawnym kontekstem, schematy dozwolonych metadanych, atomowa operacja z zapisem sukcesu/błędu, ochrona modelu/QuerySet i trzy triggery SQLite, również przeciw `INSERT OR REPLACE`. 62 testy audytu PASS; pełna regresja 499 Python i 8 JavaScript PASS. Szczegóły w `docs/verification.md`. Zabezpieczenia nie są jeszcze podłączone do przepływów aplikacji — to E15; sumy dzienne pozostają E17.
 
 ### T058 Zgodność retencji i konfiguracja lokalna
 

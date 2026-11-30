@@ -9,10 +9,50 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .catalog import Action, ActorKind, IPStatus, Reason, Result, Scope
+from .validation import validate_labels, validate_metadata
 
 
 def current_time():
     return timezone.now()
+
+
+class ImmutableAuditError(ValidationError):
+    def __init__(self):
+        super().__init__(
+            "Dziennik pozwala wyłącznie dopisywać wpisy.", code="audit_immutable"
+        )
+
+
+class AuditQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        raise ImmutableAuditError()
+
+    def delete(self):
+        raise ImmutableAuditError()
+
+    def _raw_delete(self, using):
+        raise ImmutableAuditError()
+
+    def bulk_update(self, objs, fields, batch_size=None):
+        raise ImmutableAuditError()
+
+    def bulk_create(
+        self,
+        objs,
+        batch_size=None,
+        ignore_conflicts=False,
+        update_conflicts=False,
+        update_fields=None,
+        unique_fields=None,
+    ):
+        if ignore_conflicts or update_conflicts:
+            raise ImmutableAuditError()
+        objs = list(objs)
+        for obj in objs:
+            if obj.pk is not None or not obj._state.adding:
+                raise ImmutableAuditError()
+            obj.full_clean()
+        return super().bulk_create(objs, batch_size=batch_size)
 
 
 class AuditEvent(models.Model):
@@ -38,9 +78,12 @@ class AuditEvent(models.Model):
         max_length=7, choices=Scope.choices, blank=True, default=""
     )
     metadata = models.JSONField(default=dict, blank=True)
+    objects = AuditQuerySet.as_manager()
 
     class Meta:
         ordering = ["-occurred_at", "-id"]
+        base_manager_name = "objects"
+        default_manager_name = "objects"
         indexes = [
             models.Index(fields=["occurred_at", "id"], name="audit_time_id"),
             models.Index(fields=["actor_id", "occurred_at"], name="audit_actor_time"),
@@ -98,7 +141,20 @@ class AuditEvent(models.Model):
         self.occurred_at = self.occurred_at.astimezone(UTC)
         if not isinstance(self.metadata, dict):
             raise ValidationError({"metadata": "Metadane muszą być obiektem."})
+        validate_metadata(self.action, self.metadata)
+        validate_labels(self)
 
     def save(self, *args, **kwargs):
+        if (
+            self.pk is not None
+            or not self._state.adding
+            or kwargs.get("force_update")
+            or kwargs.get("update_fields") is not None
+        ):
+            raise ImmutableAuditError()
         self.full_clean()
+        kwargs["force_insert"] = True
         return super().save(*args, **kwargs)
+
+    def delete(self, using=None, keep_parents=False):
+        raise ImmutableAuditError()

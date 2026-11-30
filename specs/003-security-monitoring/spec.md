@@ -1,6 +1,6 @@
 # Specyfikacja monitorowania zdarzeń bezpieczeństwa
 
-Status: E14 w realizacji, T056 ukończone; pozostały zakres zaplanowany
+Status: E14 w realizacji, T056–T057 ukończone; pozostały zakres zaplanowany
 Wersja: 0.1
 Data: 2026-11-30
 Wariant indywidualny: **7**

@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
+from importlib import import_module
 from itertools import count
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -10,8 +11,42 @@ import pytest
 from django.core.management import call_command
 from django.db import connections
 from django.db.backends.sqlite3.base import DatabaseWrapper
+from django.db.backends.sqlite3.operations import DatabaseOperations
 from django.test import Client
 from django.utils import timezone
+
+
+@pytest.fixture(scope="session", autouse=True)
+def audit_test_database_cleanup():
+    """Only pytest may dismantle audit guards for Django's full test DB flush.
+
+    Application code and management commands keep the real SQL guards. Recreate
+    them in the same flush so the next test still exercises database protection.
+    """
+    original = DatabaseOperations.sql_flush
+    protection = import_module("apps.audit.migrations.0003_append_only")
+
+    def sql_flush(self, style, tables, *, reset_sequences=False, allow_cascade=False):
+        statements = original(
+            self,
+            style,
+            tables,
+            reset_sequences=reset_sequences,
+            allow_cascade=allow_cascade,
+        )
+        if "audit_auditevent" not in tables:
+            return statements
+        return [
+            "DROP TRIGGER IF EXISTS audit_no_update;",
+            "DROP TRIGGER IF EXISTS audit_no_delete;",
+            *statements,
+            protection.UPDATE_TRIGGER,
+            protection.DELETE_TRIGGER,
+        ]
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(DatabaseOperations, "sql_flush", sql_flush)
+        yield
 
 
 class ControlledClock:

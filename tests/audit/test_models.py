@@ -81,8 +81,23 @@ def test_invalid_records_are_rejected(overrides):
 
 @pytest.mark.django_db
 def test_database_rejects_unknown_action_even_without_model_validation():
+    event = AuditEvent.objects.create(**event_values())
+    fields = [
+        field for field in AuditEvent._meta.concrete_fields if not field.primary_key
+    ]
+    columns = ", ".join(connection.ops.quote_name(field.column) for field in fields)
+    values = ", ".join(
+        "'unknown'"
+        if field.name == "action"
+        else connection.ops.quote_name(field.column)
+        for field in fields
+    )
     with pytest.raises(IntegrityError), transaction.atomic():
-        AuditEvent.objects.bulk_create([AuditEvent(**event_values(action="unknown"))])
+        with connection.cursor() as cursor:
+            cursor.execute(
+                f"INSERT INTO audit_auditevent ({columns}) SELECT {values} FROM audit_auditevent WHERE id = %s",
+                [event.pk],
+            )
 
 
 @pytest.mark.django_db
