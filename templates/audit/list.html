@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load tz %}
+{% block title %}Dziennik bezpieczeństwa — Cybersecurity{% endblock %}
+{% block content %}
+  <p class="eyebrow">Administracja</p>
+  <h1>Dziennik bezpieczeństwa</h1>
+  <p class="intro">Przeglądaj zdarzenia i sprawdzaj, kto wykonał operację oraz którego konta dotyczyła. Daty i godziny są podane w UTC.</p>
+  <section aria-labelledby="audit-filters-heading" class="card">
+    <h2 id="audit-filters-heading">Filtry zdarzeń</h2>
+    {% if form.errors %}<div role="alert"><p>Nie można wyświetlić wyników. Popraw filtry lub wczytaj najnowsze wpisy.</p>{{ form.non_field_errors }}{% for field in form.hidden_fields %}{{ field.errors }}{% endfor %}</div>{% endif %}
+    <form method="get" action="{% url 'audit:list' %}" class="audit-filters">
+      {% for field in form.visible_fields %}<div>{{ field.as_field_group }}</div>{% endfor %}
+      <div class="actions audit-filter-actions"><button type="submit">Zastosuj filtry</button><a href="{% url 'audit:list' %}">Wczytaj najnowsze i wyczyść filtry</a></div>
+    </form>
+  </section>
+  {% if selection %}
+    <div class="summary-strip" role="status"><span>Wyników: <strong>{{ page_obj.paginator.count }}</strong></span><span>Zakres do wpisu #{{ selection.upper_id }}</span><span>Najnowsze zdarzenia najpierw</span></div>
+    <div class="table-wrap audit-table-wrap" role="region" aria-label="Tabela zdarzeń bezpieczeństwa" tabindex="0">
+      <table class="audit-table"><caption>Zdarzenia pasujące do filtrów. Wąską tabelę możesz przewijać poziomo.</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Czas UTC</th><th scope="col">Wykonawca</th><th scope="col">Konto docelowe</th><th scope="col">Adres IP</th><th scope="col">Zdarzenie i opis</th><th scope="col">Wynik</th></tr></thead>
+        <tbody>{% for row in rows %}{% with event=row.event %}<tr>
+          <td>{{ event.pk }}</td>
+          <td class="audit-time">{% timezone "UTC" %}{{ event.occurred_at|date:"Y-m-d H:i:s" }}{% endtimezone %}</td>
+          <td>{% if event.actor_id %}{{ event.actor_label }}<span class="helptext">ID {{ event.actor_id }}</span>{% elif event.actor_kind == 'system' %}System / operator{% else %}Anonimowy{% endif %}</td>
+          <td>{% if event.target_id %}{{ event.target_label }}<span class="helptext">ID {{ event.target_id }}</span>{% else %}—{% endif %}</td>
+          <td>{{ event.ip_address|default:event.get_ip_status_display }}</td>
+          <td><strong>{{ event.get_action_display }}</strong><p class="muted">{{ event.get_reason_display }}</p><details><summary>Szczegóły wpisu #{{ event.pk }}</summary><p class="muted">Kod: {{ event.action }} · Kontekst: {{ event.get_scope_display }}</p>{% if row.metadata %}<pre class="audit-metadata">{{ row.metadata }}</pre>{% endif %}</details></td>
+          <td><span class="badge{% if event.result == 'failure' %} audit-failure{% endif %}">{{ event.get_result_display }}</span></td>
+        </tr>{% endwith %}{% empty %}<tr><td colspan="7">Brak zdarzeń pasujących do wybranych filtrów.</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <nav class="audit-pagination" aria-label="Strony dziennika">{% if links.previous %}<a href="{{ links.previous }}" rel="prev">Poprzednia strona</a>{% endif %}<span>Strona {{ page_obj.number }} z {{ page_obj.paginator.num_pages }}</span>{% if links.next %}<a href="{{ links.next }}" rel="next">Następna strona</a>{% endif %}</nav>
+  {% endif %}
+{% endblock %}

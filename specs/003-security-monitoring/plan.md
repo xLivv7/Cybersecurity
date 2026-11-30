@@ -1,6 +1,6 @@
 # Plan techniczny monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E15 ukończone; następne E16/T063
+Status: E16 w realizacji; T063 ukończone, następne T064
 Wersja: 0.1
 Data: 2026-11-30
 Wariant: 7
@@ -63,6 +63,8 @@ Wykrywanie wygaśnięcia jest jednokrotne przy obsłudze żądania; nie deklaruj
 ## 5. Przeglądarka i eksport
 
 Wspólny selektor waliduje filtry i zwraca snapshot z górną granicą ID. Lista pokazuje 50 wpisów na stronę. Daty formularza są jawnie UTC; data końcowa kalendarzowa jest tłumaczona na północ następnego dnia. Odrębne pola filtrowania aktora i celu rozwiązują przypadek „ADMIN zmienił rolę pracownika”.
+
+T063 używa podpisanego zakresu ważnego godzinę, związanego z filtrem, identyfikatorem i wersją konta ADMIN. Linki paginacji zachowują ten zakres; „Wczytaj najnowsze” lub ponowne zastosowanie filtrów otwiera nowy. Wykonawca jest ponownie sprawdzany w transakcji wyboru danych. Listy użytkowników obejmują bieżące konta i historyczne snapshoty, także po technicznym usunięciu konta.
 
 Eksport POST z CSRF wykorzystuje ten sam selektor i limit 10 000. Zbyt szeroki zakres daje błąd formularza. CSV powstaje przez standardowy writer, z bezpieczną obsługą komórek zaczynających się po białych znakach od `=`, `+`, `-`, `@`, tabulatora lub CR. Exportowane etykiety są oczyszczone wcześniej; format, UTF-8 i kolumny są opisane. Nie kopiować plików eksportu na serwer na stałe. Odpowiedzi mają prywatne/no-store cache headers.
 

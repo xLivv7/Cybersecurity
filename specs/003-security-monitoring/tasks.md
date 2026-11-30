@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E15 ukończone, 7/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.6
+Status: E16 w realizacji, 8/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.7
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -104,13 +104,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T063 Lista i filtrowanie dla administratora
 
-- [ ] Udostępnić ADMIN listę audytu z paginacją i filtrami.
+- [x] Udostępnić ADMIN listę audytu z paginacją i filtrami.
 
 **Zakres:** selektor, formularz filtrów, routing, szablon i nawigacja. Filtry aktor/cel, daty UTC, akcja, wynik; stabilne sortowanie i strony po 50 wpisów. Pełna aktualna sesja ADMIN, bez dodawania Audytora. Odczyt listy zapisuje jeden wpis po wybraniu snapshotu; prywatne cache headers i escaping.
 
 **Zależności:** T062.
 **Wymagania:** M3-VIEW-01–02, M3-VIEW-04, M3-LOG-04; M3-AC-06, M3-AC-10.
 **Gotowe, gdy:** filtry i granice dat zwracają oczekiwane zdarzenia, paginacja nie miesza snapshotu, a inne role i konteksty ograniczone nie uzyskują danych przez URL. Odczyt nie tworzy pętli własnych wpisów.
+
+**Wykonano 2026-11-30:** lista `/management/audit/`, nawigacja ADMIN, osobne filtry aktora/celu, dni UTC, akcja/wynik i strony po 50. Podpisany zakres jest związany z filtrem oraz wersją ADMIN; przechodzenie między stronami nie obejmuje nowych zdarzeń. Odczyt wybiera snapshot przed dopisaniem własnego wyniku. 26 nowych testów listy PASS, wspólny zestaw 63 PASS, Django check i zgodność migracji PASS. Odbiór wizualny pozostaje w T065.
 
 ### T064 Eksport filtrowanego dziennika
 

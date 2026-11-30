@@ -58,3 +58,16 @@ td.actions { min-width: 12rem; }
 [hidden] { display: none !important; }
 .session-status { max-width: 1160px; margin: 1rem auto; padding: 0 1.5rem; color: #526477; font-size: .9rem; }
 #session-notice { display: block; }
+.audit-filters { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1.25rem; }
+.audit-filter-actions { grid-column: 1 / -1; }
+.audit-table { min-width: 980px; table-layout: fixed; }
+.audit-table th:first-child { width: 6%; }
+.audit-table th:nth-child(2) { width: 16%; }
+.audit-table th:nth-child(3), .audit-table th:nth-child(4) { width: 14%; }
+.audit-table th:nth-child(5) { width: 13%; }
+.audit-table th:last-child { width: 9%; }
+.audit-table td { overflow-wrap: anywhere; }
+.audit-time { font-variant-numeric: tabular-nums; }
+.audit-metadata { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
+.audit-failure { color: #8b2020; background: #fff0f0; border-color: #d9abab; }
+.audit-pagination { margin: 1rem 0; justify-content: flex-start; gap: 1.5rem; }

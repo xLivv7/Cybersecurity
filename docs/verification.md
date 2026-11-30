@@ -623,3 +623,11 @@ Komendy `init_admin`, `recover_admin`, `register_canary` zapisują operatora sys
 Końcowa regresja **637 pytest PASS w 114,66 s; 8 JavaScript PASS**. Ruff, formatowanie, Django check i makemigrations --check --dry-run PASS. Zewnętrzny transport CAPTCHA jest kontrolowany w testach, realnych alertów nie wysyłano, lokalnych kont nie zmieniano. Nie ma nowych migracji ani zależności; schemat E14 pozostaje aktualny. Zdalnego CI i push nie uruchamiano.
 
 T059–T062 zamykają E15, każdy z osobnym commitem. Następne zadanie: T063/E16. Przeglądarka, eksport, dzienne sumy i detekcja pozostają dalszym zakresem.
+
+## T063 Przeglądarka dziennika
+
+2026-11-30. `/management/audit/` jest dostępne tylko dla pełnej, aktualnej sesji ADMIN; prowadzi do niego nawigacja i pulpit. Filtry rozróżniają wykonawcę i konto docelowe, obejmują pełne dni UTC, akcję i wynik. Historyczne snapshoty pozostają wybieralne po usunięciu konta. Lista ma strony po 50, stabilne sortowanie czas/ID i podpisany zakres związany z filtrem, administratorem i wersją konta, ważny godzinę. Nowe zdarzenie nie przesuwa stron istniejącego zakresu. Ponowne zastosowanie filtrów/wczytanie najnowszych tworzy nowy zakres.
+
+Wybranie i materializacja strony oraz `journal_viewed` mają wspólną transakcję z powtórną kontrolą aktora. Własny wpis jest poza snapshotem. Wadliwe filtry, duplikaty, strona i zakres dają walidację/400 i jeden bezpieczny wynik błędu; awaria audytu nie wydaje danych. HTML jest escapowany, metadane sprawdzane allowlistą, odpowiedzi prywatne/no-store.
+
+**26 nowych testów listy PASS; wspólny zestaw z logowaniem i odmowami 63 PASS.** Testy potwierdzają granice UTC, actor/target, paginację z nowym wpisem, błędny podpis, zmianę wersji konta, puste wyniki, brak dostępu innych ról i rollback odczytu przy awarii. Ruff, Django check i zgodność migracji PASS. Brak nowych migracji. Eksport należy do T064, ręczna kontrola interfejsu do T065.
