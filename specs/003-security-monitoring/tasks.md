@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E18 ukończone, 16/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.15
+Status: E14–E18 i T072 ukończone, 17/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.16
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -218,13 +218,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T072 Izolowana demonstracja i instrukcje operatora
 
-- [ ] Zebrać techniczne dowody działania modułu 3 na danych syntetycznych.
+- [x] Zebrać techniczne dowody działania modułu 3 na danych syntetycznych.
 
 **Zakres:** osobna baza i katalog sum, filtr listy, eksport, oba alerty, integralność przed i po zmianie/usunięciu wpisu oraz usunięciu dnia. Ingerencja wyłącznie w jednorazowej kopii przez narzędzie operatora; żadnego endpointu edycji logów. Instrukcja konfiguracji, uprawnień plików, pending/recovery, kopii, ograniczeń SHA-256 i wzrostu danych. Utworzyć `docs/module-3/acceptance.md` oraz zanonimizowane dowody.
 
 **Zależności:** T065, T068, T071.
 **Wymagania:** M3-PROT-03–04, M3-INT-06, M3-DET-05; M3-AC-08–14.
 **Gotowe, gdy:** scenariusz jest odtwarzalny bez dotykania lokalnych kont użytkowniczki, istnieją dowody rzeczywistego interfejsu i CSV, a kontrola nadal wykrywa ingerencję po kolejnym wpisie. Materiały techniczne nie zawierają aktywnych tokenów, kluczy ani rzeczywistych danych osobowych.
+
+**Wykonano 2026-11-30:** scripts/demonstrate_audit.py tworzy wyłącznie nową bazę i cztery jednorazowe kopie z odrębnymi sumami, bez .env i lokalnych kont. Rzeczywiste formularze Django/CSRF dają oba alerty; eksport ma dokładnie trzy oczekiwane ID. Zmiana/usunięcie wpisu i całego dnia oraz brak pliku nigdy nie dają zielonej kontroli, także po własnym wpisie diagnostycznym. Zaufane pliki pozostają niezmienione, zwykłe dopisanie i lista są blokowane. 6 testów narzędzia PASS; rzeczywista przeglądarka potwierdziła alerty, filtr, pobrany CSV, zdrowe sumy i trzy rodzaje ingerencji. Instrukcje, ograniczenia i dowody: docs/module-3/acceptance.md, evidence/e19-*. Końcowa regresja i macierz Windows/Linux pozostają w T073.
 
 ### T073 Regresja i zamknięcie modułu 3
 

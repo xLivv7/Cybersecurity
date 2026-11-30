@@ -697,3 +697,9 @@ Izolowana przeglądarka potwierdziła oba komunikaty z rzeczywistych formularzy 
 Lokalnie, po kopii SQLite i katalogu sum z kluczem pod blokadą, zastosowano migracje 0005–0006. Porównanie zachowało wszystkie 18 wcześniejszych tabel danych; rejestr migracji/typów/uprawnień dostał wyłącznie nowe pozycje. Check_audit i verify_audit_integrity PASS/intact. Lokalne konta i polityka zachowane, bez tworzenia realnych alertów. Zachowano spójną kopię po aktualizacji poza Git. Brak nowych zależności; zdalnego CI i push nie uruchamiano.
 
 T069–T071 zamykają E18, każdy z osobnym commitem. Następne T072/E19; moduł 3 jako całość i opcjonalne E20 pozostają otwarte.
+
+## T072 Izolowana demonstracja audytu
+
+2026-11-30. scripts/demonstrate_audit.py tworzy świeżą bazę migracjami, osobny klucz/sumy i cztery spójne kopie SQLite. Bez .env, rzeczywistych kont i wywołań zewnętrznych. Formularze Django z egzekwowanym CSRF tworzą oba alerty; kontrolowany jest tylko transport CAPTCHA. Syntetyczne znaczniki zapewniają archiwalny dzień i paginację. Ingerencja SQL występuje wyłącznie na nowych jednorazowych kopiach; brak endpointu edycji. Dwie kontrole HTTP po zmianie/usunięciu wpisu, usunięciu dnia i braku sumy nigdy nie dają intact; zaufane pliki nie zmieniają bajtów, zwykły zapis i lista są blokowane.
+
+6 testów narzędzia PASS (42,29 s), w tym odmowa dowolnej bazy/hosta, nieprawidłowego katalogu i pełna demonstracja w nowym procesie. Przeglądarka potwierdziła oba alerty, filtrowane ID 67/68/69 i fizycznie pobrany CSV bajtowo identyczny z eksportem HTTP, zdrowy snapshot 78 oraz trzy rodzaje ingerencji z dniem 2026-11-28. Ponowna kontrola zmienionej kopii zachowuje błąd po własnym wpisie. Serwery QA zatrzymano. Dowody i instrukcje operatora: docs/module-3/acceptance.md i evidence/e19-*. Brak nowych zależności/migracji. T073 pozostaje otwarte; pełnego CI nie uznajemy na podstawie konfiguracji.

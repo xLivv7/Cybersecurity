@@ -1,0 +1,81 @@
+{
+  "fixture": "disposable-audit-lab-v1",
+  "provider": "controlled transport; no external CAPTCHA or Canarytokens calls",
+  "synthetic_markers": 57,
+  "archive_day": "2026-11-28",
+  "archive_ids": [
+    2,
+    3
+  ],
+  "filters": {
+    "action": "password_change",
+    "result": "failure",
+    "target": 2
+  },
+  "csv": {
+    "ids": [
+      67,
+      68,
+      69
+    ],
+    "rows": 3,
+    "sha256": "59b8b797cabe8acdda881b51e3e9bfadccf72ca02c3f93b4e15e32e2ac1ff693"
+  },
+  "alerts": [
+    {
+      "rule": "login_failures",
+      "count": 5,
+      "window_seconds": 300,
+      "source_event_id": 63,
+      "audit_event_id": 64
+    },
+    {
+      "rule": "password_failures",
+      "count": 3,
+      "window_seconds": 600,
+      "source_event_id": 69,
+      "audit_event_id": 70
+    }
+  ],
+  "cases": {
+    "healthy": {
+      "status": "intact"
+    },
+    "changed": {
+      "checks": [
+        "tampered",
+        "tampered"
+      ],
+      "trusted_files_unchanged": true,
+      "ordinary_append_blocked": true,
+      "journal_http_status": 503
+    },
+    "deleted": {
+      "checks": [
+        "tampered",
+        "tampered"
+      ],
+      "trusted_files_unchanged": true,
+      "ordinary_append_blocked": true,
+      "journal_http_status": 503
+    },
+    "day_deleted": {
+      "checks": [
+        "tampered",
+        "tampered"
+      ],
+      "trusted_files_unchanged": true,
+      "ordinary_append_blocked": true,
+      "journal_http_status": 503
+    },
+    "missing_file": {
+      "checks": [
+        "unconfirmed",
+        "tampered"
+      ],
+      "trusted_files_unchanged": true,
+      "ordinary_append_blocked": true,
+      "journal_http_status": 503
+    }
+  }
+}
