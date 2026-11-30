@@ -1,6 +1,6 @@
 # Katalog zdarzeń i pokrycie audytu
 
-Stan: E17, wariant 7. Wszystkie 27 kodów z pierwszej tabeli jest podłączonych do aplikacji. Dziennik jest osobną tabelą `audit_auditevent`; nie jest czyszczony razem z incydentami modułu 2. Przeglądanie i eksport przez panel ADMIN zapisują również własne wyniki.
+Stan: E18, wariant 7. Wszystkie 28 kodów z pierwszej tabeli jest podłączonych do aplikacji. Dziennik jest osobną tabelą `audit_auditevent`; nie jest czyszczony razem z incydentami modułu 2. Przeglądanie i eksport przez panel ADMIN zapisują również własne wyniki.
 
 ## Zdarzenia wdrożone
 
@@ -35,16 +35,11 @@ Stan: E17, wariant 7. Wszystkie 27 kodów z pierwszej tabeli jest podłączonych
 | `journal_viewed` | `apps/audit/views.py` | Odczyt albo błąd filtrów; sukces po wybraniu snapshotu, bez podpisanego tokenu w metadanych | `tests/audit/test_journal.py`, `tests/audit/test_journal_regression.py` |
 | `journal_exported` | `apps/audit/views.py` | Sukces przed wydaniem CSV lub bezpieczna odmowa; własny wpis poza snapshotem | `tests/audit/test_export.py`, `tests/audit/test_journal_regression.py` |
 | `integrity_checked` | `apps/audit/verification.py`, panel i komenda operatora | Cała historia przed własnym wpisem; sukces zdrowy lub systemowy wynik problemu bez resetu sum | `tests/audit/test_verification.py`, `tests/audit/test_checkpoints.py` |
+| `alert` | `apps/audit/detection.py` wywołany przez recorder | Systemowe wykrycie progu 5/300 lub 3/600, ze źródłem i bez sekretów, w tej samej transakcji | `tests/audit/test_login_detection.py`, `test_password_detection.py`, `test_alert_views.py` |
 
 Lokalne `seed_demo` korzysta z tych samych serwisów tworzenia i resetowania kont, więc ich zmiany również przechodzą przez recorder. Samo `check_audit` kontroluje schemat i triggery, nie czyta treści dziennika ani nie potwierdza kryptograficznej integralności.
 
-## Kody zarezerwowane dla kolejnych etapów
-
-| Kod | Etap | Stan |
-|---|---|---|
-| `alert` | E18/T069–T071 | Przekroczenie progu i komunikat ADMIN; jeszcze niewdrożone |
-
-Samo istnienie kodu w modelu nie oznacza ukończenia funkcji. Pełny odbiór modułu 3 pozostaje w E19.
+Wszystkie kody podstawy są podłączone. Odbiór całego modułu 3 pozostaje w E19; opcjonalny webhook E20 nadal nie jest wdrożony.
 
 ## Pola, poufność i odmowy
 

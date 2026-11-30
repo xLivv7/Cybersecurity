@@ -1,6 +1,6 @@
 # Plan techniczny monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E17 ukończone; następne T069/E18
+Status: E14–E18 ukończone; następne T072/E19
 Wersja: 0.1
 Data: 2026-11-30
 Wariant: 7
@@ -156,3 +156,16 @@ Kontrola ADMIN ma POST/CSRF, pełny snapshot i trzy wyniki. Nie pozwala maskowa�
 Migrację 0004 zastosowano lokalnie po backup SQLite, porównując i zachowując wszystkie 17 dotychczasowych tabel danych (osobno zmiany rejestru migracji/uprawnień). Jawna pierwsza inicjalizacja i komenda verify dały intact; zachowano także spójną kopię bazy wraz z plikami poza Git. Konta, hasła i ustawienia pozostały bez zmian. Nie dodano zależności, nie wysyłano alertów, nie uruchamiano zdalnego CI ani push. Następne E18 obejmuje detekcję 5/300 s, 3/600 s i komunikaty ADMIN.
 
 Pending jest uwierzytelniany HMAC-SHA-256 kluczem z prywatnego pliku poza bazą. Recovery sprawdza stare/oczekiwane etapy publikacji, aby podrobiony stan SQLite i replay wcześniejszego pending nie mogły zastąpić nowszych sum. Brak klucza daje stan niepotwierdzony; kopia obejmuje cały katalog. Format dziennych SHA-256 pozostaje wersją 1.
+
+
+## Realizacja E18
+
+T069–T071 ukończono 2026-11-30. Recorder w transakcji źródła wywołuje wspólny detektor 5/300 s dla HMAC loginu i 3/600 s dla stabilnego ID użytkownika we wszystkich czterech kontekstach. Liczone są wyłącznie kwalifikujące powody, w oknie z otwartym dolnym i domkniętym górnym końcem. Sukces nie resetuje historii, DetectionState zapewnia trwałe rearm/idempotencję, a blokada E17 serializuje również procesy. Alert, jego AuditEvent i stan zatwierdzają się ze źródłem; checkpoint obejmuje całość.
+
+Migracje 0005–0006 dodają stan i trwałe SecurityAlert z unikalnymi relacjami, PROTECT oraz trzema triggerami zakazującymi zmiany/usuwania/podmiany. check_audit i zapis wymagają sześciu triggerów. Stan operacyjny i alerty pozostają poza purge modułu 2.
+
+ADMIN ma trzy ostatnie komunikaty na pulpicie oraz stronicowaną listę (20) z podpisanym zakresem, UTC, liczbą/oknem i dokładnymi odnośnikami do źródła oraz wpisu alarmu. Odczyt sprawdza powiązania z audytem i pozostawia jeden journal_viewed; brak automatycznego pollingu. Uszkodzone powiązania nie są wyświetlane, a pulpit zachowuje kontrolę integralności przy niedostępnych alertach. Pole event_id listy/CSV wiąże odnośnik z pojedynczym wpisem; zakresy mają nowy salt v2, więc po aktualizacji należy wczytać najnowsze wyniki.
+
+25 testów logowania, 21 detekcji haseł i 20 widoków alertów PASS. Pełna regresja **832 pytest PASS w 202,03 s; 8 JavaScript PASS**. Po korekcie etykiety licznika ponownie 20 testów widoków i odbiór przeglądarki PASS. Ruff/format 196 plików, Django check i migracje dry-run PASS. [Instrukcja detekcji](../../docs/module-3/detection.md), [protokół UI](../../docs/module-3/ui-acceptance.md). Nie dodano zależności ani zewnętrznych wysyłek. Zdalnego CI i push nie uruchamiano.
+
+Lokalna aktualizacja po spójnej kopii bazy i katalogu sum zachowała wszystkie 18 wcześniejszych tabel danych, poza oczekiwanymi dodatkami rejestru migracji/typów/uprawnień. Po migracji kontrola intact, bez tworzenia prawdziwych alertów lub zmiany kont/polityki. Zachowano także kopię gotowej bazy i katalogu z kluczem poza Git. E19 pozostaje osobnym odbiorem całego modułu; opcjonalny webhook E20 nadal niewykonany.

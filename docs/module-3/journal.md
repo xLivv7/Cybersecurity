@@ -42,3 +42,7 @@ Wartości wyglądające jak formuły, także po białych znakach, znakach kontro
 `journal_exported` powstaje przed wydaniem pliku i poza jego snapshotem. Oznacza przygotowanie do pobrania, nie potwierdzenie zapisania pliku na komputerze. Zawiera granicę ID, liczbę i dozwolone filtry, bez podpisanego tokenu czy CSRF. Odpowiedź jest prywatna/no-store. Serwer nie utrzymuje stałej kopii CSV. Pobrany plik zawiera informacje audytowe i należy przechowywać go w prywatnej lokalizacji, poza repozytorium.
 
 Źródła i testy: [katalog zdarzeń](events.md), [zadania](../../specs/003-security-monitoring/tasks.md), [zapis weryfikacji](../verification.md).
+
+## Odnośniki alertów i ID wpisu (E18)
+
+Filtr „ID wpisu” jest opcjonalną dodatnią liczbą. Link ze źródła lub komunikatu alertu otwiera pojedynczy wpis; eksport CSV zachowuje ten sam filtr. Po zmianie kontraktu zakresy mają wersję v2, więc zakres wybrany przed aktualizacją należy odświeżyć przez „Wczytaj najnowsze”. Nie zmienia to zapisanej historii ani plików sum.

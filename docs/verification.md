@@ -684,3 +684,16 @@ Dodatkowa kontrola recovery w T068: pending ma HMAC prywatnym kluczem poza bazą
 2026-11-30. Wspólny detektor realizuje wariant 7: 3/600 s po stabilnym ID użytkownika, łącząc full/INITIAL/RESET/EXPIRED. Jawna allowlista powodów wyklucza infrastrukturę i konflikt; wymaga znanego aktora działającego na swoim koncie. Nie liczy osobno zdarzenia CAPTCHA dla tego samego POST. Sukces i reset nie czyszczą historii. Nowa reguła nie wymaga migracji ani ustawienia progu w panelu.
 
 **21 nowych testów PASS; wspólny zestaw 63 PASS.** Granice 2/3/4 i 600 s, cztery rzeczywiste formularze, przejścia kontekstów jednego konta z udanymi zmianami/resetem, osobne osoby, wyłączenie GET/CSRF/niedostępności, brak haseł/hashów/tokenów, rollback oraz równoległość dwóch procesów. Ruff, format 194 plików i migracje dry-run PASS. Demonstracja panelu oraz pełna regresja pozostają w T071.
+
+
+## T071 Komunikaty ADMIN — zakończenie E18
+
+2026-11-30. Pulpit pełnej sesji ADMIN pokazuje trzy najnowsze alerty, a /management/audit/alerts/ listę po 20 ze stabilnym podpisanym zakresem. UTC, liczba/okno, znane konto albo skrót bezpiecznej tożsamości oraz dokładne odnośniki do źródła i wpisu alarmu. Filtr event_id obejmuje listę, podpis i CSV; nowy salt v2 wymaga odświeżenia dawnych zakresów. Odczyty jawne są audytowane; brak automatycznego pollingu i nowych skryptów sesji. Niepoprawne relacje są odrzucane zamiast prezentowane, a pulpit zachowuje kontrolę integralności przy niedostępności alertów.
+
+**20 testów widoków PASS**: rola/kontekst/anonimowy, prywatność/HTML, linki i pobrany logicznie CSV, stabilna paginacja z nowym alertem, błędy zakresu, pasywność session/status, restart połączenia, niepoprawne relacje i retencja. Wspólne istniejące testy listy/eksportu/integralności 82 PASS. Pełny przebieg **832 pytest PASS w 202,03 s; 8 JavaScript PASS**. Po korekcie samej etykiety licznika ponownie 20 testów widoków PASS; w przeglądarce zweryfikowano bieżący szablon. Ruff/format 196 plików, Django check i makemigrations --check --dry-run PASS.
+
+Izolowana przeglądarka potwierdziła oba komunikaty z rzeczywistych formularzy QA, dokładne źródło i alarm, rzeczywiste pobranie CSV z ID 12, odświeżenie Enterem bez duplikatu, układ 390 px i poprawne SHA-256 całego dziennika po operacjach (snapshot 23). Warunki kontrolowanego transportu i dowody: docs/module-3/ui-acceptance.md, evidence/e18-*. Nie wysyłano rzeczywistych alertów zewnętrznych i nie zmieniano haseł w QA.
+
+Lokalnie, po kopii SQLite i katalogu sum z kluczem pod blokadą, zastosowano migracje 0005–0006. Porównanie zachowało wszystkie 18 wcześniejszych tabel danych; rejestr migracji/typów/uprawnień dostał wyłącznie nowe pozycje. Check_audit i verify_audit_integrity PASS/intact. Lokalne konta i polityka zachowane, bez tworzenia realnych alertów. Zachowano spójną kopię po aktualizacji poza Git. Brak nowych zależności; zdalnego CI i push nie uruchamiano.
+
+T069–T071 zamykają E18, każdy z osobnym commitem. Następne T072/E19; moduł 3 jako całość i opcjonalne E20 pozostają otwarte.

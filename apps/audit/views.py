@@ -16,7 +16,7 @@ from apps.accounts.admin_views import administrator_required
 
 from .catalog import Action, Reason, Result
 from .export import EXPORT_LIMIT, ExportLimitExceeded, csv_content
-from .forms import AuditFilterForm
+from .forms import AlertPageForm, AuditFilterForm
 from .presentation import metadata_text
 from .recorder import AuditUnavailable, record_event, request_context
 from .selectors import PAGE_SIZE, select_audit
@@ -187,3 +187,36 @@ def journal_verify(request):
 
     result = verify_journal(actor=request.access_user, context=audit_context(request))
     return render(request, "audit/integrity.html", {"integrity": result})
+
+
+@administrator_required
+@require_GET
+@storage_errors
+def alert_list(request):
+    from .alerts import load_alerts
+
+    form = AlertPageForm(request.GET)
+    if form.is_valid():
+        try:
+            data = load_alerts(
+                request.access_user,
+                audit_context(request),
+                snapshot=form.cleaned_data["snapshot"],
+                page=form.cleaned_data["page"] or 1,
+            )
+        except AuditUnavailable:
+            raise
+        except (ValidationError, InvalidPage):
+            form.add_error(
+                None,
+                "Zakres alertów jest nieprawidłowy lub wygasł. Wczytaj najnowsze alerty.",
+            )
+        else:
+            return render(request, "audit/alerts.html", {"form": form, **data})
+    record_event(
+        audit_context(request),
+        Action.JOURNAL_VIEWED,
+        Result.FAILURE,
+        Reason.FORM_INVALID,
+    )
+    return render(request, "audit/alerts.html", {"form": form}, status=400)

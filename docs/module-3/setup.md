@@ -1,6 +1,6 @@
 # Konfiguracja dziennika bezpieczeństwa
 
-Stan: E14–E17, moduł 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe; logowanie, sesje, hasła, administracja i odmowy dostępu zapisują zdarzenia. [Katalog zdarzeń](events.md) wskazuje źródła i testy. Pełna sesja ADMIN udostępnia „Dziennik” pod `/management/audit/`: listę, filtry i eksport CSV. [Instrukcja przeglądania i eksportu](journal.md), [odbiór interfejsu](ui-acceptance.md). Dzienne sumy SHA-256, pending/recovery i pełna kontrola są gotowe. [Instrukcja integralności](integrity.md) opisuje pierwszą inicjalizację, kopie i odtwarzanie. Detekcja i komunikaty pozostają w E18.
+Stan: E14–E18, moduł 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe; logowanie, sesje, hasła, administracja i odmowy dostępu zapisują zdarzenia. [Katalog zdarzeń](events.md) wskazuje źródła i testy. Pełna sesja ADMIN udostępnia „Dziennik” pod `/management/audit/`: listę, filtry i eksport CSV. [Instrukcja przeglądania i eksportu](journal.md), [odbiór interfejsu](ui-acceptance.md). Dzienne sumy SHA-256, pending/recovery i pełna kontrola są gotowe. [Instrukcja integralności](integrity.md) opisuje pierwszą inicjalizację, kopie i odtwarzanie. Detekcja 5/300 i 3/600 oraz trwałe komunikaty ADMIN są gotowe. [Instrukcja detekcji i alertów](detection.md). Odbiór całego modułu pozostaje w E19.
 
 ## Aktualizacja lokalnej instalacji
 
@@ -28,7 +28,7 @@ Linux:
 
 Migracje audytu tworzą nową tabelę i jeden systemowy wpis `journal_started`. Jego czas UTC oznacza początek nowej historii; nie jest datą początku całego projektu. Dawne incydenty modułu 2 pozostają w `security_securityevent`, bez dopisywania nieznanych aktorów i adresów IP. Migracje nie zmieniają kont, haseł, dokumentów ani polityki logowania.
 
-`check_audit` sprawdza obecność i definicje trzech triggerów SQLite. Wynik `audit.E001` oznacza brak kompletnej ochrony; sprawdź zastosowane migracje. Nie usuwaj istniejącej historii ani nie odtwarzaj sum z dowolnej zastanej zawartości. To odrębna kontrola wykonywana po migracji; nie blokuje pierwszego `migrate` na pustej bazie i nie potwierdza dziennych SHA-256. Przed każdym zapisem przez recorder ochrona SQL jest ponownie sprawdzana w transakcji; brak ochrony powoduje odmowę zapisu i chronionej operacji.
+`check_audit` sprawdza obecność i definicje sześciu triggerów SQLite (trzy dziennika i trzy trwałych alertów). Wynik `audit.E001` oznacza brak kompletnej ochrony; sprawdź zastosowane migracje. Nie usuwaj istniejącej historii ani nie odtwarzaj sum z dowolnej zastanej zawartości. To odrębna kontrola wykonywana po migracji; nie blokuje pierwszego `migrate` na pustej bazie i nie potwierdza dziennych SHA-256. Przed każdym zapisem przez recorder ochrona SQL jest ponownie sprawdzana w transakcji; brak ochrony powoduje odmowę zapisu i chronionej operacji.
 
 ## Prywatne przechowywanie danych
 
@@ -51,13 +51,14 @@ Audyt jest obowiązkowy. Nie istnieje obsługiwany przełącznik `AUDIT_ENABLED`
 | Dane | Przeznaczenie | Działanie `purge_security_events --execute` |
 |---|---|---|
 | `audit_auditevent` | Trwały dziennik modułu 3 | Nie dotyka |
+| SecurityAlert / DetectionState | Trwałe komunikaty i stan reguł modułu 3 | Nie dotyka |
 | Prywatny katalog integralności | Przyszłe sumy dzienne i inwentarz | Nie dotyka |
 | `security_securityevent` | Pomocnicze incydenty modułu 2 | Usuwa starsze niż 7 dni, bez sygnału albo z sygnałem sent |
 | `security_canarysignal` | Dostarczanie sygnałów pułapki | Zachowuje pending/error; sent może zniknąć ze starym incydentem |
 | `security_captcharedemption` | Odciski wykorzystanych tokenów | Usuwa wygasłe |
 | Liczniki kont/IP, konta i poświadczenia | Bieżący stan ochrony | Nie dotyka |
 
-Domyślnie `purge_security_events` pokazuje kandydatów bez usuwania. Przełącznik `--execute` nie rozszerza zakresu na audyt ani katalog plików. Późniejsze modele alertów również pozostaną poza tą komendą.
+Domyślnie `purge_security_events` pokazuje kandydatów bez usuwania. Przełącznik `--execute` nie rozszerza zakresu na audyt ani katalog plików. Modele alertów i stanu detekcji również pozostają poza tą komendą.
 
 Nie ma aplikacyjnej funkcji edycji ani usuwania wpisów audytu. Ochrona działa na poziomie modelu/QuerySet i triggerów bazy, także dla surowych UPDATE/DELETE oraz podmiany przez `INSERT OR REPLACE`. Konto procesu potrzebuje zapisu do SQLite, więc właściciel systemu/pliku bazy nadal może ingerować poza aplikacją; E17 wykrywa taką ingerencję względem chronionych plików. Nie używaj `flush`, cofania schematu ani ręcznych SQL do utrzymania rzeczywistego dziennika. Testowy flush używa wyłącznie fixture pytest w odrębnej bazie.
 

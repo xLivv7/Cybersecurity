@@ -1,0 +1,13 @@
+{% load tz %}
+<div class="security-alerts">
+{% for row in rows %}{% with alert=row.alert source=row.alert.source_event %}
+  <article class="card security-alert" aria-labelledby="alert-{{ alert.pk }}">
+    <p class="eyebrow">{% timezone "UTC" %}<time datetime="{{ alert.last_at|date:'c' }}">{{ alert.last_at|date:"Y-m-d H:i:s" }} UTC</time>{% endtimezone %}</p>
+    <h3 id="alert-{{ alert.pk }}">{% if alert.rule == 'login_failures' %}Seria błędnych logowań{% else %}Seria nieudanych zmian hasła{% endif %}</h3>
+    <p><strong>{% if source.target_id %}{{ source.target_label }} (ID {{ source.target_id }}){% else %}Nieznane konto · identyfikator {{ source.identity_key|slice:':12' }}{% endif %}</strong></p>
+    <p>Liczba nieudanych prób: <strong>{{ alert.count }}</strong> · okno {% if alert.window_seconds == 300 %}5{% else %}10{% endif %} minut.</p>
+    <p class="muted">Zakres UTC: {% timezone "UTC" %}{{ alert.first_at|date:"Y-m-d H:i:s" }} – {{ alert.last_at|date:"Y-m-d H:i:s" }}{% endtimezone %} · IP: {{ source.ip_address|default:source.get_ip_status_display }}</p>
+    <p class="actions"><a href="{{ row.source_url }}">Zdarzenie źródłowe #{{ alert.source_event_id }}</a><a href="{{ row.audit_url }}">Wpis alertu #{{ alert.audit_event_id }}</a></p>
+  </article>
+{% endwith %}{% empty %}<p class="message">Brak zarejestrowanych alertów bezpieczeństwa.</p>{% endfor %}
+</div>

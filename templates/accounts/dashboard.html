@@ -9,4 +9,8 @@
     <section class="card"><p class="eyebrow">Bezpieczeństwo</p><h2>Twoje konto</h2><p>Zmień hasło, zachowując minimum 14 znaków i zasady historii. Po zmianie zaloguj się ponownie.</p><a class="button secondary" href="{% url 'security:password_change' %}">Zmień własne hasło</a></section>
     {% if account.role == 'ADMIN' %}<section class="card"><p class="eyebrow">Administracja</p><h2>Konta i zasady</h2><p>Twórz konta, nadawaj role, resetuj dostęp i zarządzaj polityką bezpieczeństwa.</p><a class="button" href="{% url 'accounts:list' %}">Zarządzaj kontami</a><p><a href="{% url 'security:settings' %}">Ustawienia bezpieczeństwa</a></p><p><a href="{% url 'audit:list' %}">Dziennik bezpieczeństwa</a></p><form method="post" action="{% url 'audit:verify' %}">{% csrf_token %}<button class="secondary" type="submit">Sprawdź integralność dziennika</button></form></section>{% endif %}
   </div>
+  {% if account.role == 'ADMIN' %}<section aria-labelledby="dashboard-alerts-heading"><p class="eyebrow">Monitorowanie</p><h2 id="dashboard-alerts-heading">Alerty bezpieczeństwa</h2>
+    <p><a class="button secondary" href="{% url 'audit:alerts' %}">Otwórz wszystkie alerty{% if alert_preview %} ({{ alert_preview.page_obj.paginator.count }}){% endif %}</a></p>
+    {% if alert_preview %}{% include "audit/alert_rows.html" with rows=alert_preview.rows %}{% else %}<p class="message">Alerty są chwilowo niedostępne. Sprawdź integralność dziennika.</p>{% endif %}
+  </section>{% endif %}
 {% endblock %}

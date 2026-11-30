@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E18 w realizacji, 15/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.14
+Status: E14–E18 ukończone, 16/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.15
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -204,13 +204,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T071 Komunikaty alertów w panelu administratora
 
-- [ ] Pokazać trwałe alerty obu reguł w kanale wymaganym przez wariant.
+- [x] Pokazać trwałe alerty obu reguł w kanale wymaganym przez wariant.
 
 **Zakres:** komunikaty/lista w panelu ADMIN, czas UTC, reguła, liczba/okno, użytkownik lub bezpieczna tożsamość, odnośnik do powiązanego dziennika. Dostęp tylko w pełnej sesji ADMIN. Jeśli potrzebny polling, ma być pasywny i nie odnawiać bezczynności ani nie tworzyć wpisu przy każdym odczycie technicznym.
 
 **Zależności:** T063, T069–T070.
 **Wymagania:** M3-VIEW-01, M3-VIEW-04, M3-DET-04–05; M3-AC-13.
 **Gotowe, gdy:** kontrolowana sekwencja w aplikacji pokazuje oba komunikaty i poprawne linki, pozostałe role ich nie widzą, a reload/restart zachowuje alert bez duplikatu. Dzienny digest obejmuje zdarzenie źródłowe i alert.
+
+**Wykonano 2026-11-30:** pełna sesja ADMIN widzi trzy ostatnie komunikaty na pulpicie i listę po 20 pod /management/audit/alerts/. Snapshot, UTC, konto/bezpieczna tożsamość, liczba/okno i dokładne linki do źródła/wpisu alertu; nowe pole ID wpisu obejmuje również eksport CSV. Brak automatycznego pollingu, odczyty użytkownika audytowane. 20 testów interfejsu PASS; pełna regresja 832 Python i 8 JavaScript PASS, Ruff/format 196 plików, Django check i zgodność migracji PASS. Przeglądarka potwierdziła oba alerty z rzeczywistych formularzy QA, odświeżenie, klawiaturę, telefon, linki, pobrany CSV i zdrowe sumy. Lokalna migracja 0005–0006 po spójnej kopii zachowała 18 wcześniejszych tabel; kontrola intact. T069–T071 zamykają E18, następne T072/E19. Dowody: `docs/module-3/detection.md`, `ui-acceptance.md`, `evidence/e18-*`.
 
 ## E19 Demonstracja i odbiór podstawy
 

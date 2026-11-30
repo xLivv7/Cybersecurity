@@ -1,6 +1,6 @@
 # Źródło wymagań i decyzje modułu 3
 
-Data: 2026-11-30. Status: wymagania rozpisane, E14–E17 ukończone; dalsza implementacja od E18.
+Data: 2026-11-30. Status: wymagania rozpisane, E14–E18 ukończone; dalszy odbiór od E19.
 
 Podstawa: załącznik „Moduł 3 – Monitorowanie i rejestrowanie zdarzeń bezpieczeństwa”, rozdziały 2–3, oraz wskazany przez użytkowniczkę numer indywidualny **7**. SHA-256 załącznika: `75ffb08d41618a6b37eb2173a4fef10bcbfc865c55ab29d83440ce2fb3300a72`.
 

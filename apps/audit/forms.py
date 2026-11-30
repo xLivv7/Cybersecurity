@@ -26,6 +26,13 @@ def identity_choices(field):
 
 
 class AuditFilterForm(forms.Form):
+    event_id = forms.IntegerField(
+        label="ID wpisu",
+        required=False,
+        min_value=1,
+        max_value=2**63 - 1,
+        help_text="Opcjonalnie: jeden konkretny wpis dziennika.",
+    )
     actor = forms.TypedChoiceField(
         label="Wykonawca",
         required=False,
@@ -93,4 +100,21 @@ class AuditFilterForm(forms.Form):
             )
         if end and end >= date.max:
             self.add_error("through_date", "Ostatni obsługiwany dzień to 9999-12-30.")
+        return values
+
+
+class AlertPageForm(forms.Form):
+    snapshot = forms.CharField(
+        required=False, max_length=2048, widget=forms.HiddenInput
+    )
+    page = forms.IntegerField(
+        required=False, min_value=1, max_value=2**31 - 1, widget=forms.HiddenInput
+    )
+
+    def clean(self):
+        values = super().clean()
+        if hasattr(self.data, "getlist") and any(
+            len(self.data.getlist(name)) > 1 for name in self.fields
+        ):
+            raise forms.ValidationError("Każdy parametr listy może wystąpić tylko raz.")
         return values

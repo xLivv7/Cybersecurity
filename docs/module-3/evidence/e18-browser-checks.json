@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-30",
+  "environment": "isolated synthetic database, separate cookies and integrity directory",
+  "rules": [
+    {
+      "rule": "login_failures",
+      "count": 5,
+      "window_seconds": 300,
+      "source_event_id": 6,
+      "audit_event_id": 7
+    },
+    {
+      "rule": "password_failures",
+      "count": 3,
+      "window_seconds": 600,
+      "source_event_id": 12,
+      "audit_event_id": 13
+    }
+  ],
+  "dashboard_preview": true,
+  "alert_count_after_reload": 2,
+  "source_link_returns_one_record": true,
+  "alert_link_returns_one_record": true,
+  "csv_download_complete": true,
+  "csv_source_event_id": 12,
+  "keyboard_enter_refresh": true,
+  "mobile": {
+    "documentWidth": 375,
+    "viewport": 390
+  },
+  "full_integrity_result": "intact",
+  "actual_provider_verification": false,
+  "external_alerts_sent": false,
+  "download": {
+    "rows": 1,
+    "ids": [
+      12
+    ],
+    "sha256": "3e8a23d81f1e8116986c60e3b723fa77f1bb621992bdbeef476fb9a6bd7bc85d",
+    "matches_source_link": true
+  },
+  "post_browser_integrity": "intact",
+  "qa_idle_timeout_minutes": 60,
+  "application_policy_changed": false,
+  "integrity_snapshot_id": 23,
+  "regression": {
+    "python_pass": 832,
+    "javascript_pass": 8,
+    "login_detection_tests": 25,
+    "password_detection_tests": 21,
+    "alert_view_tests": 20
+  }
+}

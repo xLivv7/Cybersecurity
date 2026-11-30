@@ -20,6 +20,7 @@ VIEWS = {
     "documents:detail": (Resource.DOCUMENTS, Operation.VIEW),
     "documents:edit": (Resource.DOCUMENTS, Operation.EDIT),
     "audit:list": (Resource.AUDIT, Operation.LIST),
+    "audit:alerts": (Resource.AUDIT, Operation.LIST),
     "audit:export": (Resource.AUDIT, Operation.EXPORT),
     "audit:verify": (Resource.AUDIT, Operation.VERIFY),
 }

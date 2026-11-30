@@ -72,3 +72,7 @@ td.actions { min-width: 12rem; }
 .audit-failure { color: #8b2020; background: #fff0f0; border-color: #d9abab; }
 .audit-pagination { margin: 1rem 0; justify-content: flex-start; gap: 1.5rem; }
 .audit-export-form { max-width: 65ch; margin: 1rem 0; }
+
+.security-alerts { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.security-alert { border-left: 4px solid #a54b18; overflow-wrap: anywhere; }
+.security-alert h3 { margin-top: 0; }

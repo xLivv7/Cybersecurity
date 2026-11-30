@@ -71,6 +71,7 @@ def _changes(value):
 
 
 SNAPSHOT_FIELDS = {
+    "event_filter": lambda value: _integer(value) and value > 0,
     "snapshot_id": _integer,
     "count": _integer,
     "from_date": _date,

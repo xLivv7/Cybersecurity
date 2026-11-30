@@ -10,7 +10,7 @@ from django.db.models import Max
 from .models import AuditEvent
 
 PAGE_SIZE = 50
-SNAPSHOT_SALT = "audit.snapshot.v1"
+SNAPSHOT_SALT = "audit.snapshot.v2"
 SNAPSHOT_MAX_AGE = 3600
 
 
@@ -22,6 +22,8 @@ class AuditSelection:
 
     def queryset(self):
         records = AuditEvent.objects.filter(pk__lte=self.upper_id)
+        if self.filters["event_id"] is not None:
+            records = records.filter(pk=self.filters["event_id"])
         for field in ("actor", "target"):
             if self.filters[field] is not None:
                 records = records.filter(**{f"{field}_id": self.filters[field]})
@@ -49,6 +51,7 @@ class AuditSelection:
             if self.filters[name]:
                 fields[name] = self.filters[name]
         for source, destination in [
+            ("event_id", "event_filter"),
             ("actor", "actor_filter"),
             ("target", "target_filter"),
             ("action", "action_filter"),
@@ -73,6 +76,7 @@ def select_audit(cleaned_data, actor):
         name: cleaned_data[name]
         for name in ("actor", "target", "from_date", "through_date", "action", "result")
     }
+    filters["event_id"] = cleaned_data.get("event_id")
     for name in ("from_date", "through_date"):
         filters[name] = filters[name].isoformat() if filters[name] else ""
     token = cleaned_data.get("snapshot")

@@ -148,11 +148,26 @@ def dashboard(request):
     from apps.documents.selectors import visible_documents
     from apps.security.selectors import get_security_settings
 
+    alert_preview = None
+    if request.access_user.role == "ADMIN":
+        from django.db import DatabaseError
+
+        from apps.audit.alerts import load_alerts
+
+        try:
+            alert_preview = load_alerts(
+                request.access_user,
+                request_context(request, actor=request.access_user, scope="full"),
+                per_page=3,
+            )
+        except (AuditUnavailable, DatabaseError):
+            pass
     return render(
         request,
         "accounts/dashboard.html",
         {
             "account": request.access_user,
+            "alert_preview": alert_preview,
             "document_count": visible_documents(request.access_user).count(),
             "can_create": can(request.access_user, "create"),
             "policy": get_security_settings(),
