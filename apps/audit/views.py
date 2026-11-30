@@ -178,3 +178,12 @@ def journal_export(request):
     response["X-Audit-Snapshot-ID"] = str(selection.upper_id)
     add_never_cache_headers(response)
     return response
+
+
+@administrator_required
+@require_POST
+def journal_verify(request):
+    from .verification import verify_journal
+
+    result = verify_journal(actor=request.access_user, context=audit_context(request))
+    return render(request, "audit/integrity.html", {"integrity": result})

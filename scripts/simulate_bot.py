@@ -337,11 +337,15 @@ def run_lab(options):
 
     with tempfile.TemporaryDirectory(prefix="e11-bot-") as folder:
         settings.DATABASES["default"]["NAME"] = str(Path(folder) / "lab.sqlite3")
+        settings.AUDIT_INTEGRITY_DIR = Path(folder) / "audit-integrity"
         settings.ALLOWED_HOSTS = ["127.0.0.1"]
         settings.TURNSTILE_SITE_KEY = "offline-lab-site"
         settings.TURNSTILE_SECRET_KEY = "offline-lab-secret"
         settings.TURNSTILE_ALLOWED_HOSTNAMES = ["127.0.0.1"]
         call_command("migrate", verbosity=0, interactive=False)
+        from apps.audit.checkpoints import initialize
+
+        initialize()  # Explicit trust bootstrap for this disposable lab only.
         policy = get_security_settings()
         attempts_limit = options.attempts - 1
         policy.login_failure_limit = max(2, attempts_limit)

@@ -1,6 +1,6 @@
 # Źródło wymagań i decyzje modułu 3
 
-Data: 2026-11-30. Status: wymagania rozpisane, E14–E16 ukończone; dalsza implementacja od E17.
+Data: 2026-11-30. Status: wymagania rozpisane, E14–E17 ukończone; dalsza implementacja od E18.
 
 Podstawa: załącznik „Moduł 3 – Monitorowanie i rejestrowanie zdarzeń bezpieczeństwa”, rozdziały 2–3, oraz wskazany przez użytkowniczkę numer indywidualny **7**. SHA-256 załącznika: `75ffb08d41618a6b37eb2173a4fef10bcbfc865c55ab29d83440ce2fb3300a72`.
 
@@ -43,3 +43,5 @@ Sprawdzono 2026-11-30: [OWASP Logging Cheat Sheet](https://cheatsheetseries.owas
 Sprawdzono 2026-11-30: [OWASP CSV Injection](https://community.owasp.org/attacks/CSV_Injection). Uwzględniono inicjatory formuł, warianty pełnej szerokości, separatory i ograniczenia polegania na apostrofach przy ponownym zapisie arkusza. Projekt stosuje jawny prefiks `Tekst: ` dla ryzykownych komórek oraz standardowe cytowanie CSV; dokładny format opisuje [instrukcja dziennika](../../docs/module-3/journal.md).
 
 Repozytorium zawiera specyfikację, kod, instrukcje operatora oraz zanonimizowane dowody kontroli. Rzeczywiste logi, pliki dziennych sum, konfiguracja lokalna i dane użytkowników pozostają poza wersjonowaniem.
+
+Decyzja E17: zewnętrzna granica transakcji jest koordynowana przez obowiązkowy backend SQLite, aby objąć również wywołujące serwisy i przyszłe alerty. Sam callback on_commit nie przygotowuje trwałego pending przed commit. Kontrakt zagnieżdżonych atomic i callbacków: [dokumentacja Django 5.2](https://docs.djangoproject.com/en/5.2/topics/db/transactions/). Szczegóły implementacji i ograniczenia: [instrukcja integralności](../../docs/module-3/integrity.md).

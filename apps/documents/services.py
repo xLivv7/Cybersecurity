@@ -8,6 +8,7 @@ from apps.accounts.backends import password_expired
 from apps.accounts.models import User
 from apps.audit.access import audit_denials
 from apps.audit.catalog import Resource
+from apps.audit.checkpoints import require_writable
 from apps.audit.integration import domain_context
 from apps.security.selectors import get_security_settings
 from apps.security.services import database_operation
@@ -33,6 +34,7 @@ def current_actor(actor):
 @database_operation
 def _create_document(actor, *, title, body):
     with transaction.atomic():
+        require_writable()
         actor = current_actor(actor)
         if not can(actor, "create"):
             raise PermissionDenied
@@ -42,6 +44,7 @@ def _create_document(actor, *, title, body):
 @database_operation
 def _edit_document(actor, document_id, *, title, body):
     with transaction.atomic():
+        require_writable()
         actor = current_actor(actor)
         document = Document.objects.get(pk=document_id)
         if not can(actor, "edit", document):
@@ -54,6 +57,7 @@ def _edit_document(actor, document_id, *, title, body):
 @database_operation
 def _transition_document(actor, document_id, operation):
     with transaction.atomic():
+        require_writable()
         actor = current_actor(actor)
         document = Document.objects.get(pk=document_id)
         if operation not in ("publish", "withdraw") or not can(

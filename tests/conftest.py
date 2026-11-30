@@ -175,12 +175,13 @@ def file_database(transactional_db, tmp_path, settings):
 @pytest.fixture(autouse=True)
 def isolated_audit_checkpoints(db, settings, tmp_path):
     """Explicitly bootstrap only disposable test data; never the local baseline."""
-    from apps.audit.checkpoints import publish
+    from apps.audit.checkpoints import create_recovery_key, publish
     from apps.audit.integrity import daily_manifest
     from apps.audit.models import AuditCheckpoint
 
     settings.AUDIT_INTEGRITY_DIR = tmp_path / "audit-integrity"
     settings.AUDIT_INTEGRITY_DIR.mkdir()
+    create_recovery_key()
     manifest = daily_manifest()
     AuditCheckpoint.objects.update_or_create(
         pk=1, defaults={"confirmed": manifest, "pending": None}

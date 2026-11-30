@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-30",
+  "environment": "isolated synthetic database and integrity directory",
+  "healthy_checks": 2,
+  "healthy_snapshots": [
+    68,
+    69
+  ],
+  "tampered_checks": 2,
+  "tampered_snapshots": [
+    70,
+    71
+  ],
+  "tampered_day": "2026-11-30",
+  "missing_inventory": "unconfirmed",
+  "audit_result_recorded": true,
+  "mobile": {
+    "documentWidth": 375,
+    "viewport": 390
+  },
+  "production_data_changed_by_browser_qa": false,
+  "regression": {
+    "python_pass": 766,
+    "javascript_pass": 8,
+    "canonical_format_tests": 19,
+    "checkpoint_tests": 17,
+    "verification_tests": 29
+  },
+  "final_authenticated_recovery_build": {
+    "healthy_checks": 2,
+    "snapshots": [
+      68,
+      69
+    ],
+    "private_key_exposed": false
+  }
+}

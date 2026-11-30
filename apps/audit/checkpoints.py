@@ -1,7 +1,11 @@
 """Crash-recognizable DB/file publication, with no automatic trust reset."""
 
+import hashlib
+import hmac
 import os
+import secrets
 import tempfile
+import time
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -33,6 +37,7 @@ class IntegrityResult:
     count: int = 0
     day: str = ""
     code: str = ""
+    audit_recorded: bool = False
 
 
 def state():
@@ -49,7 +54,14 @@ def atomic_file(path, value):
             handle.write(json_bytes(value) + b"\n")
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary, path)
+        for attempt in range(6):
+            try:
+                os.replace(temporary, path)
+                break
+            except PermissionError as error:
+                if getattr(error, "winerror", None) not in {5, 32, 33} or attempt == 5:
+                    raise
+                time.sleep(0.01 * 2**attempt)
         if os.name != "nt":
             descriptor = os.open(path.parent, os.O_RDONLY)
             try:
@@ -72,6 +84,104 @@ def publish(manifest):
     atomic_file(directory / "inventory.json", manifest)
 
 
+def create_recovery_key():
+    path = Path(settings.AUDIT_INTEGRITY_DIR) / ".recovery-key"
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "wb") as handle:
+        handle.write(secrets.token_bytes(32))
+        handle.flush()
+        os.fsync(handle.fileno())
+    if os.name != "nt":
+        descriptor = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+
+
+def recovery_key():
+    key = (Path(settings.AUDIT_INTEGRITY_DIR) / ".recovery-key").read_bytes()
+    if len(key) != 32:
+        raise ValueError("Invalid recovery key")
+    return key
+
+
+def signed_pending(manifest, *, base, initial=False, publications=None):
+    value = {
+        "manifest": manifest,
+        "base": hashlib.sha256(json_bytes(base)).hexdigest(),
+        "initial": initial,
+        "publications": [manifest] if publications is None else publications,
+    }
+    value["signature"] = hmac.new(
+        recovery_key(), b"AUDIT-PENDING-V1\x00" + json_bytes(value), hashlib.sha256
+    ).hexdigest()
+    return value
+
+
+def authenticated_pending(checkpoint):
+    value = checkpoint.pending
+    if (
+        type(value) is not dict
+        or value.keys() != {"manifest", "base", "initial", "publications", "signature"}
+        or not valid_manifest(value["manifest"])
+        or type(value["signature"]) is not str
+        or type(value["initial"]) is not bool
+        or type(value["publications"]) is not list
+        or not value["publications"]
+        or any(not valid_manifest(item) for item in value["publications"])
+        or value["publications"][-1] != value["manifest"]
+    ):
+        return None
+    try:
+        expected = signed_pending(
+            value["manifest"],
+            base=checkpoint.confirmed,
+            initial=value["initial"],
+            publications=value["publications"],
+        )
+        return (
+            value["manifest"]
+            if value["base"] == expected["base"]
+            and hmac.compare_digest(value["signature"], expected["signature"])
+            else None
+        )
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def recoverable_files(checkpoint, pending):
+    directory = Path(settings.AUDIT_INTEGRITY_DIR)
+    old = checkpoint.confirmed
+    initial = checkpoint.pending["initial"]
+    allowed_manifests = [old, *checkpoint.pending["publications"]]
+    inventory = directory / "inventory.json"
+    if inventory.exists():
+        if inventory.read_bytes() not in [
+            json_bytes(item) + b"\n" for item in allowed_manifests
+        ]:
+            return False
+    elif not initial:
+        return False
+    expected_names = {day_filename(day) for day in pending["days"]}
+    if any(path.name not in expected_names for path in directory.glob("*.sha256.json")):
+        return False
+    for day in pending["days"]:
+        path = directory / day_filename(day)
+        if not path.exists():
+            if day in old["days"] and not initial:
+                return False
+            continue
+        allowed = [
+            json_bytes(item["days"][day]) + b"\n"
+            for item in allowed_manifests
+            if day in item["days"]
+        ]
+        if path.read_bytes() not in allowed:
+            return False
+    return True
+
+
 def valid_manifest(value):
     if type(value) is not dict or value.keys() != {
         "version",
@@ -81,7 +191,8 @@ def valid_manifest(value):
     }:
         return False
     if (
-        value["version"] != VERSION
+        type(value["version"]) is not int
+        or value["version"] != VERSION
         or any(
             type(value[key]) is not int or value[key] < 0
             for key in ("snapshot_id", "count")
@@ -95,6 +206,7 @@ def valid_manifest(value):
             if (
                 type(item) is not dict
                 or item.keys() != {"version", "day", "count", "last_id", "sha256"}
+                or type(item["version"]) is not int
                 or item["version"] != VERSION
                 or item["day"] != day
             ):
@@ -143,10 +255,20 @@ def inspect_integrity(*, prefix=False):
         return IntegrityResult("tampered", **arguments, day=day, code="data_mismatch")
     if checkpoint.pending is not None:
         return IntegrityResult("unconfirmed", **arguments, code="pending")
+    try:
+        recovery_key()
+    except (OSError, ValueError):
+        return IntegrityResult("unconfirmed", **arguments, code="recovery_key")
     directory = Path(settings.AUDIT_INTEGRITY_DIR)
     try:
         for day, item in sorted(expected["days"].items()):
-            if (directory / day_filename(day)).read_bytes() != json_bytes(item) + b"\n":
+            try:
+                actual_file = (directory / day_filename(day)).read_bytes()
+            except OSError:
+                return IntegrityResult(
+                    "unconfirmed", **arguments, day=day, code="missing_day_file"
+                )
+            if actual_file != json_bytes(item) + b"\n":
                 return IntegrityResult(
                     "unconfirmed", **arguments, day=day, code="day_file"
                 )
@@ -179,8 +301,6 @@ def prepare_commit():
     if checkpoint is None:
         return None  # migrate / explicit first bootstrap; recorder still refuses.
     actual = daily_manifest()
-    if actual == getattr(connection, "audit_start_manifest", None):
-        return None
     if actual == checkpoint.confirmed:
         return None
     baseline = getattr(connection, "audit_baseline", None)
@@ -192,7 +312,9 @@ def prepare_commit():
         raise ValueError("Audit baseline not intact")
     from .models import AuditCheckpoint
 
-    AuditCheckpoint.objects.filter(pk=1).update(pending=actual)
+    AuditCheckpoint.objects.filter(pk=1).update(
+        pending=signed_pending(actual, base=checkpoint.confirmed)
+    )
     return actual
 
 
@@ -219,7 +341,14 @@ def initialize():
         ):
             raise ValueError("Baseline already exists; use recovery for pending")
         manifest = daily_manifest()
-        AuditCheckpoint.objects.create(pk=1, confirmed=manifest, pending=manifest)
+        key_path = Path(settings.AUDIT_INTEGRITY_DIR) / ".recovery-key"
+        if not key_path.exists():
+            create_recovery_key()
+        AuditCheckpoint.objects.create(
+            pk=1,
+            confirmed=manifest,
+            pending=signed_pending(manifest, base=manifest, initial=True),
+        )
         # Hold the same file lock through commit AND publication.
         connection.audit_after_commit = manifest
 
@@ -229,13 +358,10 @@ def recover():
         raise ValueError("Recovery requires an outer transaction")
     with maintenance("recover"), transaction.atomic():
         checkpoint = state()
-        if (
-            checkpoint is None
-            or checkpoint.pending is None
-            or not valid_manifest(checkpoint.pending)
-        ):
+        pending = authenticated_pending(checkpoint) if checkpoint is not None else None
+        if pending is None:
             raise ValueError("No valid pending checkpoint")
-        if daily_manifest() != checkpoint.pending:
+        if daily_manifest() != pending:
             raise ValueError("Pending snapshot differs from the database")
         # Recompute the protected old prefix, even if some files were replaced
         # before a crash. Never bless an unrelated current database snapshot.
@@ -245,4 +371,6 @@ def recover():
             or daily_manifest(upper_id=old["snapshot_id"]) != old
         ):
             raise ValueError("Protected prefix differs")
-        connection.audit_after_commit = checkpoint.pending
+        if not recoverable_files(checkpoint, pending):
+            raise ValueError("Files do not match the authenticated old/new publication")
+        connection.audit_after_commit = pending

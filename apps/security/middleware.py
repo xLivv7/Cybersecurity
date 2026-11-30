@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from django.conf import settings
 from django.contrib import auth
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.http import Http404, HttpResponse
 from django.middleware.csrf import rotate_token
 from django.shortcuts import redirect
@@ -73,9 +73,9 @@ class SecurityContextMiddleware(MiddlewareMixin):
                     rotate_token(request)
                     request.session[CONTEXT_KEY] = data
                     request.session.save()
-            except AuditUnavailable as error:
+            except (AuditUnavailable, DatabaseError):
                 auth.logout(request)
-                return self.process_exception(request, error)
+                return self.process_exception(request, AuditUnavailable())
         # Limited contexts cannot reach future application views accidentally.
         if data["scope"] == "limited" and request.resolver_match.view_name not in (
             "security:password_required",
@@ -88,6 +88,21 @@ class SecurityContextMiddleware(MiddlewareMixin):
             except AuditUnavailable as error:
                 return self.process_exception(request, error)
             return redirect("security:password_required")
+        if getattr(
+            view_func, "requires_security_context", False
+        ) and request.resolver_match.view_name not in (
+            "home",
+            "audit:verify",
+            "accounts:logout",
+            "security:session_status",
+        ):
+            from apps.audit.checkpoints import require_writable
+
+            try:
+                with transaction.atomic():
+                    require_writable()
+            except (AuditUnavailable, DatabaseError):
+                return self.process_exception(request, AuditUnavailable())
         if (
             not request.path.startswith(settings.STATIC_URL)
             and getattr(view_func, "counts_as_activity", True)

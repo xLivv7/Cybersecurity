@@ -1,6 +1,6 @@
 # Plan techniczny monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E16 ukończone; następne T066/E17
+Status: E14–E17 ukończone; następne T069/E18
 Wersja: 0.1
 Data: 2026-11-30
 Wariant: 7
@@ -143,3 +143,16 @@ Pełna regresja: **637 Python i 8 JavaScript PASS**; Ruff, formatowanie, Django 
 T063–T065 ukończono 2026-11-30. ADMIN ma listę z filtrami, podpisanym zakresem, paginacją i eksportem CSV do 10 000 rekordów. Obie operacje używają wspólnego selektora i ponownej kontroli wersji konta w transakcji. Odczyt oraz eksport mają własny audyt poza wybranym snapshotem. Niepoprawne metadane nie są ujawniane, HTML podlega escapingowi, CSV neutralizuje formuły, a błędy odczytu i CSRF zachowują prywatne odpowiedzi bez cache.
 
 Pełna regresja: **701 Python i 8 JavaScript PASS**; Ruff, format 172 plików, Django check i zgodność migracji PASS. Rzeczywista przeglądarka na syntetycznej bazie potwierdziła strony 50/17, łączne filtry, zgodność pobranego CSV, klawiaturę, walidację i widok telefonu. [Protokół interfejsu](../../docs/module-3/ui-acceptance.md) rozróżnia tę kontrolę od odbioru dostawcy CAPTCHA. Brak nowych migracji i zależności; nie zmieniano rzeczywistych kont ani nie wysyłano alertów. Następne T066/E17 dotyczy dziennych sum SHA-256, potem E18 detekcji.
+
+
+## Realizacja E17
+
+T066–T068 ukończono 2026-11-30, po jednym commicie na zadanie. Kanonizacja obejmuje wszystkie 15 pól, UTC/UTF-8 i ramki długości. Obowiązkowy backend apps.audit.db uzyskuje blokadę pliku przed zewnętrzną transakcją SQLite i obejmuje wszystkie jej wpisy jednym checkpointem. AuditCheckpoint/pending powstaje przed commit, pliki dni/inwentarz po nim, potwierdzenie jako ostatnia atomowa instrukcja. Zapis bez nowego wpisu (np. aktywność sesji) nie aktualizuje sum i nie ustanawia zaufania. Migracje nie inicjalizują punktu odniesienia automatycznie; operator ma oddzielne init/recover/verify.
+
+Kontrola ADMIN ma POST/CSRF, pełny snapshot i trzy wyniki. Nie pozwala maskować usunięcia dnia, braku sum, nieczytelnego wpisu ani ingerencji nowym wpisem. Systemowy wynik problemu zachowuje pliki. Dla dokładnego pending można dopisać tylko właśnie utworzony wynik bez publikacji; jawne recovery nadal porównuje całość z oczekiwanym snapshotem i starym prefiksem. Brak resetu przez panel. Pulpit i kontrola pozostają dostępne po zablokowaniu zwykłych chronionych operacji.
+
+19 testów formatu, 17 rzeczywistych transakcji/procesów i 29 kontroli PASS. Pełna regresja: **766 pytest w 182,79 s i 8 JavaScript PASS**. Ruff, format 187 plików, Django check i zgodność migracji PASS. Przeglądarka na syntetycznej bazie pokazała wszystkie trzy stany, brak ukrycia ingerencji po powtórnej kontroli i widok 390 px. [Instrukcja](../../docs/module-3/integrity.md), [protokół](../../docs/module-3/ui-acceptance.md).
+
+Migrację 0004 zastosowano lokalnie po backup SQLite, porównując i zachowując wszystkie 17 dotychczasowych tabel danych (osobno zmiany rejestru migracji/uprawnień). Jawna pierwsza inicjalizacja i komenda verify dały intact; zachowano także spójną kopię bazy wraz z plikami poza Git. Konta, hasła i ustawienia pozostały bez zmian. Nie dodano zależności, nie wysyłano alertów, nie uruchamiano zdalnego CI ani push. Następne E18 obejmuje detekcję 5/300 s, 3/600 s i komunikaty ADMIN.
+
+Pending jest uwierzytelniany HMAC-SHA-256 kluczem z prywatnego pliku poza bazą. Recovery sprawdza stare/oczekiwane etapy publikacji, aby podrobiony stan SQLite i replay wcześniejszego pending nie mogły zastąpić nowszych sum. Brak klucza daje stan niepotwierdzony; kopia obejmuje cały katalog. Format dziennych SHA-256 pozostaje wersją 1.

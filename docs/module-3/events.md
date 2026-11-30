@@ -1,6 +1,6 @@
 # Katalog zdarzeń i pokrycie audytu
 
-Stan: E16, wariant 7. Wszystkie 26 kodów z pierwszej tabeli jest podłączonych do aplikacji. Dziennik jest osobną tabelą `audit_auditevent`; nie jest czyszczony razem z incydentami modułu 2. Przeglądanie i eksport przez panel ADMIN zapisują również własne wyniki.
+Stan: E17, wariant 7. Wszystkie 27 kodów z pierwszej tabeli jest podłączonych do aplikacji. Dziennik jest osobną tabelą `audit_auditevent`; nie jest czyszczony razem z incydentami modułu 2. Przeglądanie i eksport przez panel ADMIN zapisują również własne wyniki.
 
 ## Zdarzenia wdrożone
 
@@ -34,6 +34,7 @@ Stan: E16, wariant 7. Wszystkie 26 kodów z pierwszej tabeli jest podłączonych
 | `canary_registered` | `apps/security/management/commands/register_canary.py` | Rezerwacja lub odmowa; w audycie wyłącznie HMAC nazwy pułapki | `tests/audit/test_administration.py`, `tests/security/test_canaries.py` |
 | `journal_viewed` | `apps/audit/views.py` | Odczyt albo błąd filtrów; sukces po wybraniu snapshotu, bez podpisanego tokenu w metadanych | `tests/audit/test_journal.py`, `tests/audit/test_journal_regression.py` |
 | `journal_exported` | `apps/audit/views.py` | Sukces przed wydaniem CSV lub bezpieczna odmowa; własny wpis poza snapshotem | `tests/audit/test_export.py`, `tests/audit/test_journal_regression.py` |
+| `integrity_checked` | `apps/audit/verification.py`, panel i komenda operatora | Cała historia przed własnym wpisem; sukces zdrowy lub systemowy wynik problemu bez resetu sum | `tests/audit/test_verification.py`, `tests/audit/test_checkpoints.py` |
 
 Lokalne `seed_demo` korzysta z tych samych serwisów tworzenia i resetowania kont, więc ich zmiany również przechodzą przez recorder. Samo `check_audit` kontroluje schemat i triggery, nie czyta treści dziennika ani nie potwierdza kryptograficznej integralności.
 
@@ -41,7 +42,6 @@ Lokalne `seed_demo` korzysta z tych samych serwisów tworzenia i resetowania kon
 
 | Kod | Etap | Stan |
 |---|---|---|
-| `integrity_checked` | E17/T068 | Wynik pełnej kontroli dziennych sum; jeszcze niewdrożone |
 | `alert` | E18/T069–T071 | Przekroczenie progu i komunikat ADMIN; jeszcze niewdrożone |
 
 Samo istnienie kodu w modelu nie oznacza ukończenia funkcji. Pełny odbiór modułu 3 pozostaje w E19.

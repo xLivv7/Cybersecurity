@@ -94,7 +94,7 @@ def test_post_commit_failure_has_durable_pending_and_exact_recovery(
     with patch.object(checkpoints, target, failure), pytest.raises(AuditUnavailable):
         append()
     assert AuditEvent.objects.count() == count + 1
-    pending = AuditCheckpoint.objects.get().pending
+    pending = checkpoints.authenticated_pending(AuditCheckpoint.objects.get())
     assert pending == daily_manifest()
     assert checkpoints.inspect_integrity().status == "unconfirmed"
     with pytest.raises(AuditUnavailable):
@@ -292,4 +292,90 @@ def test_missing_baseline_requires_explicit_first_bootstrap(file_database, setti
     with pytest.raises(AuditUnavailable):
         append()
     call_command("init_audit_integrity", trust_current_history=True)
+    assert checkpoints.inspect_integrity().status == "intact"
+
+
+def test_database_only_forgery_of_pending_cannot_reseal_extra_event(
+    file_database, settings
+):
+    fields = [
+        field for field in AuditEvent._meta.concrete_fields if not field.primary_key
+    ]
+    columns = ", ".join(connection.ops.quote_name(field.column) for field in fields)
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f"INSERT INTO audit_auditevent ({columns}) SELECT {columns} FROM audit_auditevent ORDER BY id LIMIT 1"
+        )
+    checkpoint = AuditCheckpoint.objects.get()
+    # An owner of SQLite can fabricate a structurally correct manifest, but
+    # cannot authenticate it with the private file outside the database.
+    forged = checkpoints.signed_pending(daily_manifest(), base=checkpoint.confirmed)
+    forged["signature"] = "0" * 64
+    AuditCheckpoint.objects.filter(pk=1).update(pending=forged)
+    before = files(settings)
+    with pytest.raises(ValueError):
+        checkpoints.recover()
+    assert files(settings) == before
+    assert checkpoints.inspect_integrity().status != "intact"
+
+
+def test_replayed_authentic_old_pending_cannot_roll_back_newer_files(
+    file_database, settings
+):
+    with (
+        patch.object(checkpoints, "publish", side_effect=OSError()),
+        pytest.raises(AuditUnavailable),
+    ):
+        append()
+    old = AuditCheckpoint.objects.get()
+    checkpoints.recover()
+    append()
+    before = files(settings)
+    protection = __import__("importlib").import_module(
+        "apps.audit.migrations.0003_append_only"
+    )
+    with connection.cursor() as cursor:
+        cursor.execute("DROP TRIGGER audit_no_delete")
+        cursor.execute(
+            "DELETE FROM audit_auditevent WHERE id > %s",
+            [old.pending["manifest"]["snapshot_id"]],
+        )
+        cursor.execute(protection.DELETE_TRIGGER)
+    AuditCheckpoint.objects.filter(pk=1).update(
+        confirmed=old.confirmed, pending=old.pending
+    )
+    assert checkpoints.authenticated_pending(AuditCheckpoint.objects.get()) is not None
+    with pytest.raises(ValueError):
+        checkpoints.recover()
+    assert files(settings) == before
+
+
+def test_missing_private_recovery_key_never_passes_or_recovers(file_database, settings):
+    with (
+        patch.object(checkpoints, "publish", side_effect=OSError()),
+        pytest.raises(AuditUnavailable),
+    ):
+        append()
+    (Path(settings.AUDIT_INTEGRITY_DIR) / ".recovery-key").unlink()
+    before = files(settings)
+    with pytest.raises(ValueError):
+        checkpoints.recover()
+    assert (
+        checkpoints.inspect_integrity().status != "intact" and files(settings) == before
+    )
+
+
+def test_first_bootstrap_failure_can_recover_authenticated_missing_files(
+    file_database, settings
+):
+    AuditCheckpoint.objects.all().delete()
+    for path in Path(settings.AUDIT_INTEGRITY_DIR).glob("*.json"):
+        path.unlink()
+    with (
+        patch.object(checkpoints, "publish", side_effect=OSError()),
+        pytest.raises(OperationalError),
+    ):
+        checkpoints.initialize()
+    assert checkpoints.inspect_integrity().status == "unconfirmed"
+    checkpoints.recover()
     assert checkpoints.inspect_integrity().status == "intact"

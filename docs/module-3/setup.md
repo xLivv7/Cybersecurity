@@ -1,6 +1,6 @@
 # Konfiguracja dziennika bezpieczeństwa
 
-Stan: E14–E16, moduł 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe; logowanie, sesje, hasła, administracja i odmowy dostępu zapisują zdarzenia. [Katalog zdarzeń](events.md) wskazuje źródła i testy. Pełna sesja ADMIN udostępnia „Dziennik” pod `/management/audit/`: listę, filtry i eksport CSV. [Instrukcja przeglądania i eksportu](journal.md), [odbiór interfejsu](ui-acceptance.md). Dzienne sumy SHA-256 należą do E17, detekcja i komunikaty do E18. Obecny etap nie potwierdza jeszcze integralności kryptograficznej.
+Stan: E14–E17, moduł 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe; logowanie, sesje, hasła, administracja i odmowy dostępu zapisują zdarzenia. [Katalog zdarzeń](events.md) wskazuje źródła i testy. Pełna sesja ADMIN udostępnia „Dziennik” pod `/management/audit/`: listę, filtry i eksport CSV. [Instrukcja przeglądania i eksportu](journal.md), [odbiór interfejsu](ui-acceptance.md). Dzienne sumy SHA-256, pending/recovery i pełna kontrola są gotowe. [Instrukcja integralności](integrity.md) opisuje pierwszą inicjalizację, kopie i odtwarzanie. Detekcja i komunikaty pozostają w E18.
 
 ## Aktualizacja lokalnej instalacji
 
@@ -11,6 +11,8 @@ PowerShell:
 ```powershell
 .venv\Scripts\python.exe manage.py migrate
 .venv\Scripts\python.exe manage.py check_audit
+# Tylko przy pierwszym przejściu na E17, po kopii i kontroli historii:
+.venv\Scripts\python.exe manage.py init_audit_integrity --trust-current-history
 .venv\Scripts\python.exe manage.py runserver
 ```
 
@@ -19,6 +21,8 @@ Linux:
 ```bash
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py check_audit
+# Jednorazowa inicjalizacja po kopii i kontroli historii:
+.venv/bin/python manage.py init_audit_integrity --trust-current-history
 .venv/bin/python manage.py runserver
 ```
 
@@ -38,7 +42,7 @@ $env:AUDIT_INTEGRITY_DIR = 'C:\CybersecurityLocal\audit-integrity'
 
 W produkcji `AUDIT_INTEGRITY_DIR` musi być ustawione jawnie w otoczeniu procesu. Produkcja nie wczytuje `.env`. Katalog powinien być prywatny, dostępny tylko dla konta procesu i uprawnionego operatora. Wewnątrz projektu dozwolone jest wyłącznie `.runtime/`; poza projektem można użyć odrębnej lokalizacji. Katalog nie może być katalogiem publicznym static/media, jego podkatalogiem ani nadrzędnym katalogiem obejmującym publiczne dane. Walidacja uwzględnia ścieżki rozwiązane po dowiązaniach.
 
-E14 waliduje konfigurację, ale nie tworzy jeszcze plików SHA-256 i nie testuje ich zapisu. E17 wprowadzi tworzenie plików, kontrolę uprawnień przez rzeczywisty zapis, atomową publikację, pending i recovery. Sam poprawny katalog nie jest dowodem kryptograficznej integralności.
+E17 tworzy dzienne SHA-256 i inwentarz po jawnej inicjalizacji. Obowiązkowy backend `apps.audit.db` koordynuje blokadę pliku przed BEGIN oraz pending/publikację po commit. Brak sum nie inicjalizuje nowej bazy zaufania. Nie ponawiaj inicjalizacji istniejącego dziennika — użyj opisanej procedury recovery wyłącznie dla dokładnego pending.
 
 Audyt jest obowiązkowy. Nie istnieje obsługiwany przełącznik `AUDIT_ENABLED`; jego ustawienie powoduje błąd konfiguracji. Usunięcie `apps.audit` z `INSTALLED_APPS`, wyłączenie `USE_TZ` lub ustawienie routingu do innej bazy jest odrzucane przy inicjalizacji Django. Obecna ochrona SQL jest przeznaczona dla SQLite.
 
@@ -55,9 +59,9 @@ Audyt jest obowiązkowy. Nie istnieje obsługiwany przełącznik `AUDIT_ENABLED`
 
 Domyślnie `purge_security_events` pokazuje kandydatów bez usuwania. Przełącznik `--execute` nie rozszerza zakresu na audyt ani katalog plików. Późniejsze modele alertów również pozostaną poza tą komendą.
 
-Nie ma aplikacyjnej funkcji edycji ani usuwania wpisów audytu. Ochrona działa na poziomie modelu/QuerySet i triggerów bazy, także dla surowych UPDATE/DELETE oraz podmiany przez `INSERT OR REPLACE`. Konto procesu potrzebuje zapisu do SQLite, więc właściciel systemu/pliku bazy nadal może ingerować poza aplikacją; wykrywanie takiej ingerencji należy do E17. Nie używaj `flush`, cofania schematu ani ręcznych SQL do utrzymania rzeczywistego dziennika. Testowy flush używa wyłącznie fixture pytest w odrębnej bazie.
+Nie ma aplikacyjnej funkcji edycji ani usuwania wpisów audytu. Ochrona działa na poziomie modelu/QuerySet i triggerów bazy, także dla surowych UPDATE/DELETE oraz podmiany przez `INSERT OR REPLACE`. Konto procesu potrzebuje zapisu do SQLite, więc właściciel systemu/pliku bazy nadal może ingerować poza aplikacją; E17 wykrywa taką ingerencję względem chronionych plików. Nie używaj `flush`, cofania schematu ani ręcznych SQL do utrzymania rzeczywistego dziennika. Testowy flush używa wyłącznie fixture pytest w odrębnej bazie.
 
-Dziennik nie ma w tym module automatycznego czyszczenia. Monitoruj rozmiar bazy i wolne miejsce, zachowuj kopie oraz ogranicz dostęp do plików. Po E17 kopia musi obejmować spójnie bazę i pliki sum. Rzeczywistych baz, logów, eksportów, kluczy i checkpointów nie dodajemy do Git.
+Dziennik nie ma w tym module automatycznego czyszczenia. Monitoruj rozmiar bazy i wolne miejsce, zachowuj kopie oraz ogranicz dostęp do plików. Kopia musi obejmować spójnie bazę i pliki sum. Rzeczywistych baz, logów, eksportów, kluczy i checkpointów nie dodajemy do Git.
 
 ## Kontrakt zapisu dla kolejnych etapów
 

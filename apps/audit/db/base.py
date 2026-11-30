@@ -15,13 +15,13 @@ class DatabaseWrapper(SQLiteWrapper):
     audit_lock = None
     audit_baseline = None
     audit_after_commit = None
-    audit_start_manifest = None
+    audit_start_signature = None
 
     def _release_audit_lock(self):
         if self.audit_lock:
             self.audit_lock.release()
         self.audit_lock = self.audit_baseline = self.audit_after_commit = None
-        self.audit_start_manifest = None
+        self.audit_start_signature = None
 
     def _start_transaction_under_autocommit(self):
         from apps.audit.checkpoints import inspect_integrity, maintenance_mode
@@ -42,10 +42,15 @@ class DatabaseWrapper(SQLiteWrapper):
                 "audit_auditcheckpoint",
                 "audit_auditevent",
             } <= tables and maintenance_mode.get() is None:
-                self.audit_baseline = inspect_integrity()
-                from apps.audit.integrity import daily_manifest
+                from apps.audit.checkpoints import IntegrityResult
 
-                self.audit_start_manifest = daily_manifest()
+                self.audit_start_signature = self._audit_signature()
+                try:
+                    self.audit_baseline = inspect_integrity()
+                except (ValueError, TypeError, AttributeError, OverflowError):
+                    self.audit_baseline = IntegrityResult(
+                        "unconfirmed", code="unreadable"
+                    )
         except Exception:
             if self.connection and self.connection.in_transaction:
                 self.connection.rollback()
@@ -72,7 +77,8 @@ class DatabaseWrapper(SQLiteWrapper):
                 "audit_auditcheckpoint",
                 "audit_auditevent",
             } <= tables and maintenance_mode.get() is None:
-                manifest = prepare_commit()
+                if self._audit_signature() != self.audit_start_signature:
+                    manifest = prepare_commit()
             super()._commit()
             if manifest is not None:
                 finish_commit(manifest)
@@ -82,6 +88,16 @@ class DatabaseWrapper(SQLiteWrapper):
         finally:
             if self.connection is None or not self.connection.in_transaction:
                 self._release_audit_lock()
+
+    def _audit_signature(self):
+        # Immutable rows cannot be updated by the application. This only skips
+        # checkpoint work for transactions without appended/deleted rows (e.g.
+        # session activity); it never establishes or advances trust.
+        return tuple(
+            self.connection.execute(
+                "SELECT MAX(id), COUNT(*) FROM audit_auditevent"
+            ).fetchone()
+        )
 
     def _rollback(self):
         try:

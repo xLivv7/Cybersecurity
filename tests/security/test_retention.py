@@ -33,7 +33,7 @@ def test_retention_boundary_preview_and_preservation(
     clock.set(now)
     audit_before = list(AuditEvent.objects.order_by("pk").values())
     settings.AUDIT_INTEGRITY_DIR = tmp_path / "audit-integrity"
-    settings.AUDIT_INTEGRITY_DIR.mkdir()
+    settings.AUDIT_INTEGRITY_DIR.mkdir(exist_ok=True)
     checksum = settings.AUDIT_INTEGRITY_DIR / "sentinel.sha256.json"
     checksum.write_bytes(b"untouched-checkpoint")
     old = now - timedelta(days=7, microseconds=1)

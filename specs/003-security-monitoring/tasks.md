@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E17 w realizacji, 12/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.11
+Status: E14–E17 ukończone, 13/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.12
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -166,13 +166,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T068 Weryfikacja całego dziennika dla ADMIN
 
-- [ ] Dodać pełną kontrolę i jednoznaczny wynik w panelu oraz komendzie operatora.
+- [x] Dodać pełną kontrolę i jednoznaczny wynik w panelu oraz komendzie operatora.
 
 **Zakres:** POST z CSRF, cały dziennik i inwentarz, trzy stany wyniku, wskazanie dnia rozbieżności. Rejestrować snapshot i wynik weryfikacji. Przy ingerencji zachować zaufane pliki, zablokować zwykłe operacje chronione i umożliwić specjalny systemowy wpis wyniku bez zmiany naruszonego checkpointu. Nie dodawać przycisku automatycznej naprawy/resetu sum.
 
 **Zależności:** T063, T067.
 **Wymagania:** M3-LOG-04, M3-VIEW-01, M3-INT-03–06; M3-AC-08–10.
 **Gotowe, gdy:** zmiana/usunięcie wpisu, brak całego dnia, brak/uszkodzenie pliku i pending nigdy nie dają „nienaruszony”. Ponowna kontrola po własnym wpisie wyniku zachowuje wykryty problem; zdrowy dziennik po kontroli nadal przechodzi kontrolę. Brak uprawnień nie ujawnia danych.
+
+**Wykonano 2026-11-30:** pełna kontrola POST/CSRF w panelu ADMIN i komenda verify_audit_integrity, trzy stany, snapshot przed własnym wynikiem i systemowy zapis problemu bez podmiany sum. Zwykłe operacje chronione odmawiają, pulpit/kontrola/status/wylogowanie pozostają dostępne. Dokładny pending może objąć znany wynik kontroli i nadal wymaga jawnego recovery. HMAC prywatnym kluczem poza bazą i kontrola etapów publikacji blokują podrobienie oraz replay pending. 29 testów kontroli i 17 checkpointów PASS; pełna regresja 766 Python i 8 JavaScript PASS. Przeglądarka potwierdziła wszystkie trzy stany oraz utrzymanie ingerencji po kolejnym wyniku. Instrukcje i dowody: `docs/module-3/integrity.md`, `ui-acceptance.md`, `evidence/e17-*`. Lokalna migracja i inicjalizacja po kopii zachowały 17 dotychczasowych tabel danych; kontrola nienaruszona. T066–T068 zamykają E17, następne T069/E18.
 
 ## E18 Dwie reguły detekcji i komunikaty ADMIN
 

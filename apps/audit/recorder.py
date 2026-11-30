@@ -110,6 +110,10 @@ def operator_context(*, target=None):
 
 @sensitive_variables()
 def record_event(context, action, result, reason, *, metadata=None):
+    from .checkpoints import maintenance_mode
+
+    if maintenance_mode.get() == "verify" and action != "integrity_checked":
+        raise invalid_payload()
     if not isinstance(context, AuditContext):
         raise invalid_payload()
     event = AuditEvent(

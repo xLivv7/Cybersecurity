@@ -43,3 +43,14 @@ Do ponowienia automatycznej kontroli użyj środowiska testowego i poleceń:
 ```
 
 Kontrolę wizualną powtórz na osobnej bazie po migracjach: przygotuj co najmniej 51 syntetycznych zdarzeń przez recorder, zaloguj pełną sesję ADMIN, otwórz „Dziennik”, przejdź strony, połącz wszystkie filtry i pobierz CSV. Porównaj ID pliku z oczekiwanym zbiorem, sprawdź pusty wynik oraz odwrócone daty, następnie przejdź formularz klawiaturą i obejrzyj widoki 1280 oraz 390 px. [Instrukcja funkcji](journal.md) opisuje zakres i format. Konkretne ID powyżej odnoszą się wyłącznie do wykonanej syntetycznej demonstracji.
+
+
+## Odbiór E17/T068 — 2026-11-30
+
+Osobny proces QA, syntetyczna SQLite, prywatny katalog sum w runtime, odrębne cookies i kontrolowany transport Siteverify. Wyłącznie QA ma 60 minut bezczynności. Do tej bazy jawnie zainicjalizowano punkt odniesienia; nie dodano endpointu bootstrapu ani ingerencji do projektu.
+
+Dwie kontrole przyciskiem pokazały „Dziennik nienaruszony” dla snapshotów 68 i 69; własny wynik poprzedniej kontroli jest prawidłowo objęty kolejnymi sumami. Po zachowaniu kopii zmieniono przez lokalnego operatora jeden syntetyczny wpis i odtworzono triggery. Kontrole 70 i 71 pokazały „Wykryto ingerencję” z dniem 2026-11-30, także po Enter i na telefonie 390×844. Nie zmieniły zaufanych sum. Następnie odtworzono znaną syntetyczną kopię i usunięto jej inwentarz: interfejs pokazał stan niepotwierdzony i zapis systemowego wyniku. Rzeczywistej bazy nie używano do ingerencji.
+
+Dowody: [pomiary](evidence/e17-browser-checks.json), [stan zdrowy](evidence/e17-intact.jpg), [ingerencja](evidence/e17-tampered.jpg), [brak inwentarza](evidence/e17-unconfirmed.jpg), [telefon](evidence/e17-mobile.jpg). Nie stanowią nowego odbioru dostawcy CAPTCHA ani zamknięcia E19. Warunki i polecenia operatora opisuje [instrukcja integralności](integrity.md).
+
+Po dodaniu uwierzytelnienia recovery wykonano nową izolowaną sesję QA na bieżącym kodzie. Dwie kontrole ponownie dały stan nienaruszony dla snapshotów 68/69; zrzut stanu zdrowego został odświeżony. Prywatny klucz nie jest widoczny w interfejsie ani dowodach.

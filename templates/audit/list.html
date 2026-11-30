@@ -13,6 +13,7 @@
       <div class="actions audit-filter-actions"><button type="submit">Zastosuj filtry</button><a href="{% url 'audit:list' %}">Wczytaj najnowsze i wyczyść filtry</a></div>
     </form>
   </section>
+  <form method="post" action="{% url 'audit:verify' %}" class="audit-export-form">{% csrf_token %}<button class="secondary" type="submit">Sprawdź integralność dziennika</button><p class="helptext">Sprawdza całą historię i pliki sum, niezależnie od filtrów.</p></form>
   {% if selection %}
     <div class="summary-strip" role="status"><span>Wyników: <strong>{{ page_obj.paginator.count }}</strong></span><span>Zakres do wpisu #{{ selection.upper_id }}</span><span>Najnowsze zdarzenia najpierw</span></div>
     <form method="post" action="{% url 'audit:export' %}" class="audit-export-form">

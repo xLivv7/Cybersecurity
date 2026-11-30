@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Integralność dziennika — Cybersecurity{% endblock %}
+{% block content %}
+  <p class="eyebrow">Administracja</p><h1>Integralność dziennika</h1>
+  <section class="card" aria-labelledby="integrity-result" role="{% if integrity.status == 'intact' %}status{% else %}alert{% endif %}">
+    <h2 id="integrity-result">{% if integrity.status == 'intact' %}Dziennik nienaruszony{% elif integrity.status == 'tampered' %}Wykryto ingerencję{% else %}Nie można potwierdzić integralności{% endif %}</h2>
+    <p>Sprawdzono cały dziennik i inwentarz dni UTC, niezależnie od filtrów listy.</p>
+    <p>Sprawdzony zakres do wpisu #{{ integrity.snapshot_id }} · Liczba wpisów: {{ integrity.count }}{% if integrity.day %} · Dzień UTC: <strong>{{ integrity.day }}</strong>{% endif %}</p>
+    {% if integrity.status != 'intact' %}<p>Zachowaj bazę i pliki sum. Zwykłe operacje wymagające audytu są zablokowane. Operator powinien ustalić przyczynę i sprawdzić stan oczekującego zapisu. Nie twórz nowej bazy zaufania.</p>{% endif %}
+    {% if integrity.audit_recorded %}<p>Wynik zapisano jako osobne zdarzenie po sprawdzeniu zakresu.{% if integrity.status != 'intact' %} Zapis wyniku nie zmienia zaufanych sum ani nie usuwa problemu.{% endif %}</p>{% else %}<p>Nie potwierdzono zapisu wyniku kontroli. Stan pozostaje niepotwierdzony.</p>{% endif %}
+    <form method="post" action="{% url 'audit:verify' %}">{% csrf_token %}<button type="submit">Sprawdź integralność ponownie</button></form>
+  </section>
+  <p><a href="{% url 'home' %}">Wróć do pulpitu</a> · <a href="{% url 'audit:list' %}">Dziennik bezpieczeństwa</a></p>
+{% endblock %}

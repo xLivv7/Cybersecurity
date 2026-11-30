@@ -41,3 +41,33 @@ Recovery wymaga trwałego pending. Porównuje całą aktualną bazę z dokładni
 Pliki, SQLite i blokada muszą leżeć na lokalnym systemie plików z działającymi blokadami i atomowym replace. Nie uruchamiaj wielu kopii tej samej bazy z różnymi katalogami sum ani wielu baz z jednym katalogiem. Kopię bazy wraz z plikami wykonuj przy zatrzymanych procesach; sam backup bazy nie obejmuje drugiego zasobu. Na Windows nadaj dostęp do katalogu wyłącznie operatorowi i kontu procesu, na POSIX katalog 0700 i pliki 0600. Nie udostępniaj go przez HTTP ani synchronizację publiczną.
 
 Testy używają wyłącznie izolowanych katalogów i jawnego bootstrapu danych syntetycznych. Zwykłe TestCase kończą rollback, a osobny zestaw sprawdza rzeczywiste commit, trzy momenty nagłego os._exit, dwa procesy i odmowę recovery po ingerencji. Kontrola sum ma koszt liniowy względem historii, odpowiedni dla tej lokalnej aplikacji. Osoba z prawem do modyfikacji jednocześnie bazy i całego katalogu może podmienić punkt odniesienia; SHA-256 nie jest zewnętrznym podpisem ani magazynem WORM.
+
+
+## Kontrola T068
+
+W pełnej sesji ADMIN użyj „Sprawdź integralność dziennika” na pulpicie albo w dzienniku. POST z CSRF sprawdza całą historię i inwentarz, niezależnie od filtrów. Wyniki: „Dziennik nienaruszony”, „Wykryto ingerencję” z dniem UTC lub „Nie można potwierdzić integralności”. Brak/uszkodzenie plików, pending i nieczytelne dane nigdy nie dają wyniku nienaruszonego. Nie ma przycisku resetu ani automatycznej naprawy sum.
+
+Operator może wykonać tę samą pełną kontrolę:
+
+```powershell
+.venv\Scripts\python.exe manage.py verify_audit_integrity
+```
+
+Komenda zwraca JSON ze statusem, snapshot_id, count, dniem i potwierdzeniem zapisu audytu. Przy braku potwierdzonej integralności kończy się kodem niezerowym. Nie pokazuje rekordów, sekretów ani ścieżek lokalnych.
+
+Kontrola sprawdza zakres przed dopisaniem własnego wyniku. Zdrowy wynik i jego nowe sumy są zatwierdzane tak jak inne wpisy. Przy problemie dopisuje się wyłącznie systemowy wynik bez zmiany zaufanych plików; następna kontrola nadal nie daje zielonego wyniku. Gdy trwały pending dokładnie odpowiada bazie i staremu chronionemu prefiksowi, można rozszerzyć go wyłącznie o właśnie utworzony systemowy wynik. Publikacja nadal wymaga jawnego recovery; dopisanie wyniku nie uniemożliwia odtworzenia prawidłowego pending. Przy rozbieżności danych taka aktualizacja pending jest zabroniona.
+
+Zwykłe chronione widoki i zmiany dokumentów są blokowane przy niepotwierdzonym stanie. Pozostają dostępne pulpit z przyciskiem kontroli, sama kontrola, pasywny status sesji i wylogowanie. Nowe logowanie i inne operacje zapisujące audyt odmawiają do czasu wyjaśnienia problemu. Awaria po commit może oznaczać już zatwierdzony wynik operacji; zachowaj pending i sprawdź stan przed ponowieniem. Nie potwierdzamy sukcesu kontroli, jeśli publikacja jej własnego wpisu nie została zakończona.
+
+Publikacja ponawia krótko wyłącznie przejściowy konflikt udostępniania pliku Windows (5/32/33), do sześciu prób. Trwały błąd nadal pozostawia pending i odmawia sukcesu. Uszkodzony czas wpisu daje kontrolowany stan niepotwierdzony; nie jest zastępowany poprawną datą w celu uzyskania zgodnej sumy.
+
+[Odbiór w przeglądarce](ui-acceptance.md) i testy obejmują kontrolowane zmiany/usunięcia wyłącznie na syntetycznych bazach. Dla rzeczywistej bazy nie udostępniamy narzędzia ingerencji. Pełna demonstracja modułu z detekcją pozostaje w E19.
+
+
+## Uwierzytelnienie recovery
+
+Pierwsza jawna inicjalizacja tworzy prywatny 32-bajtowy plik `.recovery-key`, w tym samym chronionym katalogu co sumy. Klucz nie trafia do SQLite, .env, eksportu, odpowiedzi HTTP ani Git. Należy objąć go spójną kopią całego katalogu; utrata klucza nie uprawnia do wygenerowania zamiennika i zaakceptowania starego pending.
+
+Pending zawiera manifest, powiązanie z poprzednim potwierdzonym manifestem, znane etapy publikacji i HMAC-SHA-256. Zmiana samej bazy nie pozwala podrobić oczekiwanego stanu recovery. Odtwarzanie sprawdza MAC stałoczasowo, chroniony prefiks oraz zgodność zastanych plików z uwierzytelnioną wcześniejszą/oczekiwaną publikacją. Prawdziwy stary pending nie może cofnąć nowszego inwentarza i sum. Częściowa publikacja oraz kolejne znane systemowe wyniki kontroli pozostają rozpoznawalne; nie akceptujemy dowolnych zastanych plików.
+
+To uwierzytelnienie procedury awaryjnej nie zmienia wymaganego formatu dziennych SHA-256. Nadal obowiązuje ograniczenie: właściciel mający prawo zmiany jednocześnie bazy i całego katalogu, w tym klucza, może podmienić punkt odniesienia. Klucz i prywatny katalog nie są zastępstwem dla zewnętrznego zaufanego magazynu.
