@@ -1,6 +1,6 @@
 # Plan techniczny monitorowania zdarzeń bezpieczeństwa
 
-Status: E14 w realizacji, T056–T057 ukończone
+Status: E14 ukończone, dalsza realizacja od E15/T059
 Wersja: 0.1
 Data: 2026-11-30
 Wariant: 7
@@ -12,7 +12,7 @@ Moduły 1–2 są odebrane lokalnie; ostatni zapisany wynik to 437 testów Pytho
 
 Dodajemy osobny dziennik w `apps/audit/`. Pozostawiamy moduł 2 i jego dane pomocnicze, a wspólne punkty zapisu podłączamy do nowego serwisu. Unikamy dwóch niezależnych miejsc rozstrzygających tę samą próbę. Nie odtwarzamy nieznanych danych historycznych i nie zmieniamy listy ról ani ograniczenia pojedynczego ADMIN.
 
-Plan dotyczy dokumentacji i kolejności implementacji. Nowe pliki kodu, migracje, komendy i dowody opisane poniżej są ścieżkami docelowymi; nie powstają jako puste atrapy przy planowaniu.
+Niezrealizowane elementy opisane poniżej pozostają planem. Nie tworzymy pustych atrap kodu, migracji i dowodów przed potrzebującym ich zadaniem. Stan wykonania wyznacza lista zadań i zapisane wyniki kontroli.
 
 ## 2. Odpowiedzialności
 
@@ -117,3 +117,11 @@ Kontrola integralności obejmuje wiele dni, granicę północy UTC, równoległe
 Przeglądarka/CSV: pełna macierz istniejących ról i kontekstów, POST bez CSRF, injection w etykietach, paginacja/snapshot, limit eksportu i niesekretna zawartość. Macierz zdarzeń sprawdza skutki w bazie oraz liczbę wpisów, nie tylko status HTTP.
 
 Końcowe kontrole: Ruff, format, `manage.py check`, migracje dry-run, pełny pytest, istniejące testy JavaScript, CI Windows/Linux i start na pustej oraz istniejącej syntetycznej bazie. Wyniki wpisujemy dopiero po wykonaniu. `docs/module-3/acceptance.md` powstanie w T072 i zostanie zamknięte w T073. Rzeczywisty webhook ma oddzielny stan oczekujący, jeśli brak usługi lub konfiguracji.
+
+## Realizacja E14
+
+T056–T058 ukończono 2026-11-30. `AuditEvent` jest osobną tabelą bez FK/kaskad z kontami i bez retencji modułu 2. Snapshoty identyfikacji przetrwają logiczne i techniczne usunięcie konta. Recorder ma jawny kontekst, walidację metadanych i bezpieczną diagnostykę. Operacja domenowa oraz wpis sukcesu mają wspólną granicę transakcji; oczekiwana odmowa zapisuje się po rollback. SQL blokuje UPDATE, DELETE i podmianę istniejącego ID przez `INSERT OR REPLACE`.
+
+Walidacja konfiguracji działa przy inicjalizacji Django bez odczytu bazy. `check_audit` jest oddzielną komendą po migracji, aby kontrola schematu nie blokowała pierwszego uruchomienia `migrate`. Recorder sprawdza definicje triggerów przed zapisem. Katalog sum jest na razie zarezerwowany; fizyczny zapis i protokół checkpointów należą do E17.
+
+Pełna regresja po E14: 528 Python i 8 JavaScript PASS. Migracje 0001–0003 zastosowano w lokalnej bazie po kopii SQLite; porównano i zachowano wszystkie dane 19 wcześniejszych tabel. Instrukcja: [konfiguracja modułu 3](../../docs/module-3/setup.md). Integracje zdarzeń aplikacji pozostają zakresem E15.

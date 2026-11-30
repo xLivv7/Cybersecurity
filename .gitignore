@@ -36,6 +36,7 @@ test-results/
 pytest-cache-files-*/
 
 # Local tools and generated files
+.runtime/
 .tools/
 .cache/
 .uv-cache/

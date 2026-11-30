@@ -575,3 +575,17 @@ Po odświeżeniu wygasłych sesji przygotowano odrębne sesje QA na portach 8020
 `audited_operation` zatwierdza zmianę i sukces razem; oczekiwana odmowa wycofuje zmianę i zapisuje jeden bezpieczny błąd. Niedostępny zapis podnosi ogólny `AuditUnavailable`, wycofuje zmianę i zapisuje tylko stały kod diagnostyki bez tekstu wyjątku. Model i QuerySet zabraniają edycji/usuwania; triggery SQLite blokują także surowe UPDATE/DELETE i podmianę `INSERT OR REPLACE`. Snapshoty aktora/celu nie są FK, więc kasowanie kont nie ma kaskady do audytu. Jedynie fixture pytest demontuje i odtwarza triggery podczas technicznego flush całej bazy testowej; w aplikacji nie istnieje takie obejście.
 
 **62 testy audytu PASS; pełny pytest 499 PASS w 121,98 s; 8 JavaScript PASS.** Ruff, format 147 plików, Django check i zgodność migracji PASS. Pierwszy przebieg pełnej regresji zatrzymano z powodu blokowanego przez sandbox lokalnego socketpair asyncio; właściwy wynik pochodzi z ponowienia z dostępem loopback. Nie zmieniano testów aplikacji w celu ominięcia ograniczenia środowiska. Integracje biznesowe pozostają w E15, checkpointy SHA-256 w E17.
+
+## T058 Retencja i konfiguracja — zakończenie E14
+
+2026-11-30. Retencja modułu 2 nadal używa wyłącznie `SecurityEvent`, `CanarySignal` i wygasłych odcisków CAPTCHA. Test podglądu oraz `--execute` zachowuje 30-dniowy wpis audytu, pełny snapshot tabeli i plik kontrolny katalogu integralności, pending/error oraz liczniki ochrony. Komenda wyjaśnia zakres w pomocy. Nowy audyt i jego przyszłe alerty nie mają automatycznego czyszczenia.
+
+Konfiguracja lokalna domyślnie wskazuje ignorowany `.runtime/audit-integrity`; produkcja wymaga jawnej ścieżki bezwzględnej. Start odrzuca brak aplikacji audytu, `AUDIT_ENABLED`, wyłączenie UTC-aware czasu, routing bazy oraz niedozwolony katalog. Publiczne static/media, wersjonowane ścieżki i plik zamiast katalogu są niedozwolone. Walidacja konfiguracji nie otwiera bazy i nie tworzy jeszcze plików SHA-256. Testy ustawień produkcyjnych nadal nie wczytują `.env`.
+
+`check_audit` kontroluje kompletne definicje trzech triggerów; recorder sprawdza je przy każdym zapisie w transakcji. Brak/podmiana triggera kończy się `audit.E001` w komendzie lub `AuditUnavailable` przy zapisie, bez fałszywego sukcesu. Kontrola schematu jest osobną komendą po migracji, dzięki czemu pierwszy `migrate` na pustej bazie działa z włączonymi standardowymi kontrolami. Nowy test uruchamia cały ten przepływ w osobnym procesie. Nie jest to kontrola kryptograficzna — ta należy do E17.
+
+Końcowy wynik: **528 pytest PASS w 91,66 s; 8 JavaScript PASS**. Ruff, format 155 plików, Django check i makemigrations --check --dry-run PASS. Ignorowanie `.runtime/` i `.env` potwierdzono przez `git check-ignore`. Wynik jest lokalny; zdalnego CI ani push nie wykonywano.
+
+W lokalnej bazie zastosowano audit 0001–0003 po spójnej kopii przez SQLite backup API w ignorowanym `.tools/backups/`. Porównanie wszystkich 19 dotychczasowych tabel potwierdziło zachowanie danych; rejestr migracji, typy treści i uprawnienia dostały wyłącznie nowe pozycje. Nowy dziennik ma jeden systemowy wpis rozpoczęcia historii. `showmigrations audit` oraz `check_audit` PASS. Prywatne skróty porównawcze i kopia pozostają lokalnie, poza Git.
+
+Instrukcja operatora: `docs/module-3/setup.md`. T056–T058 zamykają E14; następne zadanie to T059 w E15. Przeglądarka, dzienne sumy i reguły detekcji nie są częścią wykonanego etapu.

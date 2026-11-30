@@ -11,7 +11,10 @@ from apps.security.models import CaptchaRedemption, SecurityEvent
 
 
 class Command(BaseCommand):
-    help = "Retencja 7 dni: podgląd zdarzeń i wygasłych skrótów CAPTCHA."
+    help = (
+        "Retencja 7 dni: incydenty pomocnicze modułu 2 i wygasłe skróty CAPTCHA. "
+        "Nie usuwa trwałego dziennika audytu ani plików integralności."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument("--execute", action="store_true")

@@ -1,0 +1,68 @@
+# Konfiguracja dziennika bezpieczeństwa
+
+Stan: E14, fundament modułu 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe. Podłączenie zdarzeń z logowania, sesji, haseł i administracji jest zakresem E15. Przeglądarka powstaje w E16, dzienne sumy SHA-256 w E17, detekcja i komunikaty w E18. E14 nie oznacza jeszcze pełnego rejestrowania działań użytkowników ani potwierdzonej integralności kryptograficznej.
+
+## Aktualizacja lokalnej instalacji
+
+Uruchom polecenia w katalogu projektu z istniejącym `.env` i środowiskiem `.venv`. Nie zastępuj `.env` plikiem przykładowym. Przed zmianą schematu zachowaj spójną kopię SQLite, najlepiej przez API backup SQLite; samo kopiowanie aktywnej bazy bez uwzględnienia WAL może nie dać spójnej kopii.
+
+PowerShell:
+
+```powershell
+.venv\Scripts\python.exe manage.py migrate
+.venv\Scripts\python.exe manage.py check_audit
+.venv\Scripts\python.exe manage.py runserver
+```
+
+Linux:
+
+```bash
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py check_audit
+.venv/bin/python manage.py runserver
+```
+
+Migracje audytu tworzą nową tabelę i jeden systemowy wpis `journal_started`. Jego czas UTC oznacza początek nowej historii; nie jest datą początku całego projektu. Dawne incydenty modułu 2 pozostają w `security_securityevent`, bez dopisywania nieznanych aktorów i adresów IP. Migracje nie zmieniają kont, haseł, dokumentów ani polityki logowania.
+
+`check_audit` sprawdza obecność i definicje trzech triggerów SQLite. Wynik `audit.E001` oznacza brak kompletnej ochrony; sprawdź zastosowane migracje. Nie usuwaj istniejącej historii ani nie odtwarzaj sum z dowolnej zastanej zawartości. To odrębna kontrola wykonywana po migracji; nie blokuje pierwszego `migrate` na pustej bazie i nie potwierdza dziennych SHA-256. Przed każdym zapisem przez recorder ochrona SQL jest ponownie sprawdzana w transakcji; brak ochrony powoduje odmowę zapisu i chronionej operacji.
+
+## Prywatne przechowywanie danych
+
+Lokalnie puste lub nieustawione `AUDIT_INTEGRITY_DIR` oznacza bezwzględną ścieżkę do `.runtime/audit-integrity` w projekcie. `.runtime/` jest ignorowany przez Git. Nie trzeba dopisywać tej zmiennej do istniejącego `.env`, aby ukończyć E14.
+
+Można wskazać własny bezwzględny katalog, np. w PowerShell przez otoczenie procesu:
+
+```powershell
+$env:AUDIT_INTEGRITY_DIR = 'C:\CybersecurityLocal\audit-integrity'
+```
+
+W produkcji `AUDIT_INTEGRITY_DIR` musi być ustawione jawnie w otoczeniu procesu. Produkcja nie wczytuje `.env`. Katalog powinien być prywatny, dostępny tylko dla konta procesu i uprawnionego operatora. Wewnątrz projektu dozwolone jest wyłącznie `.runtime/`; poza projektem można użyć odrębnej lokalizacji. Katalog nie może być katalogiem publicznym static/media, jego podkatalogiem ani nadrzędnym katalogiem obejmującym publiczne dane. Walidacja uwzględnia ścieżki rozwiązane po dowiązaniach.
+
+E14 waliduje konfigurację, ale nie tworzy jeszcze plików SHA-256 i nie testuje ich zapisu. E17 wprowadzi tworzenie plików, kontrolę uprawnień przez rzeczywisty zapis, atomową publikację, pending i recovery. Sam poprawny katalog nie jest dowodem kryptograficznej integralności.
+
+Audyt jest obowiązkowy. Nie istnieje obsługiwany przełącznik `AUDIT_ENABLED`; jego ustawienie powoduje błąd konfiguracji. Usunięcie `apps.audit` z `INSTALLED_APPS`, wyłączenie `USE_TZ` lub ustawienie routingu do innej bazy jest odrzucane przy inicjalizacji Django. Obecna ochrona SQL jest przeznaczona dla SQLite.
+
+## Dane trwałe a retencja modułu 2
+
+| Dane | Przeznaczenie | Działanie `purge_security_events --execute` |
+|---|---|---|
+| `audit_auditevent` | Trwały dziennik modułu 3 | Nie dotyka |
+| Prywatny katalog integralności | Przyszłe sumy dzienne i inwentarz | Nie dotyka |
+| `security_securityevent` | Pomocnicze incydenty modułu 2 | Usuwa starsze niż 7 dni, bez sygnału albo z sygnałem sent |
+| `security_canarysignal` | Dostarczanie sygnałów pułapki | Zachowuje pending/error; sent może zniknąć ze starym incydentem |
+| `security_captcharedemption` | Odciski wykorzystanych tokenów | Usuwa wygasłe |
+| Liczniki kont/IP, konta i poświadczenia | Bieżący stan ochrony | Nie dotyka |
+
+Domyślnie `purge_security_events` pokazuje kandydatów bez usuwania. Przełącznik `--execute` nie rozszerza zakresu na audyt ani katalog plików. Późniejsze modele alertów również pozostaną poza tą komendą.
+
+Nie ma aplikacyjnej funkcji edycji ani usuwania wpisów audytu. Ochrona działa na poziomie modelu/QuerySet i triggerów bazy, także dla surowych UPDATE/DELETE oraz podmiany przez `INSERT OR REPLACE`. Konto procesu potrzebuje zapisu do SQLite, więc właściciel systemu/pliku bazy nadal może ingerować poza aplikacją; wykrywanie takiej ingerencji należy do E17. Nie używaj `flush`, cofania schematu ani ręcznych SQL do utrzymania rzeczywistego dziennika. Testowy flush używa wyłącznie fixture pytest w odrębnej bazie.
+
+Dziennik nie ma w tym module automatycznego czyszczenia. Monitoruj rozmiar bazy i wolne miejsce, zachowuj kopie oraz ogranicz dostęp do plików. Po E17 kopia musi obejmować spójnie bazę i pliki sum. Rzeczywistych baz, logów, eksportów, kluczy i checkpointów nie dodajemy do Git.
+
+## Kontrakt zapisu dla kolejnych etapów
+
+`apps/audit/recorder.py` buduje kontekst z rozpoznanego konta i kanonicznego `REMOTE_ADDR`. Nie czyta POST, cookies, tokenów ani `X-Forwarded-For`. Dla nieznanego loginu zapisuje wyłącznie HMAC. Zmiany ustawień mogą zawierać tylko wymienione niesekretne pola o jawnych typach. Opisy są generowane z katalogu, bez surowego tekstu wyjątków.
+
+`audited_operation` zatwierdza zmianę domenową i sukces we wspólnej transakcji. Przy oczekiwanej walidacji wycofuje zmianę i dopisuje jeden błąd. Wywołujący musi obsłużyć taką odmowę poza własnym savepointem; zewnętrzny rollback obejmie również wpis audytu. Niedostępny zapis daje `AuditUnavailable` i stałą diagnostykę `audit_write_failed`/`audit_operation_failed`, bez treści sekretów. Ścieżki wylogowania i odebrania dostępu zostaną podłączone w E15 z zachowaniem pierwszeństwa zakończenia sesji.
+
+Szczegóły i dalsze zadania: [specyfikacja](../../specs/003-security-monitoring/spec.md), [plan](../../specs/003-security-monitoring/plan.md), [taski](../../specs/003-security-monitoring/tasks.md).

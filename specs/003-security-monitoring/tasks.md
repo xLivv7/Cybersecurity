@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E14 w realizacji, 2/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.1
+Status: E14 ukończone, 3/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.2
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -36,13 +36,17 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T058 Zgodność retencji i konfiguracja lokalna
 
-- [ ] Oddzielić trwały audyt od czyszczonych danych pomocniczych.
+- [x] Oddzielić trwały audyt od czyszczonych danych pomocniczych.
 
 **Zakres:** sprawdzić i dostosować `purge_security_events`, konfigurację startu, `.env.example`, ignorowanie lokalnych danych oraz miejsce przechowywania przyszłych sum. Audyt nie jest objęty retencją 7 dni. Instrukcja wyjaśnia początek historii i wzrost danych; nie dodawać funkcji usuwania dziennika.
 
 **Zależności:** T056–T057.
 **Wymagania:** M3-PROT-03–04; M3-AC-01, M3-AC-04.
 **Gotowe, gdy:** podgląd i `--execute` retencji nie zmieniają żadnego wpisu audytu, zachowują pending/error Canarytokens i dotychczasowe reguły CAPTCHA. Start z wadliwą konfiguracją nie pomija audytu. Lokalne dane są wykluczone z Git.
+
+**Wykonano 2026-11-30:** retencja zachowuje 30-dniowy audyt i pliki sum, pending/error oraz dotychczasowe zasady CAPTCHA. Konfiguracja obowiązkowa, lokalny katalog `.runtime`, jawny prywatny katalog produkcyjny, odrzucenie publicznych/wersjonowanych ścieżek i wyłączania audytu. `check_audit` oraz kontrola przy zapisie wykrywają brak/podmianę triggerów. Instrukcja: `docs/module-3/setup.md`. Pełna regresja **528 Python i 8 JavaScript PASS**, Ruff/format/Django/migracje PASS. Migracje 0001–0003 zastosowano lokalnie po spójnym backupie SQLite; wszystkie dane 19 wcześniejszych tabel zachowane.
+
+**Zakończenie E14:** T056–T058 wykonane i zweryfikowane, każde z osobnym commitem. Dziennik ma fundament, ochronę i konfigurację; rejestrowanie działań aplikacji rozpoczyna E15 od **T059**. Brak jeszcze przeglądarki, dziennych SHA-256 i reguł detekcji — należą do E16–E18.
 
 ## E15 Rejestrowanie wszystkich wymaganych zdarzeń
 

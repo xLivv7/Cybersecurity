@@ -6,6 +6,9 @@ from io import StringIO
 import pytest
 from django.core.management import call_command
 
+from apps.audit.catalog import Action, Reason, Result
+from apps.audit.models import AuditEvent
+from apps.audit.recorder import operator_context, record_event
 from apps.security.models import (
     CanarySignal,
     CaptchaRedemption,
@@ -17,8 +20,22 @@ from apps.security.models import (
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("execute", [False, True])
-def test_retention_boundary_preview_and_preservation(clock, execute):
+def test_retention_boundary_preview_and_preservation(
+    clock, execute, tmp_path, settings
+):
     now = clock.now()
+    # Only the controlled clock creates an old audit row; the recorder never
+    # accepts a caller-supplied timestamp.
+    clock.set(now - timedelta(days=30))
+    audit = record_event(
+        operator_context(), Action.LOGIN, Result.FAILURE, Reason.INVALID_CREDENTIALS
+    )
+    clock.set(now)
+    audit_before = list(AuditEvent.objects.order_by("pk").values())
+    settings.AUDIT_INTEGRITY_DIR = tmp_path / "audit-integrity"
+    settings.AUDIT_INTEGRITY_DIR.mkdir()
+    checksum = settings.AUDIT_INTEGRITY_DIR / "sentinel.sha256.json"
+    checksum.write_bytes(b"untouched-checkpoint")
     old = now - timedelta(days=7, microseconds=1)
     boundary = now - timedelta(days=7)
     events = [
@@ -45,3 +62,6 @@ def test_retention_boundary_preview_and_preservation(clock, execute):
     assert SecurityEvent.objects.filter(pk__in=[e.pk for e in events[2:]]).count() == 4
     assert LoginAttemptState.objects.get().failure_count == 1
     assert IPAttemptState.objects.get().failure_count == 1
+    assert list(AuditEvent.objects.order_by("pk").values()) == audit_before
+    assert AuditEvent.objects.filter(pk=audit.pk).exists()
+    assert checksum.read_bytes() == b"untouched-checkpoint"

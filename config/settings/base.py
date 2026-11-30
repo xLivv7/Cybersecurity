@@ -5,6 +5,7 @@ from pathlib import Path
 from apps.security.constants import MIN_PASSWORD_LENGTH
 
 BASE_DIR = Path(__file__).resolve().parents[2]
+AUDIT_INTEGRITY_DIR = BASE_DIR / ".runtime" / "audit-integrity"
 
 DEBUG = False
 CANARY_HTTP_TOKEN_URL = ""

@@ -4,12 +4,14 @@ import os
 
 from dotenv import load_dotenv
 
+from ._audit import directory_from_environment
 from ._env import hosts_from_environment, secret_key_from_environment
 from ._turnstile import configuration
 from .base import *  # noqa: F403
 from .base import BASE_DIR
 
 load_dotenv(BASE_DIR / ".env", override=False)
+AUDIT_INTEGRITY_DIR = directory_from_environment(BASE_DIR)
 CANARY_HTTP_TOKEN_URL = os.getenv("CANARY_HTTP_TOKEN_URL", "")
 CANARY_ALLOWED_HOSTS = [
     host.strip().lower()

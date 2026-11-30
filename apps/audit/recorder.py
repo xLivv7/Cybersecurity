@@ -5,12 +5,13 @@ from dataclasses import dataclass
 from ipaddress import IPv6Address, ip_address
 
 from django.core.exceptions import ValidationError
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, connections, transaction
 from django.views.decorators.debug import sensitive_variables
 
 from apps.security.login_keys import login_identity_key
 
 from .catalog import ActorKind, IPStatus, Reason, Result, Scope
+from .checks import ensure_schema
 from .models import AuditEvent
 from .validation import clean_label, invalid_payload
 
@@ -129,6 +130,7 @@ def record_event(context, action, result, reason, *, metadata=None):
     try:
         # A savepoint lets callers handle a storage failure without a broken transaction.
         with transaction.atomic():
+            ensure_schema(connections["default"])
             event.save(force_insert=True)
     except ValidationError:
         raise invalid_payload() from None

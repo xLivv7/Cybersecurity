@@ -1,6 +1,6 @@
 # Specyfikacja monitorowania zdarzeń bezpieczeństwa
 
-Status: E14 w realizacji, T056–T057 ukończone; pozostały zakres zaplanowany
+Status: E14 ukończone, T056–T058; pozostały zakres zaplanowany
 Wersja: 0.1
 Data: 2026-11-30
 Wariant indywidualny: **7**
@@ -33,6 +33,8 @@ Wariant 7 wymaga tabeli w bazie, dziennych sum SHA-256 w osobnych plikach i komu
 **M3-PROT-03 — retencja.** `purge_security_events` zachowuje dotychczasowy zakres danych pomocniczych i wygasłych odcisków CAPTCHA. Nie usuwa `AuditEvent`, alertów ani plików integralności. Moduł 3 nie wprowadza automatycznego ani ręcznego czyszczenia dziennika przez aplikację; wzrost danych i ograniczenia uprawnień są opisane operatorowi.
 
 **M3-PROT-04 — start i utrzymanie.** Migracje zachowują dane modułów 1–2. Nowy dziennik ma jawny moment rozpoczęcia; stare zdarzenia bez aktora/IP nie stają się pozornie pełnymi wpisami. Runtime i pliki sum są lokalne, ignorowane przez Git, poza katalogiem statycznym i treściami dostępnymi przez HTTP. Nie można wystartować w trybie, który świadomie pomija obowiązkowy dziennik.
+
+Konfiguracja E14: lokalny domyślny katalog to `.runtime/audit-integrity`, produkcja wymaga jawnego bezwzględnego `AUDIT_INTEGRITY_DIR`. W projekcie dozwolone jest tylko `.runtime/`, zawsze poza static/media. Nie ma obsługi `AUDIT_ENABLED`. Kontrola `check_audit` po migracji oraz recorder przy zapisie weryfikują ochronę SQL; nie zastępują przyszłej kontroli SHA-256 z E17. Start i migracja nowej bazy nie wymagają już istniejącej tabeli audytu.
 
 ## 4. Przeglądanie i eksport
 

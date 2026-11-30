@@ -6,6 +6,7 @@ import secrets
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import gettempdir
 
 import pytest
 
@@ -52,6 +53,8 @@ def run_settings(environment, code=SNAPSHOT, *, variables=None, bootstrap=""):
         "TURNSTILE_SITE_KEY",
         "TURNSTILE_SECRET_KEY",
         "TURNSTILE_ALLOWED_HOSTNAMES",
+        "AUDIT_INTEGRITY_DIR",
+        "AUDIT_ENABLED",
     ):
         env.pop(name, None)
     if environment == "production":
@@ -59,6 +62,9 @@ def run_settings(environment, code=SNAPSHOT, *, variables=None, bootstrap=""):
             TURNSTILE_SITE_KEY="configured-site",
             TURNSTILE_SECRET_KEY="configured-secret",
             TURNSTILE_ALLOWED_HOSTNAMES="identity.example,www.identity.example",
+            AUDIT_INTEGRITY_DIR=str(
+                Path(gettempdir()) / "cybersecurity-production-test-audit"
+            ),
         )
     for name, value in (variables or {}).items():
         if value is not None:
