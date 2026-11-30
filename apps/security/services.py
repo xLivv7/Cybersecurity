@@ -15,6 +15,14 @@ from django.db.models import F
 from django.utils import timezone
 from django.views.decorators.debug import sensitive_variables
 
+from apps.audit.catalog import Action, Reason, Result, Scope
+from apps.audit.integration import (
+    audit_rejections,
+    domain_context,
+    password_failure_reason,
+)
+from apps.audit.recorder import record_event
+
 from .constants import (
     PASSWORD_HISTORY_SIZE,
     TEMPORARY_PASSWORD_LENGTH,
@@ -141,7 +149,7 @@ def _check_change_context(user, reason, expected_version, policy, credential, no
 
 @database_operation
 @sensitive_variables()
-def change_password(
+def _change_password(
     user_id,
     old_secret,
     new_secret,
@@ -150,6 +158,7 @@ def change_password(
     reason,
     expected_version,
     credential_id=None,
+    audit_context=None,
 ):
     """Caller supplies a trusted session context; success invalidates its version.
 
@@ -217,7 +226,52 @@ def change_password(
         TemporaryCredential.objects.filter(user=user, revoked_at__isnull=True).update(
             revoked_at=now
         )
+        record_event(
+            audit_context, Action.PASSWORD_CHANGE, Result.SUCCESS, Reason.ACCEPTED
+        )
     return PasswordChangeResult(user_id, expected_version + 1)
+
+
+@sensitive_variables()
+def change_password(
+    user_id,
+    old_secret,
+    new_secret,
+    confirmation,
+    *,
+    reason,
+    expected_version,
+    credential_id=None,
+    audit_context=None,
+):
+    user = get_user_model().objects.get(pk=user_id)
+    context = domain_context(
+        user,
+        target=user,
+        context=audit_context,
+        scope=(
+            audit_context.scope
+            if audit_context is not None
+            else Scope.FULL
+            if reason == ChangeReason.VOLUNTARY
+            else reason
+            if reason in Scope.values
+            else Scope.NONE
+        ),
+    )
+    with audit_rejections(
+        context, Action.PASSWORD_CHANGE, reason=password_failure_reason
+    ):
+        return _change_password(
+            user_id,
+            old_secret,
+            new_secret,
+            confirmation,
+            reason=reason,
+            expected_version=expected_version,
+            credential_id=credential_id,
+            audit_context=context,
+        )
 
 
 @dataclass(frozen=True)
@@ -231,7 +285,7 @@ class IssuedCredential:
 
 @database_operation
 @sensitive_variables()
-def issue_temporary_credential(user_id, *, _prepared=None):
+def _issue_temporary_credential(user_id, *, _prepared=None, audit_context=None):
     """Return the secret once; persist only its salted hash, preserving history."""
     prepared = _prepared if _prepared is not None else prepare_temporary_credential()
     secret, encoded = prepared.secret, prepared.password_hash
@@ -262,9 +316,22 @@ def issue_temporary_credential(user_id, *, _prepared=None):
             expires_at=now + TEMPORARY_PASSWORD_LIFETIME,
             credential_version=user.session_version,
         )
+        record_event(
+            audit_context, Action.CREDENTIAL_ISSUED, Result.SUCCESS, Reason.ACCEPTED
+        )
     return IssuedCredential(
         credential.pk, user.pk, user.session_version, credential.expires_at, secret
     )
+
+
+@sensitive_variables()
+def issue_temporary_credential(user_id, *, _prepared=None, audit_context=None):
+    user = get_user_model().objects.get(pk=user_id)
+    context = domain_context(target=user, context=audit_context)
+    with audit_rejections(context, Action.CREDENTIAL_ISSUED):
+        return _issue_temporary_credential(
+            user_id, _prepared=_prepared, audit_context=context
+        )
 
 
 @dataclass(frozen=True)

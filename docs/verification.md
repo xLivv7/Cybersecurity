@@ -597,3 +597,11 @@ Instrukcja operatora: `docs/module-3/setup.md`. T056–T058 zamykają E14; nast�
 Wylogowanie i unieważnienie najpierw usuwają dostęp. Niepowodzenie audytu nie przywraca sesji. Powtórny polling po zakończeniu nie tworzy kolejnych zakończeń. Rotacja klucza przy logowaniu albo przejściu do wygasłego hasła nie tworzy fikcyjnego wylogowania. Awaria audytu przy degradacji sesji do EXPIRED daje kontrolowane 503 i odbiera dostęp.
 
 `tests/audit/test_authentication.py`: **22 PASS**; celowane testy dawnych przepływów logowania, sesji, CAPTCHA, IP i pułapek PASS. Sprawdzono rollback sesji/zużycia poświadczenia przy awarii, rozdzielenie bramek od błędnych poświadczeń i brak sekretów w wpisach. Ruff, Django check i zgodność migracji PASS. Nie ma nowych migracji. Hasła i inne operacje administracyjne należą do T060–T062.
+
+## T060 Audyt zmian haseł i poświadczeń
+
+2026-11-30. Formularze standardowy/INITIAL/RESET/EXPIRED oraz serwis zmiany zapisują dokładnie jeden `password_change` na kwalifikującą próbę. Błędy pól, starego hasła, potwierdzenia i polityki mają stałe kody; sukces powstaje w transakcji z hashem, historią, wersją i unieważnieniem poświadczeń. Hashowanie pozostaje przed blokadą zapisu SQLite. Odmowa serwisu jest audytowana po rollback. Wydanie/reset poświadczenia tworzy `credential_issued` bez sekretu, a awaria audytu wycofuje nową generację i unieważnienie starej.
+
+Adapter CAPTCHA zachowuje dotychczasowy bool API, ale rozróżnia wewnętrznie accepted/invalid/unavailable. Odrzucony token jest błędem kwalifikującym, awaria sieci/dostawcy/konfiguracji ma kod `captcha_unavailable`. Ani błąd audytu, ani konflikt infrastruktury nie udaje udanej operacji lub zwykłego błędu użytkownika. GET i odrzucony CSRF nie tworzą `password_change`.
+
+**38 nowych testów audytu haseł PASS**; wspólny zestaw z audytem logowania i CAPTCHA: **68 PASS**. Regresja usług haseł, poświadczeń, formularzy, adaptera i współbieżności: **90 PASS**. Testy czterech kontekstów porównują pełny stan konta/historii/poświadczeń po odmowie i awarii oraz sprawdzają brak hashy, haseł i tokenów w audycie. Ruff, Django check i makemigrations --check --dry-run PASS; brak nowych migracji.

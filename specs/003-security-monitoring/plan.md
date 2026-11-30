@@ -1,6 +1,6 @@
 # Plan techniczny monitorowania zdarzeń bezpieczeństwa
 
-Status: E15 w realizacji, T059 ukończone; następne T060
+Status: E15 w realizacji, T059–T060 ukończone; następne T061
 Wersja: 0.1
 Data: 2026-11-30
 Wariant: 7

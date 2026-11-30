@@ -3,6 +3,7 @@
 import hashlib
 import json
 from datetime import datetime, timedelta
+from enum import StrEnum
 from urllib.error import URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -22,6 +23,12 @@ CONFIG_ERROR = (
     "Weryfikacja CAPTCHA jest niedostępna. Sprawdź konfigurację lub spróbuj później."
 )
 ACTIONS = frozenset({"login", "password_change", "password_required"})
+
+
+class Verdict(StrEnum):
+    ACCEPTED = "accepted"
+    INVALID = "invalid"
+    UNAVAILABLE = "unavailable"
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -65,19 +72,25 @@ def _siteverify(token):
 
 
 @sensitive_variables()
-def validate_token(token, *, action, hostname):
-    if (
-        action not in ACTIONS
-        or not configured(hostname)
-        or not isinstance(token, str)
-        or not 0 < len(token) <= 2048
-    ):
-        return False
+def token_verdict(token, *, action, hostname):
+    if action not in ACTIONS or not configured(hostname):
+        return Verdict.UNAVAILABLE
+    if not isinstance(token, str) or not 0 < len(token) <= 2048:
+        return Verdict.INVALID
     try:
         digest = hashlib.sha256(token.encode()).hexdigest()
         if CaptchaRedemption.objects.filter(token_digest=digest).exists():
-            return False
+            return Verdict.INVALID
         result = _siteverify(token)
+        if not isinstance(result, dict) or type(result.get("success")) is not bool:
+            return Verdict.UNAVAILABLE
+        codes = result.get("error-codes", [])
+        if isinstance(codes, list) and any(
+            code in {"internal-error", "missing-input-secret", "invalid-input-secret"}
+            for code in codes
+            if isinstance(code, str)
+        ):
+            return Verdict.UNAVAILABLE
         if (
             not isinstance(result, dict)
             or result.get("success") is not True
@@ -85,23 +98,23 @@ def validate_token(token, *, action, hostname):
             or result.get("action") != action
             or not isinstance(result.get("challenge_ts"), str)
         ):
-            return False
+            return Verdict.INVALID
         issued = datetime.fromisoformat(result["challenge_ts"])
         now = timezone.now()
         if timezone.is_naive(issued) or not issued <= now < issued + timedelta(
             seconds=300
         ):
-            return False
+            return Verdict.INVALID
         with transaction.atomic():
             now = timezone.now()
             if not issued <= now < issued + timedelta(seconds=300):
-                return False
+                return Verdict.INVALID
             CaptchaRedemption.objects.filter(expires_at__lte=now).delete()
             _, created = CaptchaRedemption.objects.get_or_create(
                 token_digest=digest,
                 defaults={"expires_at": issued + timedelta(seconds=300)},
             )
-        return created
+        return Verdict.ACCEPTED if created else Verdict.INVALID
     except (
         URLError,
         OSError,
@@ -111,11 +124,22 @@ def validate_token(token, *, action, hostname):
         RecursionError,
         OperationalError,
     ):
-        return False
+        return Verdict.UNAVAILABLE
+
+
+@sensitive_variables()
+def validate_token(token, *, action, hostname):
+    return token_verdict(token, action=action, hostname=hostname) == Verdict.ACCEPTED
 
 
 @sensitive_variables()
 def validate_request(request, action):
     tokens = request.POST.getlist(TOKEN_FIELD)
     host = urlsplit("//" + request.get_host()).hostname
-    return len(tokens) == 1 and validate_token(tokens[0], action=action, hostname=host)
+    verdict = (
+        token_verdict(tokens[0], action=action, hostname=host)
+        if len(tokens) == 1
+        else Verdict.INVALID
+    )
+    request.captcha_verdict = verdict
+    return verdict == Verdict.ACCEPTED

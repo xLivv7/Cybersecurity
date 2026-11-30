@@ -5,13 +5,16 @@ from datetime import datetime
 
 from django.contrib import auth
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.audit.catalog import Reason
+from apps.audit.catalog import Action, Reason, Result
+from apps.audit.integration import session_scope
+from apps.audit.recorder import record_event, request_context
 
 from . import captcha
 from .constants import (
@@ -69,16 +72,34 @@ def _password_change(request):
         user=request.access_user,
         context=request.access_context,
     )
+    audit_context = request_context(
+        request,
+        actor=request.access_user,
+        target=request.access_user,
+        scope=session_scope(request.access_context),
+    )
     if request.method == "POST" and form.is_valid():
         if not captcha.validate_request(request, action):
-            SecurityEvent.objects.create(
-                category="captcha_rejected",
-                identity_key=login_identity_key(request.access_user.username),
+            reason = (
+                Reason.CAPTCHA_UNAVAILABLE
+                if getattr(request, "captcha_verdict", None) == "unavailable"
+                else Reason.CAPTCHA_INVALID
             )
+            with transaction.atomic():
+                SecurityEvent.objects.create(
+                    category="captcha_rejected",
+                    identity_key=login_identity_key(request.access_user.username),
+                )
+                record_event(
+                    audit_context, Action.CAPTCHA_REJECTED, Result.FAILURE, reason
+                )
+                record_event(
+                    audit_context, Action.PASSWORD_CHANGE, Result.FAILURE, reason
+                )
             form.add_error(None, captcha.CAPTCHA_ERROR)
         else:
             try:
-                form.save()
+                form.save(audit_context=audit_context)
             except ValidationError as error:
                 if hasattr(error, "error_dict"):
                     for name, errors in error.error_dict.items():
@@ -88,6 +109,10 @@ def _password_change(request):
             else:
                 auth.logout(request)
                 return redirect("/login/?changed=1")
+    elif request.method == "POST":
+        record_event(
+            audit_context, Action.PASSWORD_CHANGE, Result.FAILURE, Reason.FORM_INVALID
+        )
     return render(
         request,
         "security/password_change.html",

@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E15 w realizacji, 4/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.3
+Status: E15 w realizacji, 5/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.4
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -64,13 +64,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T060 Audyt zmian hasła i poświadczeń
 
-- [ ] Zapisywać sukces i jeden wynik błędu każdej próby zmiany hasła.
+- [x] Zapisywać sukces i jeden wynik błędu każdej próby zmiany hasła.
 
 **Zakres:** standardowa zmiana oraz INITIAL/RESET/EXPIRED, błędy pól/polityki/starego hasła/CAPTCHA, reset i wydawanie poświadczeń. Jeden kwalifikujący POST daje najwyżej jeden wynik zmiany. GET, brak kontekstu, CSRF i awaria bazy/dostawcy są rozróżnione zgodnie ze źródłem; błąd dostawcy nie jest kwalifikującym błędem użytkownika. Nie zapisywać wartości ani hashy haseł, tokenów i treści komunikatów zawierających dane formularza.
 
 **Zależności:** T059.
 **Wymagania:** M3-LOG-03, M3-LOG-05, M3-PROT-02; M3-AC-02–05, przygotowanie M3-AC-12.
 **Gotowe, gdy:** macierz czterech kontekstów potwierdza poprawny wynik, korelację użytkownika i niezmienione poświadczenia po odmowie. Odrzucona CAPTCHA i niedostępność dostawcy mają rozróżnialne bezpieczne kody bez sekretów. Test sprawdza brak podwójnego naliczenia błędu.
+
+**Wykonano 2026-11-30:** jeden wynik zmiany hasła na POST, cztery konteksty, błędy formularza/polityki/starego hasła, odmowa CAPTCHA i odrębna awaria dostawcy. Sukces w transakcji z hashem/historią/wersją; wydanie poświadczenia również audytowane. Hashowanie nadal przed blokadą zapisu. 38 nowych testów audytu haseł PASS, 68 testów wspólnego zestawu i 90 testów regresji usług/CAPTCHA/współbieżności PASS. Brak nowych migracji.
 
 ### T061 Audyt zarządzania kontami i ustawieniami
 

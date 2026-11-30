@@ -89,7 +89,9 @@ def login_view(request):
                     login_context(request, login),
                     Action.CAPTCHA_REJECTED,
                     Result.FAILURE,
-                    Reason.CAPTCHA_INVALID,
+                    Reason.CAPTCHA_UNAVAILABLE
+                    if getattr(request, "captcha_verdict", None) == "unavailable"
+                    else Reason.CAPTCHA_INVALID,
                 )
             form.add_error(None, captcha.CAPTCHA_ERROR)
             return render(request, "accounts/login.html", _login_context(request, form))

@@ -1,11 +1,13 @@
 """Resolve minimal identities from trusted domain/session state."""
 
+from contextlib import contextmanager
 from dataclasses import replace
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 
-from .catalog import Scope
-from .recorder import operator_context, request_context
+from .catalog import Reason, Result, Scope
+from .recorder import AuditUnavailable, operator_context, record_event, request_context
 
 
 def session_scope(context):
@@ -48,3 +50,42 @@ def domain_context(actor=None, *, target=None, context=None, scope=Scope.NONE):
         else base.identity_key,
         scope=scope or base.scope,
     )
+
+
+def validation_reason(error):
+    return (
+        Reason.CONFLICT
+        if getattr(error, "code", None) == "security_conflict"
+        else Reason.VALIDATION_REJECTED
+    )
+
+
+def password_failure_reason(error):
+    if getattr(error, "code", None) in {"security_conflict", "invalid_context"}:
+        return Reason.CONFLICT
+    if hasattr(error, "error_dict"):
+        if "old_secret" in error.error_dict:
+            return Reason.OLD_SECRET_INVALID
+        if "confirmation" in error.error_dict:
+            return Reason.FORM_INVALID
+        if "new_secret" in error.error_dict:
+            return Reason.POLICY_REJECTED
+    return Reason.VALIDATION_REJECTED
+
+
+@contextmanager
+def audit_rejections(context, action, *, reason=validation_reason):
+    """Use outside the domain transaction, never around expensive hashing locks."""
+    try:
+        yield
+    except AuditUnavailable:
+        raise
+    except ValidationError as error:
+        try:
+            record_event(context, action, Result.FAILURE, reason(error))
+        except AuditUnavailable:
+            if getattr(error, "code", None) != "security_conflict":
+                raise
+            # A locked database cannot record its own outage. Preserve the
+            # established conflict result; the recorder emitted safe diagnostics.
+        raise error

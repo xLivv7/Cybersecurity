@@ -34,7 +34,7 @@ class PasswordChangeForm(forms.Form):
             self.fields["old_secret"].label = "Hasło tymczasowe"
 
     @sensitive_variables()
-    def save(self):
+    def save(self, *, audit_context=None):
         reason = self.context["reason"] or ChangeReason.VOLUNTARY
         if reason == ChangeReason.EXPIRED and not password_expired(
             self.user, get_security_settings(), timezone.now()
@@ -49,4 +49,5 @@ class PasswordChangeForm(forms.Form):
             reason=reason,
             expected_version=self.context["version"],
             credential_id=self.context["credential_id"],
+            audit_context=audit_context,
         )
