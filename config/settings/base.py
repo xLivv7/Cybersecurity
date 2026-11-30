@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "apps.accounts.apps.AccountsConfig",
     "apps.security.apps.SecurityConfig",
     "apps.documents.apps.DocumentsConfig",
+    "apps.audit.apps.AuditConfig",
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,119 @@
+# Plan techniczny monitorowania zdarzeń bezpieczeństwa
+
+Status: E14 w realizacji, T056 ukończone
+Wersja: 0.1
+Data: 2026-11-30
+Wariant: 7
+Podstawa: [specyfikacja 0.1](spec.md), [decyzje](source.md), [zadania](tasks.md).
+
+## 1. Punkt wyjścia
+
+Moduły 1–2 są odebrane lokalnie; ostatni zapisany wynik to 437 testów Python i 8 JavaScript. Nie traktujemy tego jako wyniku nowych prac. Obecny `SecurityEvent` zawiera kategorię, HMAC tożsamości i czas; nie spełnia pełnego kontraktu modułu 3. Jest powiązany z `CanarySignal` i podlega retencji 7 dni.
+
+Dodajemy osobny dziennik w `apps/audit/`. Pozostawiamy moduł 2 i jego dane pomocnicze, a wspólne punkty zapisu podłączamy do nowego serwisu. Unikamy dwóch niezależnych miejsc rozstrzygających tę samą próbę. Nie odtwarzamy nieznanych danych historycznych i nie zmieniamy listy ról ani ograniczenia pojedynczego ADMIN.
+
+Plan dotyczy dokumentacji i kolejności implementacji. Nowe pliki kodu, migracje, komendy i dowody opisane poniżej są ścieżkami docelowymi; nie powstają jako puste atrapy przy planowaniu.
+
+## 2. Odpowiedzialności
+
+| Obszar | Docelowe miejsce | Odpowiedzialność |
+|---|---|---|
+| Dane audytu | `apps/audit/models.py`, migracje | `AuditEvent`, indeksy, stan detekcji i alerty, ochrona zmian |
+| Zapis | `apps/audit/recorder.py` | Katalog zdarzeń, dozwolone metadane, kontekst aktora/IP, atomowość |
+| Źródła zdarzeń | istniejące serwisy/widoki kont, haseł, ustawień, sesji i dokumentów | Jedna decyzja biznesowa i jeden wynik, bez kopiowania sekretów |
+| Lista i filtry | `apps/audit/selectors.py`, `forms.py`, `views.py`, `urls.py` | Dostęp ADMIN, snapshot, zakresy UTC, paginacja |
+| Eksport | `apps/audit/export.py` | CSV, limit, ochrona formuł, wspólne filtry |
+| Integralność | `apps/audit/integrity.py`, komendy operatora | Kanonizacja, pliki dnia, inwentarz, blokada między procesami, recovery |
+| Detekcja | `apps/audit/detection.py` | Dwa okna czasowe, deduplikacja i transakcyjne alerty |
+| Interfejs | `templates/audit/`, istniejący pulpit i nawigacja | Dziennik, wynik kontroli, komunikaty ADMIN |
+| Kontrole | `tests/audit/`, rozszerzenia istniejących testów | Macierz zdarzeń, uprawnienia, granice, współbieżność, awarie |
+| Procedury | `docs/module-3/`, `docs/verification.md` | Instalacja, przechowywanie sum, demonstracja i dowody odbioru |
+
+Nowe zależności tylko z uzasadnieniem. Biblioteka do blokady plików musi działać na Windows i Linux; jeśli potrzebna, otrzyma przypiętą wersję w `uv.lock` i test dwóch procesów. Nie zastępować blokady między procesami samym `threading.Lock`.
+
+## 3. Model danych i migracje
+
+`AuditEvent` ma monotoniczne ID, `occurred_at`, kod akcji, wynik, kod powodu, aktora i cel, ich minimalne etykiety/snapshoty, niejawny klucz korelacji konta oraz kanoniczne IP. Etykiety nie kopiują imienia, nazwiska ani e-maila bez potrzeby. Użytkownik znany jest wskazywany stabilnym ID; nieznany login reprezentuje wyłącznie HMAC. Komenda operatora ma aktora systemowego i IP null. Kontekst sesji jest etykietą `full`/INITIAL/RESET/EXPIRED, nigdy kluczem cookie.
+
+Metadane mają jawny schemat dla danej akcji, np. lista zmienionych niesekretnych ustawień albo kod przyczyny odmowy. Nie przyjmujemy dowolnego słownika `request.POST` ani tekstu wyjątku. Indeksy obejmują czas/ID, akcję, aktora/cel i klucz korelacji potrzebny regułom.
+
+`SecurityAlert` wskazuje regułę i wyzwalający `AuditEvent`; `DetectionState` utrzymuje trwały stan deduplikacji z unikalnością reguła/tożsamość. Zdarzenie alertu jest nowym wpisem audytu, a nie aktualizacją starego wpisu. Stan detektora i oczekującego checkpointu są danymi roboczymi, rozdzielonymi od niezmiennej treści dziennika.
+
+Migracje tworzą schemat na pustej i istniejącej bazie. Ochrona bazy przed UPDATE/DELETE dotyczy tylko nowego dziennika i jego trwałych powiązań, nie `SecurityEvent`. Testy sprawdzają także `.update()`, `.delete()`, `bulk_update()` i kaskady. Nie utrudniać kontrolowanego lifecycle bazy testowej/migracji ani nie wprowadzać przełącznika HTTP do omijania ochrony.
+
+## 4. Wspólny zapis i integracje
+
+Serwis zapisu przyjmuje wyłącznie jawny kontekst i wartości dozwolone dla akcji. Aktor i cel są ustalane przed utratą sesji lub zmianą konta. Źródło czasu jest jedno i kontrolowane w testach, bez przyjmowania daty od klienta. Miejsca odpowiedzialne za sukces używają tej samej transakcji co zmiana domenowa; oczekiwane odmowy zapisują się poza wycofanym savepointem. Obsługa błędów nie może sama wywołać nieskończonej rekurencji audytu.
+
+Macierz integracji powstaje przed zmianą przepływów:
+
+| Źródło | Zdarzenia | Szczególne ryzyko |
+|---|---|---|
+| `accounts/views.py`, `security/login_limits.py` | wynik logowania, kontekst ograniczony, blokady i bramki | Duplikat między widokiem a usługą; błędne liczenie CAPTCHA jako hasła |
+| `security/canaries.py` | użycie pułapki | Zachować transakcyjne utworzenie sygnału i brak sesji |
+| `security/views.py`, `forms.py`, `services.py` | wynik zmiany hasła i resetu | Walidacja formularza poprzedza Siteverify; jeden wynik na POST |
+| `accounts/services.py`, `admin_views.py` | konta i role | Aktor różny od celu; brak hasła tymczasowego w metadanych |
+| `security/settings_views.py` | ustawienia i odrzucenia | Whitelist pól przed/po, bez kluczy dostawców |
+| `security/sessions.py`, `middleware.py` | wylogowanie, bezczynność i unieważnienie | Techniczne `auth.logout()` przy rotacji nie jest świadomym wylogowaniem |
+| kontrola dostępu i `documents/` | odmowy uprawnień | Zachować odpowiedzi 403/404 i nie zapisywać treści dokumentów |
+| komendy operatora | inicjalizacja, odzyskanie ADMIN, rejestracja pułapki | Jawny aktor systemowy i brak IP |
+
+Wykrywanie wygaśnięcia jest jednokrotne przy obsłudze żądania; nie deklarujemy serwerowego wpisu dokładnie w chwili bezczynności, gdy nie ma żądań. Utrata dostępu ma pierwszeństwo nad powodzeniem zapisu wylogowania. Każda nowa awaria audytu prowadzi do kontrolowanej odpowiedzi i diagnostyki bez surowego payloadu.
+
+## 5. Przeglądarka i eksport
+
+Wspólny selektor waliduje filtry i zwraca snapshot z górną granicą ID. Lista pokazuje 50 wpisów na stronę. Daty formularza są jawnie UTC; data końcowa kalendarzowa jest tłumaczona na północ następnego dnia. Odrębne pola filtrowania aktora i celu rozwiązują przypadek „ADMIN zmienił rolę pracownika”.
+
+Eksport POST z CSRF wykorzystuje ten sam selektor i limit 10 000. Zbyt szeroki zakres daje błąd formularza. CSV powstaje przez standardowy writer, z bezpieczną obsługą komórek zaczynających się po białych znakach od `=`, `+`, `-`, `@`, tabulatora lub CR. Exportowane etykiety są oczyszczone wcześniej; format, UTF-8 i kolumny są opisane. Nie kopiować plików eksportu na serwer na stałe. Odpowiedzi mają prywatne/no-store cache headers.
+
+Wpis operacji na dzienniku zawiera zakres snapshotu, bez surowych parametrów URL. Lista rejestruje odczyt po wybraniu snapshotu, a eksport przed wydaniem pliku. Pobranie pliku nie obejmuje własnego wpisu eksportu. Weryfikacja POST sprawdza stan sprzed własnego wpisu wyniku. Mechanizmy nie logują ponownie każdego wewnętrznego zapytania SQL.
+
+## 6. Dzienne sumy i granica baza–plik
+
+Kanonizacja wykorzystuje wersjonowany zestaw wszystkich pól `AuditEvent`: stabilne nazwy/kolejność, czas UTC o stałej precyzji, jawne null i UTF-8. Rekordy są rozdzielane w sposób jednoznaczny, np. prefiksem długości kanonicznego JSON. Sumujemy rosnące ID w półotwartym zakresie dnia UTC. Testy wzorcowe utrwalają dokładny strumień bajtów, nie tylko wynik wywołania funkcji implementacji.
+
+Operator konfiguruje bezwzględny `AUDIT_INTEGRITY_DIR`, poza katalogiem udostępnianym HTTP i wersjonowaniem. Plik `YYYY-MM-DD.sha256.json` zawiera checkpoint dnia; inwentarz katalogu zawiera również zamknięte dni, aby zniknięcie wszystkich ich wpisów nie zniknęło z listy kontroli. Zapis pliku tymczasowego, flush i atomowe zastąpienie uwzględniają możliwości platformy. Uprawnienia ograniczamy do konta procesu/operatora.
+
+Protokół zapisu ma następujące stany:
+
+1. Blokada między procesami w stałej kolejności poprzedza zewnętrzną transakcję zapisu audytu. Integracja z obecnymi dekoratorami/transakcjami musi zapobiec blokadzie wzajemnej; nie wolno czekać na plik, trzymając przeciwną blokadę SQLite.
+2. Sprawdzamy wcześniej chroniony prefiks względem zaufanych plików, zanim przyjmiemy kolejne wpisy. Nowy dzień nie legalizuje ingerencji w stary dzień.
+3. Transakcja zapisuje zmianę domenową, zdarzenia, alerty i oczekiwany checkpoint w trwałym stanie pending. Suma jest liczona dla jednoznacznego snapshotu; rollback nie zmienia plików.
+4. Po commit, nadal w sekcji serializacji, publikujemy plik dnia i inwentarz. Dopiero zgodny checkpoint przechodzi do stanu potwierdzonego. Kolejne dopisanie nie wyprzedza nierozstrzygniętego pending.
+5. Awaria między bazą a plikiem pozostawia stan wymagający odtworzenia. Komenda operatora porównuje dokładny oczekiwany digest/liczbę/ID; nie tworzy nowej sumy z dowolnego stanu. Brak potwierdzenia nie daje PASS.
+
+Pierwsza inicjalizacja pustego dziennika jest jawna i nie służy do resetowania zaufania istniejącego dziennika. Weryfikacja jest odczytem snapshotu plus audyt wyniku, bez przycisku „napraw sumy”. Przy ingerencji stare pliki są zachowane, zwykłe operacje chronione wstrzymane, a specjalny systemowy wpis wyniku nie aktualizuje naruszonego checkpointu. Kolejne kontrole nadal pokazują rozbieżność. Ta ścieżka jest odrębna od recovery po potwierdzonej awarii zapisu i nie może zatwierdzać naruszonych danych.
+
+T066 ustala format, T067 protokół zapisu/recovery, T068 interfejs i kontrolę całości. Wzrost kosztu weryfikacji prefiksu oraz zapisów plikowych jest akceptowany w projekcie lokalnym; nie przedstawiamy tego jako architektury dla dużego SIEM.
+
+## 7. Reguły detekcji
+
+Ocena reguły jest częścią dopisania kwalifikującego się zdarzenia. Zapytania korzystają z jego czasu, stabilnej tożsamości i otwartego dolnego końca okna. Dla bieżącego zdarzenia liczymy wcześniejsze kwalifikujące zdarzenia w `(t − W, t]`, a następnie uwzględniamy bieżące. Identyfikator reguły i klucz tożsamości mają trwały unikalny stan blokowany w transakcji.
+
+Pierwszy próg tworzy `SecurityAlert` i `AuditEvent` typu alert; stan tłumi duplikaty, dopóki wcześniejszy licznik nie spadnie poniżej progu. Sukces nie resetuje okna. Restart procesu nie resetuje deduplikacji. Współbieżność na SQLite sprawdzamy na pliku, przez oddzielne połączenia/procesy, nie wyłącznie na pamięciowej bazie.
+
+Pierwsza reguła bierze wyłącznie wynik błędnych poświadczeń, również nieznanego konta. Druga bierze błędy zmiany hasła określone w źródle. Żadna nie konsumuje własnych alertów ani zdarzeń awarii infrastruktury. Panel pokazuje komunikaty i link do powiązanych wpisów; podstawowy kanał nie wykonuje żadnych wysyłek sieciowych.
+
+## 8. Kolejność prac
+
+| Etap | Zadania | Efekt |
+|---|---|---|
+| E14 — fundament dziennika | T056–T058 | Model, obowiązkowy zapis, ochrona i zgodność retencji |
+| E15 — komplet zdarzeń | T059–T062 | Audyt uwierzytelniania, haseł, administracji i odmów |
+| E16 — przeglądanie i eksport | T063–T065 | Lista ADMIN, filtry, CSV i kontrola dostępu |
+| E17 — integralność wariantu 7 | T066–T068 | Dzienne sumy, odporny zapis, weryfikacja i recovery |
+| E18 — reguły i komunikaty | T069–T071 | Detekcja 5/300 s i 3/600 s, alerty w panelu |
+| E19 — demonstracja i odbiór | T072–T073 | Izolowane dowody, instrukcje, regresja i macierz podstawy |
+| E20 — webhook Canarytokens | T074–T075 | Opcjonalne uwierzytelnione przyjmowanie rzeczywistych alertów |
+
+Podstawa to **18 zadań T056–T073**. E20 to **2 zadania dodatkowe**, wymagające osobnej konfiguracji i odbioru. Ukończenie podstawy nie oznacza ukończenia E20. W czasie realizacji po każdym zadaniu wykonujemy odpowiednie kontrole, zapisujemy dowód i osobny logiczny commit; samo planowanie nie uruchamia implementacji ani commitowania.
+
+## 9. Strategia weryfikacji
+
+Testy granic reguł: 4/5/6 oraz 2/3/4 błędy, 299,999…/300/300,001… i 599,999…/600/600,001… sekund, inny użytkownik, inny kontekst, sukces pomiędzy błędami, restart i równoległe osiągnięcie progu. Dla hasła błędy obejmują formularz, politykę, stare hasło, CAPTCHA i niezmieniony stan po odmowie. Dla logowania odrębnie testować bramki oraz konfigurowalny limit blokady niższy i wyższy od 5.
+
+Kontrola integralności obejmuje wiele dni, granicę północy UTC, równoległe procesy, rollback, awarię przed/po commit i podczas rename, brak uprawnień/brak miejsca, brak katalogu/pliku, zmianę każdego chronionego pola, usunięcie wpisu i całego dnia, nowy wpis po ingerencji oraz wielokrotne sprawdzenie bez zatarcia wyniku. Fałszowanie danych demonstracyjnych odbywa się wyłącznie w jednorazowej kopii; ograniczenia bazy można tam świadomie zdjąć, nigdy przez publiczną funkcję aplikacji.
+
+Przeglądarka/CSV: pełna macierz istniejących ról i kontekstów, POST bez CSRF, injection w etykietach, paginacja/snapshot, limit eksportu i niesekretna zawartość. Macierz zdarzeń sprawdza skutki w bazie oraz liczbę wpisów, nie tylko status HTTP.
+
+Końcowe kontrole: Ruff, format, `manage.py check`, migracje dry-run, pełny pytest, istniejące testy JavaScript, CI Windows/Linux i start na pustej oraz istniejącej syntetycznej bazie. Wyniki wpisujemy dopiero po wykonaniu. `docs/module-3/acceptance.md` powstanie w T072 i zostanie zamknięte w T073. Rzeczywisty webhook ma oddzielny stan oczekujący, jeśli brak usługi lub konfiguracji.

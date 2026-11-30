@@ -561,3 +561,9 @@ Po odświeżeniu wygasłych sesji przygotowano odrębne sesje QA na portach 8020
 ## Kontrola dokumentacji technicznej
 
 2026-11-12. Zweryfikowano spójność instrukcji, lokalnych odsyłaczy, specyfikacji i macierzy kryteriów. Zachowano 20 zakończonych zadań oraz dowody testów automatycznych i rzeczywistego odbioru. Kod aplikacji i testy pozostają bez zmian.
+
+## T056 Model dziennika audytu
+
+2026-11-30. Dodano `apps/audit` z tabelą `AuditEvent`, zamkniętym katalogiem akcji, wyników i powodów, minimalnymi snapshotami aktora/celu, UTC, IP i HMAC korelacji. Snapshoty nie mają kaskady z kontami. Migracja 0002 zapisuje jawny początek nowej historii; nie kopiuje niepełnych dawnych incydentów. Indeksy wspierają czas/ID, aktora, cel i reguły detekcji. Ochrona przed modyfikacją oraz wspólny recorder należą do T057, integracje przepływów do E15.
+
+`pytest tests/audit/test_models.py -q`: **20 PASS**. Testy obejmują walidację, ograniczenia bazy, UTC, przetrwanie zmian/usunięcia konta oraz migracje z pustą i istniejącą syntetyczną bazą z porównaniem danych modułów 1–2. Django check i makemigrations --check --dry-run PASS. Lokalna baza użytkowniczki na tym kroku nie była zmieniana.
