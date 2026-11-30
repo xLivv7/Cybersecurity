@@ -1,6 +1,6 @@
 # Konfiguracja dziennika bezpieczeństwa
 
-Stan: E14, fundament modułu 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe. Podłączenie zdarzeń z logowania, sesji, haseł i administracji jest zakresem E15. Przeglądarka powstaje w E16, dzienne sumy SHA-256 w E17, detekcja i komunikaty w E18. E14 nie oznacza jeszcze pełnego rejestrowania działań użytkowników ani potwierdzonej integralności kryptograficznej.
+Stan: E14–E15, moduł 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe; logowanie, sesje, hasła, administracja i odmowy dostępu zapisują zdarzenia. [Katalog zdarzeń](events.md) wskazuje źródła i testy. Przeglądarka powstaje w E16, dzienne sumy SHA-256 w E17, detekcja i komunikaty w E18. Obecny etap nie potwierdza jeszcze integralności kryptograficznej.
 
 ## Aktualizacja lokalnej instalacji
 
@@ -63,6 +63,6 @@ Dziennik nie ma w tym module automatycznego czyszczenia. Monitoruj rozmiar bazy 
 
 `apps/audit/recorder.py` buduje kontekst z rozpoznanego konta i kanonicznego `REMOTE_ADDR`. Nie czyta POST, cookies, tokenów ani `X-Forwarded-For`. Dla nieznanego loginu zapisuje wyłącznie HMAC. Zmiany ustawień mogą zawierać tylko wymienione niesekretne pola o jawnych typach. Opisy są generowane z katalogu, bez surowego tekstu wyjątków.
 
-`audited_operation` zatwierdza zmianę domenową i sukces we wspólnej transakcji. Przy oczekiwanej walidacji wycofuje zmianę i dopisuje jeden błąd. Wywołujący musi obsłużyć taką odmowę poza własnym savepointem; zewnętrzny rollback obejmie również wpis audytu. Niedostępny zapis daje `AuditUnavailable` i stałą diagnostykę `audit_write_failed`/`audit_operation_failed`, bez treści sekretów. Ścieżki wylogowania i odebrania dostępu zostaną podłączone w E15 z zachowaniem pierwszeństwa zakończenia sesji.
+`audited_operation` zatwierdza zmianę domenową i sukces we wspólnej transakcji. Serwisy aplikacji zapisują sukces w swojej krótkiej transakcji, a wspólny `audit_rejections` rejestruje oczekiwaną odmowę po rollback; nie obejmujemy kosztownego hashowania blokadą zapisu. Wywołujący musi obsłużyć taką odmowę poza własnym savepointem; zewnętrzny rollback obejmie również wpis audytu. Niedostępny zapis daje `AuditUnavailable` i stałą diagnostykę `audit_write_failed`/`audit_operation_failed`, bez treści sekretów. Wylogowanie i odebranie dostępu następują nawet przy błędzie zapisu ich audytu. Odmowy HTTP mają bezpieczne kody zasobów/operacji i nie dublują wpisów serwisu.
 
 Szczegóły i dalsze zadania: [specyfikacja](../../specs/003-security-monitoring/spec.md), [plan](../../specs/003-security-monitoring/plan.md), [taski](../../specs/003-security-monitoring/tasks.md).

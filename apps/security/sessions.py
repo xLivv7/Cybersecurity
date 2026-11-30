@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.views.decorators.debug import sensitive_variables
 
 from apps.accounts.backends import BACKEND_PATH, password_expired
+from apps.audit.access import record_denial
 from apps.audit.catalog import Action, Reason, Result
 from apps.audit.integration import session_scope
 from apps.audit.recorder import AuditUnavailable, record_event, request_context
@@ -179,6 +180,7 @@ def access_required(scope, *, return_to=False):
         def guarded(request, *args, **kwargs):
             access = get_access(request)
             if access is None:
+                record_denial(request, fallback=True)
                 if return_to:
                     from urllib.parse import urlencode
 
@@ -188,6 +190,8 @@ def access_required(scope, *, return_to=False):
                 return redirect("accounts:login")
             user, data = access
             if data["scope"] != scope:
+                request.access_user, request.access_context = user, data
+                record_denial(request, fallback=True)
                 return redirect(
                     "security:password_required"
                     if data["scope"] == "limited"

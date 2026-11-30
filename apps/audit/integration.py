@@ -82,7 +82,15 @@ def audit_rejections(context, action, *, reason=validation_reason, metadata=None
     except AuditUnavailable:
         raise
     except PermissionDenied as error:
-        record_event(context, Action.ACCESS_DENIED, Result.FAILURE, Reason.FORBIDDEN)
+        from .access import action_metadata
+
+        record_event(
+            context,
+            Action.ACCESS_DENIED,
+            Result.FAILURE,
+            Reason.FORBIDDEN,
+            metadata=action_metadata(action, context),
+        )
         error.audit_recorded = True
         raise
     except ValidationError as error:

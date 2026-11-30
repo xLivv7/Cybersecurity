@@ -4,8 +4,9 @@ from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.contrib import auth
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.middleware.csrf import rotate_token
 from django.shortcuts import redirect
 from django.utils import timezone
@@ -13,6 +14,7 @@ from django.utils.cache import add_never_cache_headers
 from django.utils.deprecation import MiddlewareMixin
 
 from apps.accounts.backends import password_expired
+from apps.audit.access import record_denial, record_hidden_denial
 from apps.audit.catalog import Action, Reason, Result, Scope
 from apps.audit.recorder import AuditUnavailable, record_event, request_context
 
@@ -80,6 +82,11 @@ class SecurityContextMiddleware(MiddlewareMixin):
             "accounts:logout",
             "security:session_status",
         ):
+            request.access_user, request.access_context = user, data
+            try:
+                record_denial(request)
+            except AuditUnavailable as error:
+                return self.process_exception(request, error)
             return redirect("security:password_required")
         if (
             not request.path.startswith(settings.STATIC_URL)
@@ -90,6 +97,15 @@ class SecurityContextMiddleware(MiddlewareMixin):
         return None
 
     def process_exception(self, request, exception):
+        try:
+            if isinstance(exception, PermissionDenied) and not getattr(
+                exception, "audit_recorded", False
+            ):
+                record_denial(request, fallback=True)
+            elif isinstance(exception, Http404):
+                record_hidden_denial(request, exception)
+        except AuditUnavailable as error:
+            exception = error
         if isinstance(exception, AuditUnavailable):
             request.security_private_response = True
             return HttpResponse(

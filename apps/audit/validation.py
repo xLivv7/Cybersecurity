@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from django.core.exceptions import ValidationError
 
-from .catalog import Action, Result
+from .catalog import Action, Operation, Resource, Result
 
 POLICY_FIELDS = {
     "levenshtein_enabled": bool,
@@ -81,6 +81,11 @@ SNAPSHOT_FIELDS = {
     "result_filter": lambda value: value in Result.values,
 }
 METADATA_FIELDS = {
+    Action.ACCESS_DENIED: {
+        "resource": lambda value: value in Resource.values,
+        "operation": lambda value: value in Operation.values,
+        "resource_id": lambda value: _integer(value) and value > 0,
+    },
     Action.SETTINGS_CHANGED: {"changes": _changes},
     Action.ROLE_CHANGED: {
         "previous_role": lambda value: value in ROLES,

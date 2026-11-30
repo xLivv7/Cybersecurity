@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.accounts.admin_views import add_errors
+from apps.audit.recorder import request_context
 from apps.security.sessions import access_required
 
 from .models import Document
@@ -59,7 +60,13 @@ def document_create(request):
     form = DocumentForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
-            document = create_document(request.access_user, **form.cleaned_data)
+            document = create_document(
+                request.access_user,
+                audit_context=request_context(
+                    request, actor=request.access_user, scope="full"
+                ),
+                **form.cleaned_data,
+            )
         except ValidationError as error:
             add_errors(form, error)
         else:
@@ -79,7 +86,14 @@ def document_edit(request, pk):
     )
     if request.method == "POST" and form.is_valid():
         try:
-            edit_document(request.access_user, pk, **form.cleaned_data)
+            edit_document(
+                request.access_user,
+                pk,
+                audit_context=request_context(
+                    request, actor=request.access_user, scope="full"
+                ),
+                **form.cleaned_data,
+            )
         except ValidationError as error:
             add_errors(form, error)
         else:
@@ -93,7 +107,14 @@ def document_edit(request, pk):
 def document_transition(request, pk, operation):
     get_object_or_404(Document, pk=pk)
     try:
-        transition_document(request.access_user, pk, operation)
+        transition_document(
+            request.access_user,
+            pk,
+            operation,
+            audit_context=request_context(
+                request, actor=request.access_user, scope="full"
+            ),
+        )
     except ValidationError:
         messages.error(
             request, "Nie udało się zapisać. Odśwież dokument i ponów operację."

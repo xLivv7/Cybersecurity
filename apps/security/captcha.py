@@ -136,10 +136,13 @@ def validate_token(token, *, action, hostname):
 def validate_request(request, action):
     tokens = request.POST.getlist(TOKEN_FIELD)
     host = urlsplit("//" + request.get_host()).hostname
-    verdict = (
-        token_verdict(tokens[0], action=action, hostname=host)
-        if len(tokens) == 1
-        else Verdict.INVALID
-    )
+    if action not in ACTIONS or not configured(host):
+        verdict = Verdict.UNAVAILABLE
+    else:
+        verdict = (
+            token_verdict(tokens[0], action=action, hostname=host)
+            if len(tokens) == 1
+            else Verdict.INVALID
+        )
     request.captcha_verdict = verdict
     return verdict == Verdict.ACCEPTED

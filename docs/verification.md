@@ -613,3 +613,13 @@ Adapter CAPTCHA zachowuje dotychczasowy bool API, ale rozróżnia wewnętrznie a
 Komendy `init_admin`, `recover_admin`, `register_canary` zapisują operatora systemowego z IP null/local. Sukces odzyskania i wydanie poświadczenia są wspólną transakcją; nowy sekret pojawia się na wyjściu dopiero po jej zatwierdzeniu. Rejestr pułapek używa w audycie tylko HMAC. Odmowa/awaria nie pozostawia nowego konta, zmienionej roli, blokady, poświadczenia ani ustawienia.
 
 **19 nowych testów audytu administracji PASS; 49 PASS** we wspólnym zestawie z panelem i polityką IP. Regresja komend/modeli/ustawień/pułapek: **85 PASS**. Sprawdzono aktora/cel, typy diffów, zakaz nadania ADMIN, błąd każdego formularza oraz rollback pięciu klas operacji i trzech komend przy awarii audytu. Ruff, format 159 plików i zgodność migracji PASS. Nie wykonywano komend na rzeczywistych kontach użytkowniczki ani wysyłki alertów.
+
+## T062 Odmowy dostępu i zakończenie E15
+
+2026-11-30. Dodano jeden audyt odmowy w dekoratorach dostępu, ograniczonych kontekstach, panelu i dokumentach, także przy bezpośrednim wywołaniu serwisów. Kody zasobów/operacji i liczbowy ID są dozwolonym schematem; nie zapisujemy URL, query, dokumentu ani treści formularza. Wyjątek już zarejestrowany przez serwis nie jest ponownie rejestrowany przez middleware. Zachowano dotychczasowe 403 i 404, a zwykłe brakujące zasoby/URL nie są incydentami. Ukryte 404 sprawdzono na rzeczywiście usuniętym logicznie koncie i kontrolowanym 404 niedostępnego dokumentu, bez zmiany kontraktu widoków.
+
+`tests/audit/test_access.py`: **26 PASS**. Wspólny zestaw z macierzą dokumentów, administracją i ochroną sesji: **76 PASS**. Uzupełniono cztery przypadki braku konfiguracji CAPTCHA, który także przy pustym tokenie jest niedostępnością infrastruktury, a nie błędem użytkownika. Katalog `docs/module-3/events.md` mapuje 24 wdrożone kody na źródła i testy; cztery przyszłe operacje dziennika/alertu są oznaczone jako niewdrożone.
+
+Końcowa regresja **637 pytest PASS w 114,66 s; 8 JavaScript PASS**. Ruff, formatowanie, Django check i makemigrations --check --dry-run PASS. Zewnętrzny transport CAPTCHA jest kontrolowany w testach, realnych alertów nie wysyłano, lokalnych kont nie zmieniano. Nie ma nowych migracji ani zależności; schemat E14 pozostaje aktualny. Zdalnego CI i push nie uruchamiano.
+
+T059–T062 zamykają E15, każdy z osobnym commitem. Następne zadanie: T063/E16. Przeglądarka, eksport, dzienne sumy i detekcja pozostają dalszym zakresem.

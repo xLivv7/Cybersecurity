@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E15 w realizacji, 6/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.5
+Status: E14–E15 ukończone, 7/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.6
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -88,13 +88,17 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T062 Audyt odmów dostępu i kontrola kompletności
 
-- [ ] Uzupełnić odmowy oraz zamknąć macierz źródeł zdarzeń.
+- [x] Uzupełnić odmowy oraz zamknąć macierz źródeł zdarzeń.
 
 **Zakres:** panel ADMIN, zasoby dokumentów, dekoratory dostępu i ograniczony kontekst. Logować faktyczną odmowę uprawnień także wtedy, gdy odpowiedź zewnętrzna jest 404; nie logować każdego nieistniejącego URL jako incydentu. Sprawdzić, że widok i usługa nie dublują jednej odmowy. Przygotować techniczny katalog akcji/powodów i testy poufności wspólne dla wszystkich źródeł.
 
 **Zależności:** T059–T061.
 **Wymagania:** M3-LOG-02–05, M3-PROT-02; M3-AC-02–05.
 **Gotowe, gdy:** każdy wymagany rodzaj zdarzenia ma wskazane źródło i test, wszystkie istniejące role zachowują uprawnienia, a próby wstrzyknięcia/sekretów nie przenikają do wpisów. Wynik HTTP nie ujawnia więcej o zasobie niż przed zmianą.
+
+**Wykonano 2026-11-30:** odmowy dekoratorów, ograniczonego kontekstu, panelu i serwisów dokumentów mają jeden wpis z kodem zasobu/operacji. Zachowano 403 i ukryte 404; zwykłe brakujące URL/obiekty nie są incydentami. `docs/module-3/events.md` mapuje 24 aktywne kody na źródła/testy i osobno wskazuje 4 kody przyszłych etapów. 26 nowych testów odmów PASS, wspólny zestaw 76 PASS. Odbiór E15: **637 Python i 8 JavaScript PASS**, Ruff/format/Django/migracje PASS. Nie wysyłano rzeczywistych alertów, nie zmieniano lokalnych kont.
+
+**Zakończenie E15:** T059–T062 ukończono, każde z oddzielnym commitem. Audyt logowania/sesji, haseł, administracji i odmów działa w aplikacji. Następne jest **T063 w E16** — przeglądarka dla ADMIN; eksport, dzienne sumy i detekcja pozostają kolejnymi etapami.
 
 ## E16 Przeglądarka dziennika i eksport
 

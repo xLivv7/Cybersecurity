@@ -1,6 +1,6 @@
 # Plan techniczny monitorowania zdarzeń bezpieczeństwa
 
-Status: E15 w realizacji, T059–T061 ukończone; następne T062
+Status: E14–E15 ukończone; następne E16/T063
 Wersja: 0.1
 Data: 2026-11-30
 Wariant: 7
@@ -125,3 +125,11 @@ T056–T058 ukończono 2026-11-30. `AuditEvent` jest osobną tabelą bez FK/kask
 Walidacja konfiguracji działa przy inicjalizacji Django bez odczytu bazy. `check_audit` jest oddzielną komendą po migracji, aby kontrola schematu nie blokowała pierwszego uruchomienia `migrate`. Recorder sprawdza definicje triggerów przed zapisem. Katalog sum jest na razie zarezerwowany; fizyczny zapis i protokół checkpointów należą do E17.
 
 Pełna regresja po E14: 528 Python i 8 JavaScript PASS. Migracje 0001–0003 zastosowano w lokalnej bazie po kopii SQLite; porównano i zachowano wszystkie dane 19 wcześniejszych tabel. Instrukcja: [konfiguracja modułu 3](../../docs/module-3/setup.md). Integracje zdarzeń aplikacji pozostają zakresem E15.
+
+## Realizacja E15
+
+T059–T062 ukończono 2026-11-30. Logowanie, bramki, blokady, pułapka i cykl sesji zapisują audyt z jawnym kontekstem. Serwisy haseł, poświadczeń, kont i ustawień rejestrują sukces w transakcji, a oczekiwane odmowy po rollback. Kosztowne hashowanie nie zostało objęte zewnętrzną blokadą zapisu. Operator ma ślad init/recover/register bez sekretów. Wylogowanie i unieważnienie zachowują pierwszeństwo odebrania dostępu nawet przy błędzie audytu.
+
+Odmowy HTTP oraz serwisów dokumentów mają ograniczone metadane i oznaczenie zapobiegające powieleniu przez middleware. Nie zmieniono ról, odpowiedzi 403/404 ani zasad dostępu. CAPTCHA zachowuje bool API i odróżnia wewnętrznie błąd tokenu od niedostępności sieci/dostawcy/konfiguracji. [Katalog zdarzeń](../../docs/module-3/events.md) wskazuje 24 aktywne kody i jawnie oddziela cztery przyszłe: odczyt, eksport, weryfikację kryptograficzną i alerty.
+
+Pełna regresja: **637 Python i 8 JavaScript PASS**; Ruff, formatowanie, Django check i zgodność migracji PASS. Nie dodano migracji ani zależności. Zdalnego CI/push nie uruchamiano; testy korzystały z izolowanych baz i kontrolowanego transportu CAPTCHA. Dalsza realizacja zaczyna się od T063, bez deklarowania gotowości przeglądarki, sum SHA-256 lub detekcji.

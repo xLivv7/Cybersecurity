@@ -85,3 +85,30 @@ class Reason(models.TextChoices):
     INTEGRITY_UNKNOWN = "integrity_unknown", "Integralność niepotwierdzona"
     THRESHOLD = "threshold", "Osiągnięty próg reguły detekcji"
     OPERATOR = "operator", "Operacja lokalnego operatora"
+
+
+class Resource(models.TextChoices):
+    ACCOUNTS = "accounts", "Konta"
+    SETTINGS = "settings", "Ustawienia"
+    DOCUMENTS = "documents", "Dokumenty"
+    SESSION = "session", "Kontekst dostępu"
+    DASHBOARD = "dashboard", "Pulpit"
+    PASSWORD = "password", "Zmiana hasła"
+    AUDIT = "audit", "Dziennik"
+
+
+class Operation(models.TextChoices):
+    ACCESS = "access", "Dostęp"
+    VIEW = "view", "Odczyt"
+    LIST = "list", "Lista"
+    CREATE = "create", "Utworzenie"
+    EDIT = "edit", "Edycja"
+    BLOCK = "block", "Blokada"
+    UNBLOCK = "unblock", "Odblokowanie"
+    DELETE = "delete", "Usunięcie"
+    RESET = "reset", "Reset"
+    PUBLISH = "publish", "Publikacja"
+    WITHDRAW = "withdraw", "Wycofanie"
+    EXPORT = "export", "Eksport"
+    VERIFY = "verify", "Weryfikacja"
+    CHANGE = "change", "Zmiana"

@@ -148,6 +148,17 @@ def test_provider_outage_has_a_non_user_failure_reason(scenario, client):
     assert "PRIVATE_PROVIDER_DETAIL" not in response.text
 
 
+def test_missing_provider_configuration_is_not_a_user_error(scenario, client, settings):
+    user, secret, path, mode = scenario
+    before = snapshot(user)
+    settings.TURNSTILE_SECRET_KEY = ""
+    assert (
+        submit(client, path, secret, **{"cf-turnstile-response": ""}).status_code == 200
+    )
+    assert changes().get().reason == Reason.CAPTCHA_UNAVAILABLE
+    assert snapshot(user) == before
+
+
 def test_failed_audit_cannot_change_password_or_claim_success(scenario, client):
     user, secret, path, mode = scenario
     before = snapshot(user)
