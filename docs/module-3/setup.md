@@ -1,6 +1,6 @@
 # Konfiguracja dziennika bezpieczeństwa
 
-Stan: E14–E18, moduł 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe; logowanie, sesje, hasła, administracja i odmowy dostępu zapisują zdarzenia. [Katalog zdarzeń](events.md) wskazuje źródła i testy. Pełna sesja ADMIN udostępnia „Dziennik” pod `/management/audit/`: listę, filtry i eksport CSV. [Instrukcja przeglądania i eksportu](journal.md), [odbiór interfejsu](ui-acceptance.md). Dzienne sumy SHA-256, pending/recovery i pełna kontrola są gotowe. [Instrukcja integralności](integrity.md) opisuje pierwszą inicjalizację, kopie i odtwarzanie. Detekcja 5/300 i 3/600 oraz trwałe komunikaty ADMIN są gotowe. [Instrukcja detekcji i alertów](detection.md). Odbiór całego modułu pozostaje w E19.
+Stan: E14–E19 ukończone, moduł 3, wariant 7. Tabela, wspólny recorder i ochrona przed zmianą są gotowe; logowanie, sesje, hasła, administracja i odmowy dostępu zapisują zdarzenia. [Katalog zdarzeń](events.md) wskazuje źródła i testy. Pełna sesja ADMIN udostępnia „Dziennik” pod `/management/audit/`: listę, filtry i eksport CSV. [Instrukcja przeglądania i eksportu](journal.md), [odbiór interfejsu](ui-acceptance.md). Dzienne sumy SHA-256, pending/recovery i pełna kontrola są gotowe. [Instrukcja integralności](integrity.md) opisuje pierwszą inicjalizację, kopie i odtwarzanie. Detekcja 5/300 i 3/600 oraz trwałe komunikaty ADMIN są gotowe. [Instrukcja detekcji i alertów](detection.md). [Demonstracja i macierz odbioru](acceptance.md) są dostępne. Lokalna regresja i oba joby GitHub Actions Windows/Linux mają PASS; T073/E19 i podstawowy moduł 3 są odebrane. Opcjonalny webhook pozostaje poza podstawą.
 
 ## Aktualizacja lokalnej instalacji
 
@@ -52,7 +52,7 @@ Audyt jest obowiązkowy. Nie istnieje obsługiwany przełącznik `AUDIT_ENABLED`
 |---|---|---|
 | `audit_auditevent` | Trwały dziennik modułu 3 | Nie dotyka |
 | SecurityAlert / DetectionState | Trwałe komunikaty i stan reguł modułu 3 | Nie dotyka |
-| Prywatny katalog integralności | Przyszłe sumy dzienne i inwentarz | Nie dotyka |
+| Prywatny katalog integralności | Sumy dzienne, inwentarz i prywatny klucz recovery | Nie dotyka |
 | `security_securityevent` | Pomocnicze incydenty modułu 2 | Usuwa starsze niż 7 dni, bez sygnału albo z sygnałem sent |
 | `security_canarysignal` | Dostarczanie sygnałów pułapki | Zachowuje pending/error; sent może zniknąć ze starym incydentem |
 | `security_captcharedemption` | Odciski wykorzystanych tokenów | Usuwa wygasłe |

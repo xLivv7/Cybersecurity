@@ -1,0 +1,48 @@
+{
+  "run_id": 46488394554,
+  "url": "https://github.com/xLivv7/Cybersecurity/actions/runs/46488394554",
+  "source_commit": "b6a669323ffda7cc996387103d2ae00204389b4c",
+  "branch": "e19-acceptance",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 142094022688,
+      "name": "Checks (ubuntu-latest)",
+      "url": "https://github.com/xLivv7/Cybersecurity/actions/runs/46488394554/job/142094022688",
+      "conclusion": "success",
+      "python_tests": 838,
+      "python_seconds": 154.72,
+      "javascript_tests": 8,
+      "steps": {
+        "Synchronize locked dependencies": "success",
+        "Check code": "success",
+        "Check formatting": "success",
+        "Check Django configuration": "success",
+        "Check migrations": "success",
+        "Run tests": "success",
+        "Run browser script tests": "success"
+      },
+      "log_sha256": "ff1aa231670934676c09ed30390e13e2ee92522b3e40c95c2c8cfe4a870a4c98"
+    },
+    {
+      "id": 142094023171,
+      "name": "Checks (windows-latest)",
+      "url": "https://github.com/xLivv7/Cybersecurity/actions/runs/46488394554/job/142094023171",
+      "conclusion": "success",
+      "python_tests": 838,
+      "python_seconds": 327.71,
+      "javascript_tests": 8,
+      "steps": {
+        "Synchronize locked dependencies": "success",
+        "Check code": "success",
+        "Check formatting": "success",
+        "Check Django configuration": "success",
+        "Check migrations": "success",
+        "Run tests": "success",
+        "Run browser script tests": "success"
+      },
+      "log_sha256": "5b60c1f05b112a79fffe0414ae284622d844e7dfe82e8b010c2907430e49439c"
+    }
+  ]
+}

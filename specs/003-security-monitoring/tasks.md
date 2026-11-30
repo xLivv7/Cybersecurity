@@ -1,7 +1,7 @@
 # Zadania modułu monitorowania zdarzeń bezpieczeństwa
 
-Status: E14–E18 i T072 ukończone, 17/18 podstawowych i 0/2 dodatkowych wykonanych
-Wersja: 0.16
+Status: E14–E19 ukończone, 18/18 podstawowych i 0/2 dodatkowych wykonanych
+Wersja: 0.18
 Data: 2026-11-30
 Wariant indywidualny: **7**
 Podstawa: [specyfikacja 0.1](spec.md), [plan 0.1](plan.md), [źródło i decyzje](source.md).
@@ -230,13 +230,15 @@ Numeracja jest kontynuowana po E13/T055. Pole wyboru oznacza implementację i we
 
 ### T073 Regresja i zamknięcie modułu 3
 
-- [ ] Potwierdzić komplet podstawy i zgodność modułów 1–3.
+- [x] Potwierdzić komplet podstawy i zgodność modułów 1–3.
 
 **Zakres:** pełny pytest, JavaScript, Ruff/format, Django check, migracje dry-run, CI Windows/Linux, instalacja na pustej i aktualizacja istniejącej syntetycznej bazy. Sprawdzić retencję modułu 2, równoległość, awarie zapisu, granice okien i UTC. Zamknąć M3-AC-01–14 dowodami; zaktualizować indeks SDD i instrukcje. Opcjonalne M3-AC-15 oznaczyć osobno, bez udawania odbioru webhooka.
 
 **Zależności:** T072 oraz wszystkie T056–T071.
 **Wymagania:** M3-AC-01–14.
 **Gotowe, gdy:** wszystkie kryteria podstawy mają PASS i konkretny dowód, brak regresji dotychczasowych haseł/sesji/uprawnień/CAPTCHA/Canarytokens, a końcowe wyniki pochodzą z bieżącego kodu. Wtedy można zamknąć E14–E19; nie wcześniej.
+
+**Wykonano 2026-11-30:** lokalnie Windows 11 i Linux (Debian bookworm / Docker Desktop WSL2), po 838 pytest i 8 JavaScript PASS, bez błędów/pominięć. Ruff/format 199 plików, check, migracje dry-run i uv.lock PASS. GitHub Actions na e19-acceptance, przebieg 46488394554, SHA b6a669323ffda7cc996387103d2ae00204389b4c: oba joby success; z logów Ubuntu 838 Python / 8 JS (154,72 s), Windows 838 Python / 8 JS (327,71 s), wszystkie pozostałe kontrole PASS. Pełny zestaw obejmuje pustą instalację, migrację zachowującą istniejące syntetyczne dane, retencję, dwa procesy, awarie, granice UTC/300/600 s oraz moduły 1–2. M3-AC-01–14 PASS; T056–T073 i E14–E19 zamknięte. Kod wykonawczy po CI nie zmienił się; T073 zapisuje dokumentację i dowody. Opcjonalne E20/AC15 pozostają poza podstawą. Macierz i URL/ID/hash logów: docs/module-3/acceptance.md, evidence/e19-regression.json i e19-ci.json.
 
 ## E20 Opcjonalny webhook Canarytokens
 

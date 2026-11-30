@@ -1,6 +1,7 @@
 # Odbiór modułu 3 — wariant 7
 
-Stan 2026-11-30: T072 wykonane; T073 i końcowy odbiór regresji oczekują.
+Stan 2026-11-30: T072–T073 wykonane, E14–E19 i podstawowy moduł 3 odebrane.
+Lokalne kontrole oraz GitHub Actions Windows/Linux: PASS. Kryteria M3-AC-01–14: PASS.
 Zakres podstawowy to M3-AC-01–14. Opcjonalne M3-AC-15 pozostaje poza podstawą.
 
 ## Powtarzalna demonstracja
@@ -92,26 +93,26 @@ Dowody bieżącego odbioru:
 
 ## Macierz kryteriów
 
-Testy wskazane poniżej istnieją i przechodziły w E14–E18; końcowy przebieg
-bieżącego kodu oraz stan CI zostaną zapisane w T073. Samo istnienie konfiguracji
-CI nie jest dowodem przejścia jobów Windows/Linux.
+Wskazane zestawy zostały ponownie wykonane w pełnej regresji bieżącego kodu
+na Windows i Linux oraz w GitHub Actions. M3-AC-01–14 mają PASS; wyniki
+obu rzeczywistych jobów i liczniki z logów zapisano poniżej.
 
 | Kryterium | Dowód zachowania | Stan końcowy |
 |---|---|---|
-| M3-AC-01 | `tests/audit/test_models.py`: pusta instalacja i migracja zachowująca konta, politykę, incydenty, kolejkę, pułapki i dokumenty; jawny journal_started | Oczekuje T073 |
-| M3-AC-02 | `events.md`; test_authentication, test_passwords, test_administration, test_access | Oczekuje T073 |
-| M3-AC-03 | test_recorder, test_journal_regression, test_export: allowlista, sekrety, CR/LF, HTML i CSV | Oczekuje T073 |
-| M3-AC-04 | test_configuration, test_models, test_recorder, test_alert_views: SQL/ORM, retencja i brak wyłączenia | Oczekuje T073 |
-| M3-AC-05 | test_recorder i integracje: rollback, awaria audytu i bezwarunkowe odebranie sesji | Oczekuje T073 |
-| M3-AC-06 | test_journal, test_journal_regression; odbiór E16 i bieżący filtr E19 | Oczekuje T073 |
-| M3-AC-07 | test_export: snapshot, granica 10 000/10 001, CSRF/rola; pobrany CSV E19 | Oczekuje T073 |
-| M3-AC-08 | test_integrity_format: literalne wektory, wszystkie pola i UTC; test_verification i kopie E19 | Oczekuje T073 |
-| M3-AC-09 | test_checkpoints, test_verification: awarie/pending/replay; kopie E19 i zachowane sumy | Oczekuje T073 |
-| M3-AC-10 | test_journal, test_export, test_verification; kolejne wyniki E19 nie ukrywają błędu | Oczekuje T073 |
-| M3-AC-11 | test_login_detection: 4/5/6, otwarta granica 300 s, różne progi blokady, normalizacja, sukces i rearm | Oczekuje T073 |
-| M3-AC-12 | test_password_detection: 2/3/4, otwarta granica 600 s, cztery konteksty i odrębne osoby | Oczekuje T073 |
-| M3-AC-13 | test_login_detection, test_password_detection: dwa procesy; test_alert_views i rzeczywiste alerty E18/E19 | Oczekuje T073 |
-| M3-AC-14 | test_demonstrate_audit, dowody E19 i instrukcje; końcowa instalacja/regresja/CI w T073 | Oczekuje T073 |
+| M3-AC-01 | `tests/audit/test_models.py`: pusta instalacja i migracja zachowująca konta, politykę, incydenty, kolejkę, pułapki i dokumenty; jawny journal_started | PASS |
+| M3-AC-02 | `events.md`; test_authentication, test_passwords, test_administration, test_access | PASS |
+| M3-AC-03 | test_recorder, test_journal_regression, test_export: allowlista, sekrety, CR/LF, HTML i CSV | PASS |
+| M3-AC-04 | test_configuration, test_models, test_recorder, test_alert_views: SQL/ORM, retencja i brak wyłączenia | PASS |
+| M3-AC-05 | test_recorder i integracje: rollback, awaria audytu i bezwarunkowe odebranie sesji | PASS |
+| M3-AC-06 | test_journal, test_journal_regression; odbiór E16 i bieżący filtr E19 | PASS |
+| M3-AC-07 | test_export: snapshot, granica 10 000/10 001, CSRF/rola; pobrany CSV E19 | PASS |
+| M3-AC-08 | test_integrity_format: literalne wektory, wszystkie pola i UTC; test_verification i kopie E19 | PASS |
+| M3-AC-09 | test_checkpoints, test_verification: awarie/pending/replay; kopie E19 i zachowane sumy | PASS |
+| M3-AC-10 | test_journal, test_export, test_verification; kolejne wyniki E19 nie ukrywają błędu | PASS |
+| M3-AC-11 | test_login_detection: 4/5/6, otwarta granica 300 s, różne progi blokady, normalizacja, sukces i rearm | PASS |
+| M3-AC-12 | test_password_detection: 2/3/4, otwarta granica 600 s, cztery konteksty i odrębne osoby | PASS |
+| M3-AC-13 | test_login_detection, test_password_detection: dwa procesy; test_alert_views i rzeczywiste alerty E18/E19 | PASS |
+| M3-AC-14 | test_demonstrate_audit, dowody E19 i instrukcje; lokalna instalacja/regresja i oba joby GitHub Actions PASS | PASS |
 | M3-AC-15 | Opcjonalny uwierzytelniony webhook i rzeczywisty odbiór T074–T075 | Niewykonane, poza podstawą |
 
 ## Utrzymanie i granice ochrony
@@ -131,3 +132,58 @@ przez retencję modułu 2. Kontrole pełnej historii i aktualizacja checkpointó
 mają koszt rosnący z historią, a zapisy SQLite są serializowane. Monitoruj
 rozmiar, czas operacji i wolne miejsce; obecne rozwiązanie służy lokalnemu
 projektowi edukacyjnemu, bez obietnicy skalowania do dużego ruchu.
+
+## Końcowa regresja lokalna T073
+
+Kod wykonawczy i testy pochodzą z commita `b6a669323ffda7cc996387103d2ae00204389b4c`.
+Późniejsze zmiany T073 dotyczą wyłącznie technicznej dokumentacji i wyników.
+[Zestawienie maszynowe](evidence/e19-regression.json) podaje wersje, digest
+uv.lock, liczniki oraz hashe prywatnych plików JUnit; nie publikujemy samych
+baz, plików sesji ani surowych logów testowych.
+
+| Kontrola | Windows 11 | Linux / Debian bookworm, Docker Desktop WSL2 |
+|---|---|---|
+| Python 3.13.17, uv 0.13.5, zależności uv.lock | PASS | PASS, świeże środowisko |
+| pytest 9.1.1 | 838 PASS, 325,48 s | 838 PASS, 343,80 s |
+| Błędy / pominięcia | 0 / 0 | 0 / 0 |
+| JavaScript / Node 24 | 8 PASS, 24.11.0 | 8 PASS (4 + 4), 24.22.3 |
+| Ruff 0.17.1 i format 199 plików | PASS | PASS |
+| Django 5.2.18 check | PASS | PASS |
+| makemigrations --check --dry-run --noinput | Brak zmian | Brak zmian |
+| GitHub Actions | PASS, 838 Python + 8 JS | PASS, 838 Python + 8 JS |
+
+Zakres odpowiada poleceniom z `.github/workflows/ci.yml`. Linux otrzymał tylko
+archiwum śledzonych plików powyższego commita, bez .env, istniejącej .venv,
+lokalnych baz i niezatwierdzonych zmian. Windows używał bieżącego kodu,
+a `uv sync --locked --dev` potwierdził środowisko. Na Linux oba zestawy JS
+zweryfikowano osobnymi wywołaniami `node --test`, po cztery testy.
+
+Nowa instalacja jest sprawdzona przez `test_fresh_database_can_migrate_with_system_checks_enabled`
+i pełną demonstrację CLI. `test_audit_migrations_preserve_previous_modules`
+ma osobne przypadki pustej i istniejącej syntetycznej bazy; porównuje konta,
+politykę, incydenty, kolejkę Canarytokens, tożsamość pułapki i dokumenty przed/po.
+`test_retention_leaves_alerts_state_history_and_digests` oraz wcześniejsze
+przypadki retencji potwierdzają zachowanie historii i sum. Testy checkpointów
+obejmują rollback, nagłe zakończenie procesu, publikację i odtworzenie;
+detektory sprawdzają dwóch piszących procesów, granice 300/600 s, rearm,
+sukces i północ UTC. Pełny przebieg obejmuje również wcześniejsze hasła,
+sesje, uprawnienia, CAPTCHA i adapter Canarytokens, bez wysyłania alertów
+zewnętrznych. Rzeczywisty odbiór dostawców pozostaje dowodem z modułu 2,
+a opcjonalny webhook modułu 3 nie jest wdrożony.
+
+## Odbiór GitHub Actions — zamknięcie T073
+
+[Przebieg 46488394554](https://github.com/xLivv7/Cybersecurity/actions/runs/46488394554),
+gałąź `e19-acceptance`, SHA `b6a669323ffda7cc996387103d2ae00204389b4c`:
+
+| Job | Wynik z logu | Wynik całego joba |
+|---|---|---|
+| [Ubuntu](https://github.com/xLivv7/Cybersecurity/actions/runs/46488394554/job/142094022688) | 838 Python PASS w 154,72 s, 8 JavaScript PASS | success |
+| [Windows](https://github.com/xLivv7/Cybersecurity/actions/runs/46488394554/job/142094023171) | 838 Python PASS w 327,71 s, 8 JavaScript PASS | success |
+
+Oba joby przeszły również instalację uv.lock, Ruff, formatowanie, Django check
+oraz zgodność migracji. [Dowód maszynowy](evidence/e19-ci.json) obejmuje ID/URL,
+SHA, wyniki poszczególnych kontroli i digest logów; surowe logi pozostają poza Git.
+Kod aplikacji, testy, zależności i workflow nie zmieniły się po tym przebiegu;
+commit T073 zapisuje wyłącznie dowody i aktualizację dokumentacji. T073, E19
+oraz M3-AC-01–14 są zamknięte. Opcjonalne E20/M3-AC-15 pozostaje niewykonane.

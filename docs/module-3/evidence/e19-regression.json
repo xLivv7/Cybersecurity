@@ -1,0 +1,97 @@
+{
+  "source_commit": "b6a669323ffda7cc996387103d2ae00204389b4c",
+  "scope": "Local Windows/Linux validation and verified GitHub Actions",
+  "date": "2026-11-30",
+  "uv": "0.13.5",
+  "python": "3.13.17",
+  "django": "5.2.18",
+  "ruff": "0.17.1",
+  "pytest": "9.1.1",
+  "uv_lock_sha256": "e73e1eb645b0109fcf62649595d7549d8c5b78c301d3e7a31c3f79b601ac80ed",
+  "platforms": {
+    "windows": {
+      "python_tests": 838,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 325.48,
+      "junit_seconds": 323.696,
+      "junit_sha256": "2ad0616b9f546cbc4abd7c91448e4267e5e819fd42ab5945420672ebf0c35042",
+      "javascript_tests": 8,
+      "node": "24.11.0",
+      "ruff": "PASS",
+      "format": "PASS (199 files)",
+      "django_check": "PASS",
+      "migration_dry_run": "PASS",
+      "locked_install": "PASS",
+      "environment": "Windows 11 host",
+      "javascript_run": "combined"
+    },
+    "linux": {
+      "python_tests": 838,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 343.8,
+      "junit_seconds": 343.779,
+      "junit_sha256": "68e12901cf5be3c655f6b2ae74846767a87ed7f1921cedfdf9699470f7a7c6ae",
+      "javascript_tests": 8,
+      "node": "24.22.3",
+      "ruff": "PASS",
+      "format": "PASS (199 files)",
+      "django_check": "PASS",
+      "migration_dry_run": "PASS",
+      "locked_install": "PASS",
+      "environment": "Debian bookworm container / Docker Desktop WSL2",
+      "javascript_run": "two separate suites, four tests each"
+    }
+  },
+  "github_actions": {
+    "run_id": 46488394554,
+    "url": "https://github.com/xLivv7/Cybersecurity/actions/runs/46488394554",
+    "source_commit": "b6a669323ffda7cc996387103d2ae00204389b4c",
+    "branch": "e19-acceptance",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 142094022688,
+        "name": "Checks (ubuntu-latest)",
+        "url": "https://github.com/xLivv7/Cybersecurity/actions/runs/46488394554/job/142094022688",
+        "conclusion": "success",
+        "python_tests": 838,
+        "python_seconds": 154.72,
+        "javascript_tests": 8,
+        "steps": {
+          "Synchronize locked dependencies": "success",
+          "Check code": "success",
+          "Check formatting": "success",
+          "Check Django configuration": "success",
+          "Check migrations": "success",
+          "Run tests": "success",
+          "Run browser script tests": "success"
+        },
+        "log_sha256": "ff1aa231670934676c09ed30390e13e2ee92522b3e40c95c2c8cfe4a870a4c98"
+      },
+      {
+        "id": 142094023171,
+        "name": "Checks (windows-latest)",
+        "url": "https://github.com/xLivv7/Cybersecurity/actions/runs/46488394554/job/142094023171",
+        "conclusion": "success",
+        "python_tests": 838,
+        "python_seconds": 327.71,
+        "javascript_tests": 8,
+        "steps": {
+          "Synchronize locked dependencies": "success",
+          "Check code": "success",
+          "Check formatting": "success",
+          "Check Django configuration": "success",
+          "Check migrations": "success",
+          "Run tests": "success",
+          "Run browser script tests": "success"
+        },
+        "log_sha256": "5b60c1f05b112a79fffe0414ae284622d844e7dfe82e8b010c2907430e49439c"
+      }
+    ]
+  }
+}

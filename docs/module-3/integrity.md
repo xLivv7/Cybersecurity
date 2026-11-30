@@ -61,7 +61,7 @@ Zwykłe chronione widoki i zmiany dokumentów są blokowane przy niepotwierdzony
 
 Publikacja ponawia krótko wyłącznie przejściowy konflikt udostępniania pliku Windows (5/32/33), do sześciu prób. Trwały błąd nadal pozostawia pending i odmawia sukcesu. Uszkodzony czas wpisu daje kontrolowany stan niepotwierdzony; nie jest zastępowany poprawną datą w celu uzyskania zgodnej sumy.
 
-[Odbiór w przeglądarce](ui-acceptance.md) i testy obejmują kontrolowane zmiany/usunięcia wyłącznie na syntetycznych bazach. Dla rzeczywistej bazy nie udostępniamy narzędzia ingerencji. Pełna demonstracja modułu z detekcją pozostaje w E19.
+[Odbiór w przeglądarce](ui-acceptance.md) i testy obejmują kontrolowane zmiany/usunięcia wyłącznie na syntetycznych bazach. Dla rzeczywistej bazy nie udostępniamy narzędzia ingerencji. [Powtarzalna demonstracja E19](acceptance.md) obejmuje detekcję, CSV i jednorazowe kopie z ingerencją; nie przyjmuje rzeczywistej bazy.
 
 
 ## Uwierzytelnienie recovery
